@@ -33,7 +33,20 @@ def used_fotos():
 def font_css(prefix):
   return ''.join("@font-face{font-family:'%s';font-style:%s;font-weight:%d;src:url(%s) format('woff2');font-display:swap}"%(f,s,w,prefix(fn)) for f,s,w,fn in FONTS)
 
+LOGO=os.path.join(R,'media/icon/logo.png')
 def icon(size, maskable=False):
+  if os.path.exists(LOGO): return logo_icon(size, maskable)
+  return icon_drawn(size, maskable)
+def logo_icon(size, maskable):
+  im=Image.open(LOGO).convert('RGBA'); N=im.width
+  if maskable:   # iOS/Android memotong sendiri: guna bahagian dalam bingkai emas
+    k=round(N*36/1254); im=im.crop((k,k,N-k,N-k)); M=im.width
+    m=Image.new('L',(M,M),0); ImageDraw.Draw(m).rounded_rectangle([0,0,M-1,M-1],radius=round(N*300/1254),fill=255)
+    bg=Image.new('RGBA',(M,M),(1,36,72,255)); bg.paste(im,(0,0),m); im=bg
+  else:          # bucu putih luar bingkai dijadikan lutsinar
+    m=Image.new('L',(N,N),0); ImageDraw.Draw(m).rounded_rectangle([0,0,N-1,N-1],radius=round(N*350/1254),fill=255); im.putalpha(m)
+  return im.resize((size,size),Image.LANCZOS)
+def icon_drawn(size, maskable=False):
   W=size*4; im=Image.new('RGBA',(W,W),(0,0,0,0))
   bg=Image.new('RGBA',(W,W)); gd=ImageDraw.Draw(bg)
   for y in range(W):
