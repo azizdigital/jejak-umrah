@@ -42,7 +42,7 @@ def logo_icon(size, maskable):
   if maskable:   # iOS/Android memotong sendiri: guna bahagian dalam bingkai emas
     k=round(N*36/1254); im=im.crop((k,k,N-k,N-k)); M=im.width
     m=Image.new('L',(M,M),0); ImageDraw.Draw(m).rounded_rectangle([0,0,M-1,M-1],radius=round(N*300/1254),fill=255)
-    bg=Image.new('RGBA',(M,M),(1,36,72,255)); bg.paste(im,(0,0),m); im=bg
+    bg=Image.new("RGBA",(M,M),(2,30,33,255)); bg.paste(im,(0,0),m); im=bg
   else:          # bucu putih luar bingkai dijadikan lutsinar
     m=Image.new('L',(N,N),0); ImageDraw.Draw(m).rounded_rectangle([0,0,N-1,N-1],radius=round(N*350/1254),fill=255); im.putalpha(m)
   return im.resize((size,size),Image.LANCZOS)
@@ -114,7 +114,7 @@ for f in [x[3] for x in FONTS]+['OFL.txt']: shutil.copy(os.path.join(R,'media/fo
 
 css=rd('style.css').replace('/*__FONTFACE__*/',font_css(lambda fn:'fonts/'+fn))
 tmp=rd('index.html').replace('/*__CSS__*/',css).replace('/*__JS__*/',js)
-BUILD=f"{APP_VER}.{h8(tmp.encode())[:6]}"
+BUILD=f"{APP_VER}.{h8(tmp.encode()+(open(LOGO,'rb').read() if os.path.exists(LOGO) else b''))[:6]}"
 head='''<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
