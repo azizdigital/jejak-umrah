@@ -130,16 +130,13 @@ Z({id:'azaq', grp:'md-tambah', e:'🪣', f:'z-azaq.jpg', t:L("Telaga 'Azaq (Bi'r
  semak:L("Nama 'Telaga Azaq' dalam tentatif dipercayai merujuk kepada Bi'r 'Adhq (juga dieja 'Athq'). Sahkan dengan ustaz.","'Telaga Azaq' in the tentative is believed to be Bi'r 'Adhq (also spelt 'Athq'). Confirm with the ustaz."),
  kid:L("Inilah antara tempat pertama Nabi sampai di Madinah selepas perjalanan Hijrah yang jauh. Orang Madinah gembira sangat menyambut baginda!","This is one of the first places the Prophet reached in Madinah after the long Hijrah. The people of Madinah were overjoyed to welcome him!")});
 
-Z({id:'banizafar', grp:'md-tambah', e:'🐴', f:'', t:L('Masjid Bani Zafar (Masjid al-Baghlah)','Bani Zafar Mosque (Masjid al-Baghlah)'), ar:'مسجد بني ظفر (مسجد البغلة)', q:'Bani Zafar Mosque Madinah', ll:[39.6215,24.4655],
- lead:L("Masjid di perkampungan Bani Zafar, di belakang Baqi' — tempat Rasulullah ﷺ mendengar bacaan al-Quran Ibnu Mas'ud RA lalu menangis.","A mosque in the Bani Zafar quarter behind al-Baqi' — where the Prophet ﷺ listened to Ibn Mas'ud RA recite the Quran and wept."),
- quick:[['📍',L('Lokasi','Location'),L("Di belakang (timur) Perkuburan Baqi'","Behind (east of) al-Baqi' Cemetery")],['🏷️',L('Nama lain','Other name'),L("Masjid al-Baghlah — 'baghlah' bermaksud baghal","Masjid al-Baghlah — 'baghlah' means mule")]],
- story:[L("Sebelum Hijrah, perkampungan ini menjadi pusat dakwah Mus'ab bin Umair RA di Madinah.","Before the Hijrah, this quarter was the centre of Mus'ab ibn Umayr's RA da'wah in Madinah."),
-  L("Rasulullah ﷺ pernah datang ke sini bersama sahabat dan meminta Abdullah bin Mas'ud RA membaca al-Quran. Apabila sampai ayat 41 Surah an-Nisa', baginda menangis.","The Prophet ﷺ once came here with companions and asked Abdullah ibn Mas'ud RA to recite. When he reached verse 41 of an-Nisa', the Prophet wept.")],
- see:[L("Bangunan masjid kecil; riwayat setempat menyebut kesan tapak baghal baginda pada batu.","A small mosque; local tradition speaks of the mark of the Prophet's mule on a stone.")],
- lesson:[L("Rasulullah ﷺ suka mendengar al-Quran dibaca orang lain — mendengar dengan hati juga ibadah.","The Prophet ﷺ loved listening to others recite — listening with the heart is worship too.")],
- ayah:{m:L('"Maka bagaimanakah apabila Kami mendatangkan seorang saksi dari tiap-tiap umat, dan Kami mendatangkan engkau sebagai saksi ke atas mereka?"','"So how will it be when We bring from every nation a witness and bring you as a witness against these?"'), ref:"an-Nisa': 41"},
- semak:L("Tentatif menulis 'Masjid Bani Hursaf' (poster) dan 'Masjid Bani Zufar' (teks). Kad ini menganggap ia Masjid Bani Zafar — sahkan dengan ustaz.","The tentative says 'Bani Hursaf' (poster) and 'Bani Zufar' (text). This card assumes Bani Zafar Mosque — confirm with the ustaz."),
- kid:L("Nabi minta sahabat baginda membaca al-Quran, dan baginda mendengar sampai menangis. Cuba dengar bacaan imam di Masjid Nabawi dengan tenang hari ini.","The Prophet asked his friend to recite the Quran and listened until he cried. Try listening calmly to the imam's recitation at the Prophet's Mosque today.")});
+Z({id:'hursaf', grp:'md-tambah', e:'🕌', f:'', t:L('Masjid Bani Hursaf','Bani Hursaf Mosque'), q:'Masjid Bani Hursaf Madinah', ll:null,
+ lead:L("Masjid dalam ziarah pilihan Hari 10 di sekitar Quba', seperti yang disahkan oleh agensi. Ustaz akan menerangkan kisah dan lokasinya semasa ziarah.","A mosque on the optional Day 10 ziyarah around Quba', as confirmed by the agency. The ustaz will explain its story and location during the visit."),
+ quick:[['📍',L('Lokasi','Location'),L("Madinah — sekitar Quba' (lokasi tepat ikut ustaz)","Madinah — around Quba' (exact spot per the ustaz)")]],
+ see:[L("Dengar penerangan ustaz tentang sejarah masjid ini, dan solat sunat tahiyatul masjid jika berpeluang.","Listen to the ustaz on the mosque's history, and pray tahiyyat al-masjid if there is a chance.")],
+ lesson:[L("Setiap masjid lama di Madinah menyimpan kisah para sahabat — tanya, dengar dan ambil pengajaran.","Every old mosque in Madinah holds stories of the Companions — ask, listen and take the lesson.")],
+ semak:L("Nama 'Bani Hursaf' disahkan oleh agensi, tetapi tidak dijumpai dalam rujukan sejarah yang kami semak, jadi kisahnya belum ditulis. Minta ustaz beri nama Arab dan lokasinya.","The name 'Bani Hursaf' is confirmed by the agency but was not found in the historical references we checked, so its story is not written yet. Ask the ustaz for its Arabic name and location."),
+ kid:L("Misi: tanya ustaz siapa Bani Hursaf dan apa yang berlaku di masjid ini, kemudian ceritakan semula kepada ibu dan ayah!","Mission: ask the ustaz who Bani Hursaf were and what happened at this mosque, then retell it to Mum and Dad!")});
 
 Z({id:'salman', grp:'md-tambah', e:'🌴', f:'z-salman.jpg', t:L('Kebun Salman al-Farisi','Garden of Salman al-Farisi'), ar:'بستان سلمان الفارسي', q:'Salman Farsi Garden Madinah', ll:[39.6355,24.4370],
  lead:L("Kebun kurma di kawasan 'Awali — tempat Rasulullah ﷺ menanam ±300 anak pokok kurma untuk membebaskan Salman al-Farisi RA daripada perhambaan.","A date grove in the 'Awali area — where the Prophet ﷺ planted ~300 palm saplings to free Salman al-Farisi RA from slavery."),
@@ -270,5 +267,8 @@ const PX = {
 /* gabungkan PX ke dalam ZIARAH */
 ZIARAH.forEach(z=>{ const x=PX[z.id]; if(x) Object.keys(x).forEach(k=>{ if(z[k]==null) z[k]=x[k]; }); });
 /* Foto ganti untuk rekod Teman Umrah ('' = tiada foto sehingga foto sahih dijumpai) */
+/* Tajuk ganti (ikut istilah agensi) */
+const TITLE_OVR = {'abi-qubais':L('Jabal Abi Qubais','Mount Abu Qubays (Jabal Abi Qubays)')};
+ZIARAH.forEach(z=>{ if(TITLE_OVR[z.id]) z.t=TITLE_OVR[z.id]; });
 const FOTO_OVR = {'abi-qubais':'', 'thur':'z-thur-gua.jpg', 'arafah':'z-arafah-2.jpg', 'kereta-kabel':'z-kereta-kabel-2.jpg', 'kurma':'z-kurma-2.jpg', 'masjid-jin':'z-masjid-jin-2.jpg'};
 ZIARAH.forEach(z=>{ if(z.id in FOTO_OVR) z.f=FOTO_OVR[z.id]; });
