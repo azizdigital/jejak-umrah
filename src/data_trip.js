@@ -195,7 +195,7 @@ const DAYS = [
   t:L("Ziarah Quba' Kedua (pilihan)","Second Quba' Visit (optional)"),
   acts:[
    {id:'d10a', t:'04:45', tz:'KSA', ap:1, k:'ibadah', title:L('Ibadah & iktikaf di Masjid Nabawi','Worship & i\'tikaf at the Prophet\'s Mosque'), note:L('Dhuha & tasbih.','Dhuha & tasbih.'), places:['nabawi']},
-   {id:'d10b', t:'08:00', tz:'KSA', ap:1, opt:1, k:'ziarah', title:L("Ziarah Quba' & sekitar",'Quba\' & nearby'), note:L('Pilihan. Termasuk Masjid Bani Hursaf.','Optional. Includes Bani Hursaf Mosque.'), places:['quba','ghars','salman']}
+   {id:'d10b', t:'08:00', tz:'KSA', ap:1, opt:1, k:'ziarah', title:L("Ziarah Quba' & sekitar",'Quba\' & nearby'), note:L('Pilihan.','Optional.'), places:['quba','mustarah','ghars','salman']}
   ],
   todo:{b:[L("Berwuduk dari hotel untuk solat di Quba'","Make wudu at the hotel for Quba'")],
         d:[L('Kebun kurma: beli kurma tambahan jika perlu','Date groves: buy extra dates if needed')],

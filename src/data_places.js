@@ -168,6 +168,8 @@ Z({id:'malaikat', grp:'lain', e:'🪽', f:'z-malaikat.jpg', t:L('Jabal Malaikat'
 
 /* ================= TAMBAHAN UNTUK REKOD SEDIA ADA ================= */
 const PX = {
+ 'mustarah':{ar:'مسجد بني حارثة (مسجد المستراح)', ll:[39.6097,24.4919],
+  kid:L('Selepas Perang Uhud yang sangat memenatkan, Nabi berehat sebentar di sini. Berehat bila penat pun sunnah — bukan malas!','After the exhausting Battle of Uhud, the Prophet rested here for a while. Resting when tired is sunnah too — not laziness!')},
  kaabah:{ar:'الكعبة المشرفة', ll:[39.8262,21.4225],
   see:[L("Hajar Aswad, Multazam, Maqam Ibrahim, Hijr Ismail dan Pancuran Emas — semuanya di sekeliling Kaabah.","The Black Stone, Multazam, Maqam Ibrahim, Hijr Ismail and the Golden Spout — all around the Kaabah."),L("Lampu hijau penanda permulaan tawaf (selari Hajar Aswad).","The green light marking the start of tawaf (in line with the Black Stone).")],
   kid:L("Kaabah ialah rumah Allah yang pertama di bumi. Semua orang Islam di dunia solat menghadapnya — dan sekarang kita betul-betul di depannya!","The Kaabah is the first house of Allah on earth. Every Muslim in the world prays facing it — and now we are right in front of it!")},
@@ -260,7 +262,7 @@ const PX = {
 ZIARAH.forEach(z=>{ const x=PX[z.id]; if(x) Object.keys(x).forEach(k=>{ if(z[k]==null) z[k]=x[k]; }); });
 /* Foto ganti untuk rekod Teman Umrah ('' = tiada foto sehingga foto sahih dijumpai) */
 /* Tajuk ganti (ikut istilah agensi) */
-const TITLE_OVR = {'abi-qubais':L('Jabal Abi Qubais','Mount Abu Qubays (Jabal Abi Qubays)')};
+const TITLE_OVR = {'abi-qubais':L('Jabal Abi Qubais','Mount Abu Qubays (Jabal Abi Qubays)'), 'mustarah':L('Masjid Bani Haritsah (Masjid al-Mustarah)','Bani Harithah Mosque (Masjid al-Mustarah)')};
 ZIARAH.forEach(z=>{ if(TITLE_OVR[z.id]) z.t=TITLE_OVR[z.id]; });
 const FOTO_OVR = {'abi-qubais':'', 'thur':'z-thur-gua.jpg', 'arafah':'z-arafah-2.jpg', 'kereta-kabel':'z-kereta-kabel-2.jpg', 'kurma':'z-kurma-2.jpg', 'masjid-jin':'z-masjid-jin-2.jpg'};
 ZIARAH.forEach(z=>{ if(z.id in FOTO_OVR) z.f=FOTO_OVR[z.id]; });

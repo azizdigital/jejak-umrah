@@ -431,7 +431,7 @@ main.fit{max-width:none;padding:0;height:calc(100dvh - var(--topH,57px) - 64px -
 .zoom .zarch img{width:100%;height:100%;object-fit:cover;display:block}
 .zoom .zcap{text-align:center;color:#F4ECDD} .zoom .zcap .ar{color:var(--gold);font-size:20px} .zoom .zcap .sf{font-size:19px}
 .zoom .zx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px}
-.ar{unicode-bidi:plaintext}
+.ar{direction:rtl;unicode-bidi:isolate}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -452,7 +452,7 @@ main.fit{max-width:none;padding:0;height:calc(100dvh - var(--topH,57px) - 64px -
 <nav class="bnav" id="bnav"></nav>
 <div class="modal" id="modal"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div style="text-align:right"><button class="mini" id="closeSheet" aria-label="Tutup">✕</button></div><div id="sheetBody"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
-<script>window.APP_BUILD="1.0.56c50f";</script>
+<script>window.APP_BUILD="1.0.86b249";</script>
 <script>/* ============ JEJAK UMRAH — TERAS: keadaan, bahasa, laluan, ikon, masa ============ */
 const APP_VER = '1.0';
 const KEY = 'jejakUmrah.v1';
@@ -1557,6 +1557,8 @@ Z({id:'malaikat', grp:'lain', e:'🪽', f:'z-malaikat.jpg', t:L('Jabal Malaikat'
 
 /* ================= TAMBAHAN UNTUK REKOD SEDIA ADA ================= */
 const PX = {
+ 'mustarah':{ar:'مسجد بني حارثة (مسجد المستراح)', ll:[39.6097,24.4919],
+  kid:L('Selepas Perang Uhud yang sangat memenatkan, Nabi berehat sebentar di sini. Berehat bila penat pun sunnah — bukan malas!','After the exhausting Battle of Uhud, the Prophet rested here for a while. Resting when tired is sunnah too — not laziness!')},
  kaabah:{ar:'الكعبة المشرفة', ll:[39.8262,21.4225],
   see:[L("Hajar Aswad, Multazam, Maqam Ibrahim, Hijr Ismail dan Pancuran Emas — semuanya di sekeliling Kaabah.","The Black Stone, Multazam, Maqam Ibrahim, Hijr Ismail and the Golden Spout — all around the Kaabah."),L("Lampu hijau penanda permulaan tawaf (selari Hajar Aswad).","The green light marking the start of tawaf (in line with the Black Stone).")],
   kid:L("Kaabah ialah rumah Allah yang pertama di bumi. Semua orang Islam di dunia solat menghadapnya — dan sekarang kita betul-betul di depannya!","The Kaabah is the first house of Allah on earth. Every Muslim in the world prays facing it — and now we are right in front of it!")},
@@ -1649,7 +1651,7 @@ const PX = {
 ZIARAH.forEach(z=>{ const x=PX[z.id]; if(x) Object.keys(x).forEach(k=>{ if(z[k]==null) z[k]=x[k]; }); });
 /* Foto ganti untuk rekod Teman Umrah ('' = tiada foto sehingga foto sahih dijumpai) */
 /* Tajuk ganti (ikut istilah agensi) */
-const TITLE_OVR = {'abi-qubais':L('Jabal Abi Qubais','Mount Abu Qubays (Jabal Abi Qubays)')};
+const TITLE_OVR = {'abi-qubais':L('Jabal Abi Qubais','Mount Abu Qubays (Jabal Abi Qubays)'), 'mustarah':L('Masjid Bani Haritsah (Masjid al-Mustarah)','Bani Harithah Mosque (Masjid al-Mustarah)')};
 ZIARAH.forEach(z=>{ if(TITLE_OVR[z.id]) z.t=TITLE_OVR[z.id]; });
 const FOTO_OVR = {'abi-qubais':'', 'thur':'z-thur-gua.jpg', 'arafah':'z-arafah-2.jpg', 'kereta-kabel':'z-kereta-kabel-2.jpg', 'kurma':'z-kurma-2.jpg', 'masjid-jin':'z-masjid-jin-2.jpg'};
 ZIARAH.forEach(z=>{ if(z.id in FOTO_OVR) z.f=FOTO_OVR[z.id]; });
@@ -1851,7 +1853,7 @@ const DAYS = [
   t:L("Ziarah Quba' Kedua (pilihan)","Second Quba' Visit (optional)"),
   acts:[
    {id:'d10a', t:'04:45', tz:'KSA', ap:1, k:'ibadah', title:L('Ibadah & iktikaf di Masjid Nabawi','Worship & i\'tikaf at the Prophet\'s Mosque'), note:L('Dhuha & tasbih.','Dhuha & tasbih.'), places:['nabawi']},
-   {id:'d10b', t:'08:00', tz:'KSA', ap:1, opt:1, k:'ziarah', title:L("Ziarah Quba' & sekitar",'Quba\' & nearby'), note:L('Pilihan. Termasuk Masjid Bani Hursaf.','Optional. Includes Bani Hursaf Mosque.'), places:['quba','ghars','salman']}
+   {id:'d10b', t:'08:00', tz:'KSA', ap:1, opt:1, k:'ziarah', title:L("Ziarah Quba' & sekitar",'Quba\' & nearby'), note:L('Pilihan.','Optional.'), places:['quba','mustarah','ghars','salman']}
   ],
   todo:{b:[L("Berwuduk dari hotel untuk solat di Quba'","Make wudu at the hotel for Quba'")],
         d:[L('Kebun kurma: beli kurma tambahan jika perlu','Date groves: buy extra dates if needed')],
@@ -1900,7 +1902,7 @@ const ACT_KIND = {gather:'users', flight:'plane', land:'land', bus:'bus', hotel:
 const PLACE_LL = {"kaabah":[39.826,21.4225],"masjid-jin":[39.8282,21.4318],"hira":[39.8592,21.4575],"thur":[39.8497,21.377],"jamrah":[39.872,21.422],"mina":[39.889,21.4148],"muzdalifah":[39.936,21.383],"jabal-rahmah":[39.9842,21.3549],"arafah":[39.9842,21.3549],"jiranah":[39.9553,21.5622],"hudaibiah":[39.615,21.443],"muzium-makkah":[39.745,21.455],"kiswah":[39.745,21.455],"raudhah":[39.6112,24.4672],"makam":[39.6112,24.4672],"baqi":[39.6165,24.4665],"ghamamah":[39.6085,24.4652],"m-abubakar":[39.6085,24.4652],"m-ali":[39.6085,24.4652],"saqifah":[39.6096,24.4694],"quba":[39.6173,24.4393],"qiblatain":[39.5791,24.4842],"jabal-fath":[39.5962,24.478],"khandak":[39.5962,24.478],"uhud":[39.6127,24.503],"badar":[38.78,23.78],"qarnul-manazil":[40.427,21.632],"taif-intro":[40.415,21.27]};
 
 /* dijana oleh tools/atlas.js — jangan sunting tangan */
-const ATLAS = {"makkah":{"img":"peta-makkah.jpg","W":1200,"H":1150,"t":{"bm":"Peta Kota Makkah","en":"Makkah City Map"},"pin":{"haram":[612,651],"kaabah":[611,651],"safa-marwah":[615,649],"zamzam":[612,652],"rumah-lahir":[622,637],"mala":[637,552],"syajarah":[635,563],"masjid-jin":[634,566],"rayah":[634,578],"abi-qubais":[623,653],"tanim":[538,466],"thur":[722,928],"jabal-rahmah":[1117,944],"arafah":[1117,944],"mina":[904,697],"muzdalifah":[1041,868],"jamrah":[828,644],"wahyu":[758,477],"jiranah":[1024,145],"hira":[763,468],"amoudi":[399,565],"muzium-makkah":[418,538],"hudaibiah":[96,602],"khandamah":[675,658]}},"madinah":{"img":"peta-madinah.jpg","W":1200,"H":1300,"t":{"bm":"Peta Kota Madinah","en":"Madinah City Map"},"pin":{"nabawi":[642,808],"raudhah":[643,808],"makam":[643,808],"baqi":[765,828],"ghamamah":[572,862],"m-abubakar":[572,862],"m-ali":[572,862],"saqifah":[591,736],"quba":[721,1224],"azaq":[707,1185],"qiblatain":[264,612],"khandak":[397,632],"jabal-fath":[397,632],"uhud":[656,393],"ghars":[811,1071],"salman":[948,1246]}},"saudi":{"img":"peta-saudi.jpg","W":1200,"H":1122,"t":{"bm":"Peta Arab Saudi","en":"Map of Saudi Arabia"},"pin":{"haram":[298,807],"kaabah":[298,807],"safa-marwah":[298,807],"zamzam":[298,807],"rumah-lahir":[298,807],"mala":[298,806],"syajarah":[298,806],"masjid-jin":[298,806],"rayah":[298,806],"abi-qubais":[298,807],"tanim":[296,802],"thur":[300,810],"jabal-rahmah":[319,803],"arafah":[319,803],"mina":[303,806],"muzdalifah":[310,805],"jamrah":[301,806],"wahyu":[300,804],"jiranah":[317,782],"hira":[300,803],"amoudi":[294,802],"muzium-makkah":[294,802],"hudaibiah":[284,795],"khandamah":[299,807],"taif-intro":[402,815],"qarnul-manazil":[357,727],"nabawi":[297,502],"raudhah":[297,502],"makam":[297,502],"baqi":[297,502],"ghamamah":[297,502],"m-abubakar":[297,502],"m-ali":[297,502],"saqifah":[297,502],"quba":[287,501],"azaq":[289,501],"qiblatain":[279,495],"khandak":[292,500],"jabal-fath":[292,500],"uhud":[289,496],"badar":[221,566],"malaikat":[220,564],"ghars":[293,502],"salman":[286,500],"magnet":[242,475]}}};
+const ATLAS = {"makkah":{"img":"peta-makkah.jpg","W":1200,"H":1150,"t":{"bm":"Peta Kota Makkah","en":"Makkah City Map"},"pin":{"haram":[612,651],"kaabah":[611,651],"safa-marwah":[615,649],"zamzam":[612,652],"rumah-lahir":[622,637],"mala":[637,552],"syajarah":[635,563],"masjid-jin":[634,566],"rayah":[634,578],"abi-qubais":[623,653],"tanim":[538,466],"thur":[722,928],"jabal-rahmah":[1117,944],"arafah":[1117,944],"mina":[904,697],"muzdalifah":[1041,868],"jamrah":[828,644],"wahyu":[758,477],"jiranah":[1024,145],"hira":[763,468],"amoudi":[399,565],"muzium-makkah":[418,538],"hudaibiah":[96,602],"khandamah":[675,658]}},"madinah":{"img":"peta-madinah.jpg","W":1200,"H":1300,"t":{"bm":"Peta Kota Madinah","en":"Madinah City Map"},"pin":{"nabawi":[642,808],"raudhah":[643,808],"makam":[643,808],"baqi":[765,828],"ghamamah":[572,862],"m-abubakar":[572,862],"m-ali":[572,862],"saqifah":[591,736],"quba":[721,1224],"azaq":[707,1185],"qiblatain":[264,612],"khandak":[397,632],"jabal-fath":[397,632],"uhud":[656,393],"mustarah":[614,503],"ghars":[811,1071],"salman":[948,1246]}},"saudi":{"img":"peta-saudi.jpg","W":1200,"H":1122,"t":{"bm":"Peta Arab Saudi","en":"Map of Saudi Arabia"},"pin":{"haram":[298,807],"kaabah":[298,807],"safa-marwah":[298,807],"zamzam":[298,807],"rumah-lahir":[298,807],"mala":[298,806],"syajarah":[298,806],"masjid-jin":[298,806],"rayah":[298,806],"abi-qubais":[298,807],"tanim":[296,802],"thur":[300,810],"jabal-rahmah":[319,803],"arafah":[319,803],"mina":[303,806],"muzdalifah":[310,805],"jamrah":[301,806],"wahyu":[300,804],"jiranah":[317,782],"hira":[300,803],"amoudi":[294,802],"muzium-makkah":[294,802],"hudaibiah":[284,795],"khandamah":[299,807],"taif-intro":[402,815],"qarnul-manazil":[357,727],"nabawi":[297,502],"raudhah":[297,502],"makam":[297,502],"baqi":[297,502],"ghamamah":[297,502],"m-abubakar":[297,502],"m-ali":[297,502],"saqifah":[297,502],"quba":[287,501],"azaq":[289,501],"qiblatain":[279,495],"khandak":[292,500],"jabal-fath":[292,500],"uhud":[289,496],"badar":[221,566],"malaikat":[220,564],"mustarah":[292,498],"ghars":[293,502],"salman":[286,500],"magnet":[242,475]}}};
 
 /* ===== 3 CHECKLIST: PERSIAPAN · BARANG · HARI BERTOLAK =====
    who: a=semua, m=lelaki, f=wanita, k=bawa anak, o=warga emas
