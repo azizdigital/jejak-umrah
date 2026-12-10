@@ -141,7 +141,7 @@ function pwaInstall(){
 }
 function pwaInstallCard(){
   if(!PWA.on || isStandalone() || S.pwaHideInstall) return '';
-  return `<div class="card pwainst"><span class="pi">📲</span><div style="flex:1"><b>${PL('Pasang Jejak Umrah di telefon','Install Jejak Umrah on your phone')}</b><div class="small muted">${PL('Selepas dipasang, semua foto (~10 MB) disimpan supaya app boleh digunakan tanpa internet.','Once installed, all photos (~10 MB) are saved so the app works without internet.')}</div></div>
+  return `<div class="card pwainst"><span class="pi">📲</span><div style="flex:1"><b>${PL('Pasang Jejak Umrah di telefon','Install Jejak Umrah on your phone')}</b><div class="small muted">${PL('Selepas dipasang, semua foto (~5 MB) disimpan supaya app boleh digunakan tanpa internet.','Once installed, all photos (~5 MB) are saved so the app works without internet.')}</div></div>
    <button class="btn sm" id="pwaInst">${PL('Pasang','Install')}</button><button class="mini" id="pwaInstX" aria-label="Tutup">✕</button></div>`;
 }
 

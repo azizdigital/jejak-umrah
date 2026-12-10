@@ -6,7 +6,7 @@
 */
 
 /* ---------------- DUA MASJID SUCI (baru) ---------------- */
-Z({id:'haram', grp:'mk-haram', e:'🕋', f:'doa-haram.jpg', t:L('Masjidil Haram','Masjid al-Haram'), ar:'المسجد الحرام', q:'Masjid al-Haram Makkah', ll:[39.8262,21.4225],
+Z({id:'haram', grp:'mk-haram', e:'🕋', f:'z-haram.jpg', t:L('Masjidil Haram','Masjid al-Haram'), ar:'المسجد الحرام', q:'Masjid al-Haram Makkah', ll:[39.8262,21.4225],
  lead:L("Masjid paling mulia di muka bumi, mengelilingi Kaabah. Solat di sini lebih baik daripada 100,000 solat di masjid lain (riwayat Ahmad & Ibn Majah).","The noblest mosque on earth, surrounding the Kaabah. A prayer here is better than 100,000 prayers elsewhere (Ahmad & Ibn Majah)."),
  quick:[['📍',L('Lokasi','Location'),L('Tengah kota Makkah; ±400 m dari hotel Retaj Al Bayt','Centre of Makkah; ~400 m from Retaj Al Bayt hotel')],['🚪',L('Pintu utama','Main gates'),L('Pintu 1 King Abdulaziz (berdekatan Menara Jam) · Pintu 79 King Fahd','Gate 1 King Abdulaziz (by the Clock Tower) · Gate 79 King Fahd')]],
  story:[L("Pada zaman Rasulullah ﷺ, masjid ini hanyalah dataran terbuka di sekeliling Kaabah, dikelilingi rumah-rumah penduduk Makkah.","In the Prophet's ﷺ time the mosque was simply an open space around the Kaabah, ringed by the houses of Makkah."),
@@ -269,3 +269,6 @@ const PX = {
 
 /* gabungkan PX ke dalam ZIARAH */
 ZIARAH.forEach(z=>{ const x=PX[z.id]; if(x) Object.keys(x).forEach(k=>{ if(z[k]==null) z[k]=x[k]; }); });
+/* Foto ganti untuk rekod Teman Umrah ('' = tiada foto sehingga foto sahih dijumpai) */
+const FOTO_OVR = {'abi-qubais':'', 'thur':'z-thur-gua.jpg', 'arafah':'z-arafah-2.jpg', 'kereta-kabel':'z-kereta-kabel-2.jpg', 'kurma':'z-kurma-2.jpg', 'masjid-jin':'z-masjid-jin-2.jpg'};
+ZIARAH.forEach(z=>{ if(z.id in FOTO_OVR) z.f=FOTO_OVR[z.id]; });

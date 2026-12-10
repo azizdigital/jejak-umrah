@@ -130,9 +130,14 @@ const ORN = `<svg class="orn" width="14" height="14" viewBox="0 0 40 40" aria-hi
 /* ---------- MEDIA ---------- */
 const MEDIA = {foto:{}};
 const EMB = window.EMBED || {foto:{}};
+/* foto penuh (kepala kad tempat, zum, atlas) */
 function fotoSrc(f){ return EMB.foto?.[f] || `foto/${f}`; }
+/* lakaran kecil 160px untuk grid/senarai (build_pwa.py → foto/t/) */
+function thumbSrc(f){ return EMB.thumb?.[f] || EMB.foto?.[f] || `foto/t/${f}`; }
+/* lakaran gagal (cth offline sebelum lakaran disimpan) → cuba foto penuh sekali, kemudian buang */
 function photo(f, emoji, cls='', alt=''){ if(!f) return `<div class="ph ${cls} nof"><span class="phfb">${ORN}</span></div>`;
-  return `<div class="ph ${cls}"><span class="phfb">${ORN}</span><img src="${fotoSrc(f)}" alt="${esc(alt)}" loading="lazy" onerror="this.remove()" onload="this.parentNode.classList.add('has')"></div>`; }
+  const th=/(^|\s)thumb(\s|$)/.test(cls), src=th?thumbSrc(f):fotoSrc(f), fb=th&&!EMB.foto?.[f]?`foto/${f}`:'';
+  return `<div class="ph ${cls}"><span class="phfb">${ORN}</span><img src="${src}"${fb?` data-fb="${fb}"`:''} alt="${esc(alt)}" loading="lazy" decoding="async" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=''}else this.remove()" onload="this.parentNode.classList.add('has')"></div>`; }
 function probeMedia(){}
 
 /* ---------- LALUAN & PAPARAN ---------- */

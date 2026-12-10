@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Bina PWA Jejak Umrah ke folder docs/ (untuk GitHub Pages).
-   docs/index.html · docs/foto · docs/fonts · docs/icons · sw.js · manifest · assets.json · version.json
+   docs/index.html · docs/foto (+ foto/t lakaran 160px) · docs/fonts · docs/icons · sw.js · manifest · assets.json · version.json
 Guna:  python3 build_pwa.py           (tambah --single untuk dist/Jejak_Umrah.html satu fail, foto dibenamkan)
 """
 import base64, hashlib, io, json, math, os, re, shutil, sys
@@ -20,9 +20,13 @@ def used_fotos():
   src=''.join(rd(f) for f in ['data_ziarah1.js','data_ziarah2.js','data_ziarah3.js','data_places.js','data_atlas.js'])
   # hanya foto tempat dalam jadual + peta atlas
   trip=rd('data_trip.js'); ids=set(re.findall(r"'([a-z0-9-]+)'", ' '.join(re.findall(r"places:\[([^\]]*)\]",trip))))
+  # foto ganti (FOTO_OVR dalam data_places.js) mengatasi f: rekod asal
+  m=re.search(r'const FOTO_OVR = \{([^}]*)\}', rd('data_places.js'))
+  ovr=dict(re.findall(r"'([a-z0-9-]+)':'([^']*)'", m.group(1))) if m else {}
   want=set()
   for m in re.finditer(r"Z\(\{id:'([^']+)'[^\n]*?f:'([^']*)'",src):
-    if m.group(1) in ids and m.group(2): want.add(m.group(2))
+    i=m.group(1); f=ovr.get(i, m.group(2))
+    if i in ids and f: want.add(f)
   want|=set(re.findall(r'"img":"([^"]+)"',rd('data_atlas.js')))
   return sorted(want)
 
@@ -46,25 +50,39 @@ def icon(size, maskable=False):
   d.ellipse([cx-R1*.17,cy-R1*.17,cx+R1*.17,cy+R1*.17],fill=(244,236,221,255))
   return im.resize((size,size),Image.LANCZOS)
 
-def jpg(path, mw):
+def jpg(path, mw, q=72):
   im=Image.open(path).convert('RGB')
   if im.width>mw: im=im.resize((mw,round(im.height*mw/im.width)),Image.LANCZOS)
-  b=io.BytesIO(); im.save(b,'JPEG',quality=72,optimize=True,progressive=True); return b.getvalue()
+  b=io.BytesIO(); im.save(b,'JPEG',quality=q,optimize=True,progressive=True); return b.getvalue()
+
+# saiz foto penuh: peta atlas kekal tajam; foto tempat (kepala kad + zum) 800px q70
+def full(path, f, single=False):
+  if f.startswith('peta-'): return jpg(path, 1100 if single else 1200)
+  return jpg(path, 800, 70)
+
+THUMB=160   # lakaran kecil grid/senarai (kotak 38–78px CSS): potong tengah segi empat = sama seperti object-fit:cover
+def thumb(path):
+  im=Image.open(path).convert('RGB'); w,h=im.size; s=min(w,h)
+  im=im.crop(((w-s)//2,(h-s)//2,(w-s)//2+s,(h-s)//2+s)).resize((THUMB,THUMB),Image.LANCZOS)
+  b=io.BytesIO(); im.save(b,'JPEG',quality=70,optimize=True); return b.getvalue()
+b64=lambda b: 'data:image/jpeg;base64,'+base64.b64encode(b).decode()
 
 fotos=used_fotos()
 js='\n'.join(rd(f) for f in JS)
 if SINGLE:
-  emb={'foto':{}}
+  emb={'foto':{},'thumb':{}}
   for f in fotos:
     p=os.path.join(R,'media/foto',f)
-    if os.path.exists(p): emb['foto'][f]='data:image/jpeg;base64,'+base64.b64encode(jpg(p,900 if f.startswith('z-') else 1100)).decode()
+    if not os.path.exists(p): continue
+    emb['foto'][f]=b64(full(p,f,True))
+    if not f.startswith('peta-'): emb['thumb'][f]=b64(thumb(p))
   css=rd('style.css').replace('/*__FONTFACE__*/',font_css(lambda fn:'data:font/woff2;base64,'+base64.b64encode(open(os.path.join(R,'media/font',fn),'rb').read()).decode()))
   html=rd('index.html').replace('/*__CSS__*/',css).replace('/*__EMBED__*/','window.NO_PWA=1;window.EMBED='+json.dumps(emb)+';').replace('/*__JS__*/',js)
   os.makedirs(os.path.join(R,'dist'),exist_ok=True); out=os.path.join(R,'dist','Jejak_Umrah.html'); open(out,'w',encoding='utf-8').write(html)
-  print(out, round(len(html.encode())/1024),'KB ·',len(emb['foto']),'foto'); sys.exit()
+  print(out, round(len(html.encode())/1024),'KB ·',len(emb['foto']),'foto +',len(emb['thumb']),'lakaran'); sys.exit()
 
 if os.path.isdir(D): shutil.rmtree(D)
-for d in ['foto','icons','fonts']: os.makedirs(os.path.join(D,d))
+for d in ['foto','foto/t','icons','fonts']: os.makedirs(os.path.join(D,d))
 h8=lambda b: hashlib.sha1(b).hexdigest()[:10]
 assets=[]
 def add(rel,data):
@@ -73,7 +91,8 @@ missing=[]
 for f in fotos:
   p=os.path.join(R,'media/foto',f)
   if not os.path.exists(p): missing.append(f); continue
-  add('foto/'+f, jpg(p, 900 if f.startswith('z-') else 1200))
+  add('foto/'+f, full(p,f))
+  if not f.startswith('peta-'): add('foto/t/'+f, thumb(p))
 for n,sz,mk in [('icon-192.png',192,False),('icon-512.png',512,False),('maskable-512.png',512,True),('apple-touch-icon.png',180,True),('favicon-32.png',32,False)]:
   b=io.BytesIO(); im=icon(sz,mk)
   if n=='apple-touch-icon.png': im=im.convert('RGB')
@@ -124,5 +143,5 @@ self.addEventListener('fetch',e=>{{
 }});
 """
 open(os.path.join(D,'sw.js'),'w').write(sw)
-tot=sum(a['s'] for a in assets)
-print('docs/ siap · build',BUILD,'· index',round(len(html.encode())/1024),'KB ·',len(assets),'foto',round(tot/1e6,1),'MB', '· tiada fail:',missing)
+tot=sum(a['s'] for a in assets); nt=sum(a['p'].startswith('foto/t/') for a in assets)
+print('docs/ siap · build',BUILD,'· index',round(len(html.encode())/1024),'KB ·',len(assets)-nt,'foto +',nt,'lakaran',round(tot/1e6,1),'MB', '· tiada fail:',missing)

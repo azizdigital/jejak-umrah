@@ -173,7 +173,9 @@ a.btn{color:var(--onGreen)} a.btn.ghost{color:var(--green)} [data-theme="malam"]
 .pc-t .ar{font-size:15px;color:var(--gold);text-align:left}
 .stampok{position:absolute;top:8px;right:8px;color:var(--green)}
 .ph{position:relative;overflow:hidden;background:var(--paper2);display:flex;align-items:center;justify-content:center}
-.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s}
+.ph.has img{opacity:1}
+@media (prefers-reduced-motion:reduce){.ph img{transition:none}}
 .ph .phfb .orn{width:28px;height:28px;opacity:.6}
 .ph.thumb{flex:none;width:78px;height:78px;border-radius:10px}
 .ph.fill{width:100%;height:100%}
