@@ -50,7 +50,7 @@ Z({id:'mala', grp:'mk-haram', e:'🪦', f:'z-mala.jpg', t:L("Perkuburan Ma'la (J
  fact:L("Sahabat seperti Asma' binti Abu Bakar RA dan anaknya Abdullah bin az-Zubair RA juga disebut dikebumikan di sini.","Companions such as Asma' bint Abi Bakr RA and her son Abdullah ibn az-Zubayr RA are also said to be buried here."),
  kid:L("Di sini bersemadi Siti Khadijah — isteri Nabi yang paling disayangi dan orang pertama yang percaya kepada baginda. Bila lalu, kita doakan semua yang dikebumikan di sini.","Khadijah, the Prophet's beloved wife and the very first person to believe in him, rests here. As we pass, we pray for everyone buried here.")});
 
-Z({id:'syajarah', grp:'mk-haram', e:'🌳', f:'', t:L('Masjid Syajarah (Masjid Pokok)','Masjid ash-Shajarah (Mosque of the Tree)'), ar:'مسجد الشجرة', q:'Masjid Shajarah Makkah', ll:[39.8287,21.4328],
+Z({id:'syajarah', grp:'mk-haram', e:'🌳', f:'z-syajarah.jpg', t:L('Masjid Syajarah (Masjid Pokok)','Masjid ash-Shajarah (Mosque of the Tree)'), ar:'مسجد الشجرة', q:'Masjid Shajarah Makkah', ll:[39.8287,21.4328],
  lead:L("Masjid kecil berhadapan Masjid Jin — tempat sebatang pokok datang kepada Rasulullah ﷺ apabila dipanggil, sebagai satu mukjizat.","A small mosque opposite Masjid al-Jinn — where a tree came to the Prophet ﷺ when he called it, as a miracle."),
  quick:[['📍',L('Lokasi','Location'),L('Al-Hajun, bertentangan Masjid Jin','Al-Hajun, opposite Masjid al-Jinn')],['🕌',L('Dibuka','Open'),L('Biasanya pada waktu solat fardu','Usually at the five daily prayers')]],
  story:[L("Ketika dakwah baginda ditolak dan baginda disakiti penduduk Makkah, Rasulullah ﷺ duduk dalam kesedihan. Malaikat Jibril datang dan bertanya, 'Mahukah engkau aku tunjukkan satu tanda?'","When the people of Makkah rejected and hurt him, the Prophet ﷺ sat in sorrow. Jibril came and asked, 'Shall I show you a sign?'"),
@@ -62,7 +62,7 @@ Z({id:'syajarah', grp:'mk-haram', e:'🌳', f:'', t:L('Masjid Syajarah (Masjid P
  semak:L("Terdapat beberapa riwayat dan pendapat tentang lokasi sebenar peristiwa pokok ini; sebahagian mengaitkannya dengan bangunan bertentangan.","Narrations and opinions differ on the exact spot; some link it to the building opposite."),
  kid:L("Bayangkan — sebatang pokok berjalan datang bila Nabi memanggilnya! Allah tunjukkan tanda ini supaya Nabi tidak bersedih. Bila kita sedih, kita pun boleh berdoa kepada Allah.","Imagine a tree walking over when the Prophet called it! Allah showed this sign so he would not be sad. When we are sad, we can pray to Allah too.")});
 
-Z({id:'rayah', grp:'mk-haram', e:'🚩', f:'', t:L('Tapak Masjid ar-Rayah (Masjid Bendera)','Site of Masjid ar-Rayah (Mosque of the Flag)'), ar:'مسجد الراية', q:'Al-Hajun Makkah', ll:[39.8282,21.4298],
+Z({id:'rayah', grp:'mk-haram', e:'🚩', f:'z-rayah.jpg', t:L('Tapak Masjid ar-Rayah (Masjid Bendera)','Site of Masjid ar-Rayah (Mosque of the Flag)'), ar:'مسجد الراية', q:'Al-Hajun Makkah', ll:[39.8282,21.4298],
  lead:L("Tempat Rasulullah ﷺ memacakkan bendera baginda di al-Hajun ketika Pembukaan Kota Makkah, Ramadan 8H.","Where the Prophet ﷺ had his flag planted at al-Hajun during the Conquest of Makkah, Ramadan 8 AH."),
  quick:[['📍',L('Lokasi','Location'),L('Jalan al-Hajun, antara Masjid Jin dan Masjidil Haram','Al-Hajun road, between Masjid al-Jinn and Masjid al-Haram')],['🗓️',L('Peristiwa','Event'),L('Fathu Makkah, 8H (630M)','Conquest of Makkah, 8 AH (630 CE)')]],
  story:[L("Pada hari Pembukaan Kota Makkah, Rasulullah ﷺ memerintahkan supaya bendera baginda dipacak di al-Hajun (riwayat al-Bukhari).","On the day Makkah was opened, the Prophet ﷺ ordered his flag to be planted at al-Hajun (narrated by al-Bukhari)."),
@@ -72,7 +72,7 @@ Z({id:'rayah', grp:'mk-haram', e:'🚩', f:'', t:L('Tapak Masjid ar-Rayah (Masji
  semak:L("Menurut beberapa sumber, bangunan masjid asal telah dirobohkan untuk projek pembesaran. Ada jemaah Malaysia/Indonesia yang memanggil masjid berhampiran sebagai 'Masjid Kucing'. Sahkan dengan ustaz.","Several sources say the original building was demolished for expansion works; some Malaysian/Indonesian pilgrims call a nearby mosque the 'Cat Mosque'. Confirm with the ustaz."),
  kid:L("Di sini Nabi pacak bendera ketika masuk semula ke Makkah. Walaupun menang, Nabi maafkan semua orang yang pernah menyakiti baginda. Hebatnya!","Here the Prophet's flag was planted when he returned to Makkah. Even after winning, he forgave everyone who had hurt him. Amazing!")});
 
-Z({id:'khandamah', grp:'mk-haram', e:'⛰️', f:'', t:L('Jabal Khandamah','Jabal Khandamah'), ar:'جبل الخندمة', q:'Jabal Khandama Makkah', ll:[39.8395,21.4185],
+Z({id:'khandamah', grp:'mk-haram', e:'⛰️', f:'z-khandamah.jpg', t:L('Jabal Khandamah','Jabal Khandamah'), ar:'جبل الخندمة', q:'Jabal Khandama Makkah', ll:[39.8395,21.4185],
  lead:L("Bukit di sebelah timur Masjidil Haram — saksi pertempuran kecil semasa Fathu Makkah, dan kini lokasi melihat panorama Kota Makkah.","A hill east of Masjid al-Haram — witness to a skirmish during the Conquest of Makkah, now a viewpoint over the city."),
  quick:[['📍',L('Lokasi','Location'),L('Timur Masjidil Haram (di belakang Abu Qubais) — ±20 minit dengan kenderaan','East of Masjid al-Haram (behind Abu Qubais) — ~20 min by car')],['🌇',L('Masa terbaik','Best time'),L('Petang, menjelang Maghrib','Late afternoon, before Maghrib')]],
  story:[L("Ketika Fathu Makkah, sekumpulan Quraisy cuba menyekat pasukan Khalid bin al-Walid di kawasan Khandamah. Pertempuran berlaku sebentar sebelum mereka berundur.","During the Conquest of Makkah, a group of Quraysh tried to block Khalid ibn al-Walid's unit at Khandamah; a brief clash followed before they withdrew."),
@@ -96,7 +96,7 @@ Z({id:'tanim', grp:'mk-luar2', e:'🕌', f:'z-tanim.jpg', t:L("Masjid Tan'im (Ma
  tip:L("Paling mudah: pakai ihram dari hotel, niat di Tan'im selepas solat sunat ihram, terus naik bas kembali ke Masjidil Haram.","Easiest: wear ihram at the hotel, make intention at Tan'im after the ihram prayer, then ride straight back to the Haram."),
  kid:L("Di sini Siti Aisyah, isteri Nabi, mula berihram untuk umrah. Masjid ini sangat sibuk kerana ramai orang mula umrah dari sini.","Here Aishah, the Prophet's wife, started her ihram for umrah. It's very busy because so many people begin their umrah here.")});
 
-Z({id:'wahyu', grp:'mk-luar1', e:'📖', f:'', t:L('Muzium Wahyu (Pameran Wahyu, Hira)','Revelation Exhibition (Hira Cultural District)'), ar:'معرض الوحي – حي حراء الثقافي', q:'Hira Cultural District Makkah', ll:[39.8575,21.4555],
+Z({id:'wahyu', grp:'mk-luar1', e:'📖', f:'z-wahyu.jpg', t:L('Muzium Wahyu (Pameran Wahyu, Hira)','Revelation Exhibition (Hira Cultural District)'), ar:'معرض الوحي – حي حراء الثقافي', q:'Hira Cultural District Makkah', ll:[39.8575,21.4555],
  lead:L("Pameran interaktif di kaki Jabal Nur yang menceritakan kisah turunnya wahyu kepada para nabi hingga Nabi Muhammad ﷺ.","An interactive exhibition at the foot of Jabal an-Nur telling the story of revelation to the prophets up to Muhammad ﷺ."),
  quick:[['📍',L('Lokasi','Location'),L("Hira Cultural District, kaki Jabal Nur",'Hira Cultural District, foot of Jabal an-Nur')],['🎟️',L('Tiket','Ticket'),L('Ada bayaran (harga rendah)','Small entry fee')],['🕒',L('Waktu','Hours'),L('Sesi ±30 minit; Jumaat tutup waktu pagi','Sessions ~30 min; closed Friday mornings')]],
  story:[L("Kawasan Hira Cultural District dibuka pada Januari 2023 dan meliputi ±67,000 m² — termasuk Pameran Wahyu, Muzium al-Quran, taman dan laluan ke Gua Hira'.","The Hira Cultural District opened in January 2023 over ~67,000 m² — the Revelation Exhibition, a Quran Museum, a park and the path up to Hira'."),
@@ -108,7 +108,7 @@ Z({id:'wahyu', grp:'mk-luar1', e:'📖', f:'', t:L('Muzium Wahyu (Pameran Wahyu,
  tip:L("Pilih bahasa Inggeris jika tiada sesi Bahasa Melayu; jaga anak-anak kerana ruang pameran agak gelap.","Choose English if there is no Malay session; keep children close as the halls are dim."),
  kid:L("Masuk ke 'gua' tiruan dan rasa macam mana Nabi menerima wahyu pertama — perkataan pertama ialah 'Iqra' yang bermaksud 'Bacalah!'","Step into the model cave and imagine the Prophet receiving the first revelation — the first word was 'Iqra', meaning 'Read!'")});
 
-Z({id:'amoudi', grp:'mk-luar2', e:'🏺', f:'', t:L('Muzium Al-Amoudi','Al-Amoudi Museum'), ar:'متحف العمودي', q:'Al Amoudi Museum Makkah', ll:[39.738,21.448],
+Z({id:'amoudi', grp:'mk-luar2', e:'🏺', f:'z-amoudi.jpg', t:L('Muzium Al-Amoudi','Al-Amoudi Museum'), ar:'متحف العمودي', q:'Al Amoudi Museum Makkah', ll:[39.738,21.448],
  lead:L("Muzium persendirian berbinaan tanah liat tradisional — memaparkan kehidupan masyarakat Makkah dan Arab zaman dahulu.","A private museum built in traditional mud-brick, showing how Makkah and Arabian communities once lived."),
  quick:[['📍',L('Lokasi','Location'),L("Lebuh raya Makkah–Jeddah, kawasan Umm al-Jud",'Makkah–Jeddah highway, Umm al-Jud area')],['🎟️',L('Tiket','Ticket'),L('Murah (beberapa riyal)','Low cost (a few riyal)')],['👤',L('Pengasas','Founder'),L('Abu Bakr Al-Amoudi','Abu Bakr Al-Amoudi')]],
  story:[L("Pengasasnya membina muzium ini secara tradisional — dinding campuran tanah dan siling pelepah tamar — untuk memelihara warisan Makkah.","Its founder built it the traditional way — mud walls and palm-frond ceilings — to preserve Makkah's heritage."),
@@ -120,7 +120,7 @@ Z({id:'amoudi', grp:'mk-luar2', e:'🏺', f:'', t:L('Muzium Al-Amoudi','Al-Amoud
  kid:L("Muzium ini macam mesin masa! Tengok rumah, baju dan barang-barang orang Arab zaman dulu — cuba cari gambar Kaabah yang lama.","This museum is like a time machine! See old Arab houses, clothes and tools — try to spot an old photo of the Kaabah.")});
 
 /* ---------------- MADINAH: TAMBAHAN (baru) ---------------- */
-Z({id:'azaq', grp:'md-tambah', e:'🪣', f:'', t:L("Telaga 'Azaq (Bi'r 'Adhq)","'Adhq Well (Bi'r 'Adhq)"), ar:'بئر العذق', q:"Athq Well Quba Madinah", ll:[39.6163,24.4421],
+Z({id:'azaq', grp:'md-tambah', e:'🪣', f:'z-azaq.jpg', t:L("Telaga 'Azaq (Bi'r 'Adhq)","'Adhq Well (Bi'r 'Adhq)"), ar:'بئر العذق', q:"Athq Well Quba Madinah", ll:[39.6163,24.4421],
  lead:L("Telaga di kawasan Quba' — tempat Rasulullah ﷺ mula-mula singgah dan disambut kaum Ansar ketika tiba di Madinah semasa Hijrah.","A well in Quba' — where the Prophet ﷺ first stopped and was welcomed by the Ansar on arriving in Madinah during the Hijrah."),
  quick:[['📍',L('Lokasi','Location'),L("Berhampiran Masjid Quba'","Near Quba' Mosque")]],
  story:[L("Ketika tiba dari Makkah dalam perjalanan Hijrah, Rasulullah ﷺ berhenti di kawasan telaga ini di Quba' dan disambut gembira oleh kaum Ansar.","Arriving from Makkah on the Hijrah, the Prophet ﷺ stopped by this well in Quba' and was joyfully welcomed by the Ansar."),
@@ -141,7 +141,7 @@ Z({id:'banizafar', grp:'md-tambah', e:'🐴', f:'', t:L('Masjid Bani Zafar (Masj
  semak:L("Tentatif menulis 'Masjid Bani Hursaf' (poster) dan 'Masjid Bani Zufar' (teks). Kad ini menganggap ia Masjid Bani Zafar — sahkan dengan ustaz.","The tentative says 'Bani Hursaf' (poster) and 'Bani Zufar' (text). This card assumes Bani Zafar Mosque — confirm with the ustaz."),
  kid:L("Nabi minta sahabat baginda membaca al-Quran, dan baginda mendengar sampai menangis. Cuba dengar bacaan imam di Masjid Nabawi dengan tenang hari ini.","The Prophet asked his friend to recite the Quran and listened until he cried. Try listening calmly to the imam's recitation at the Prophet's Mosque today.")});
 
-Z({id:'salman', grp:'md-tambah', e:'🌴', f:'', t:L('Kebun Salman al-Farisi','Garden of Salman al-Farisi'), ar:'بستان سلمان الفارسي', q:'Salman Farsi Garden Madinah', ll:[39.6355,24.4370],
+Z({id:'salman', grp:'md-tambah', e:'🌴', f:'z-salman.jpg', t:L('Kebun Salman al-Farisi','Garden of Salman al-Farisi'), ar:'بستان سلمان الفارسي', q:'Salman Farsi Garden Madinah', ll:[39.6355,24.4370],
  lead:L("Kebun kurma di kawasan 'Awali — tempat Rasulullah ﷺ menanam ±300 anak pokok kurma untuk membebaskan Salman al-Farisi RA daripada perhambaan.","A date grove in the 'Awali area — where the Prophet ﷺ planted ~300 palm saplings to free Salman al-Farisi RA from slavery."),
  quick:[['📍',L('Lokasi','Location'),L("Kawasan 'Awali, tenggara Masjid Nabawi","'Awali district, south-east of the Prophet's Mosque")],['🌴',L('Tebusan','Ransom'),L('300 pokok kurma + 40 uqiyah emas','300 date palms + 40 uqiyah of gold')]],
  story:[L("Salman RA berasal dari Parsi dan mengembara mencari agama yang benar hingga dijual sebagai hamba di Madinah.","Salman RA came from Persia and travelled in search of the true religion until he was sold as a slave in Madinah."),

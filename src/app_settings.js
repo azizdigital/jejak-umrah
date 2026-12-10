@@ -40,7 +40,7 @@ document.addEventListener('click', e=>{
   if(e.target.closest('#expBtn')){ const o=Object.assign({}, S, {wx:{}}); dl(`jejak-umrah-data-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify({app:'jejak-umrah', v:1, data:o}, null, 1), 'application/json'); return; }
   if(e.target.closest('#wipeBtn')){ if(confirm(T(L('Padam SEMUA data app dalam telefon ini? Tindakan ini tidak boleh dibatalkan.','Erase ALL app data on this phone? This cannot be undone.')))){ localStorage.removeItem(KEY); S=load(); ckApplyProfile(); save(); go('home'); toast(T(L('Data dipadam','Data erased'))); } return; }
   if(e.target.closest('#credBtn')){ const used=new Set(ZIARAH.map(z=>z.f).concat(Object.values(ATLAS).map(a=>a.img)));
-    openSheet(`<div class="h2" style="margin-top:0">${T(L('Kredit foto','Photo credits'))}</div><div class="small credits">${(typeof FOTO_CREDIT!=='undefined'?FOTO_CREDIT:[]).filter(c=>used.has(c[0])).map(c=>`<div class="crd"><b>${esc(c[0])}</b> — ${esc(c[1])} · ${esc(c[2])} · <a href="${esc(c[4])}" target="_blank" rel="noopener">${esc(c[3])}</a></div>`).join('')}</div>`); return; }
+    openSheet(`<div class="h2" style="margin-top:0">${T(L('Kredit foto','Photo credits'))}</div><div class="small credits">${(typeof FOTO_CREDIT!=='undefined'?FOTO_CREDIT:[]).filter(c=>used.has(c[0])).map(c=>`<div class="crd"><b>${esc(c[0])}</b> — ${esc(c[1])} · ${esc(c[2])} · ${c[4]?`<a href="${esc(c[4])}" target="_blank" rel="noopener">${esc(c[3])}</a>`:esc(c[3])}</div>`).join('')}</div>`); return; }
 });
 document.addEventListener('change', e=>{ const t=e.target;
   if(t.matches('[data-fn]')){ S.family[+t.dataset.fn].n=t.value.trim(); save(); return; }
