@@ -163,8 +163,8 @@ function render(){
 function applyPrefs(){ document.documentElement.dataset.theme=S.theme; }
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('on'),1900); }
 function vib(p){ try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} }
-function openSheet(html){ $('#sheetBody').innerHTML=html; $('#modal').classList.add('on'); }
-function closeSheet(){ $('#modal').classList.remove('on'); }
+function openSheet(html, o={}){ $('#sheetBody').innerHTML=html; const m=$('#modal'); m.classList.toggle('center', !!o.center); m.classList.add('on'); const sh=m.querySelector('.sheet'); if(sh) sh.scrollTop=0; }
+function closeSheet(){ $('#modal').classList.remove('on','center'); }
 function footer(){ return `<div class="footer"><b>Jejak Umrah</b> v${APP_VER} · Aziz Mohamad<br>Works offline · Your data stays on this device<br><a href="${TU_URL}" target="_blank" rel="noopener">Teman Umrah</a> — umrah guide &amp; duas</div>`; }
 const hdr = (t, sub='') => `<div class="h1">${t}</div>${sub?`<div class="sub1">${sub}</div>`:''}`;
 const sec = (t, extra='') => `<div class="h2">${ORN}<span>${t}</span>${extra?`<span class="h2x">${extra}</span>`:''}</div>`;

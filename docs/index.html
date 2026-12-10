@@ -415,6 +415,21 @@ main.fit{max-width:none;padding:0;height:calc(100dvh - var(--topH,57px) - 64px -
 .cksub.plsub{padding:10px 2px 6px}
 .plgrp{text-align:center;letter-spacing:.5px;margin:-4px 0 4px}
 .regstrip .dsc{flex:1} .regstrip .dsc b{font-family:'Fraunces',serif;font-size:14px}
+
+/* "Baca lagi" di tengah skrin */
+.modal.center{align-items:center;padding:16px}
+.modal.center .sheet{border-radius:20px;max-height:84vh;max-height:84dvh;padding-bottom:18px;box-shadow:0 20px 50px -20px rgba(0,0,0,.5)}
+.modal.center .grab{display:none}
+/* Gambar besar dalam bingkai gerbang */
+.plhead .arch[data-zoom]{cursor:zoom-in}
+.zoom{position:fixed;inset:0;z-index:60;background:rgba(20,16,10,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));opacity:0;transition:opacity .18s}
+.zoom.on{opacity:1}
+.zoom .zarch{--w:min(92vw, 560px, calc((100dvh - 150px) * .78));width:var(--w);height:calc(var(--w) / .78);border-radius:calc(var(--w) / 2) calc(var(--w) / 2) 18px 18px;overflow:hidden;border:3px solid var(--gold);background:var(--card);transform:scale(.96);transition:transform .18s}
+.zoom.on .zarch{transform:none}
+.zoom .zarch img{width:100%;height:100%;object-fit:cover;display:block}
+.zoom .zcap{text-align:center;color:#F4ECDD} .zoom .zcap .ar{color:var(--gold);font-size:20px} .zoom .zcap .sf{font-size:19px}
+.zoom .zx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px}
+.ar{unicode-bidi:plaintext}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -435,7 +450,7 @@ main.fit{max-width:none;padding:0;height:calc(100dvh - var(--topH,57px) - 64px -
 <nav class="bnav" id="bnav"></nav>
 <div class="modal" id="modal"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div style="text-align:right"><button class="mini" id="closeSheet" aria-label="Tutup">✕</button></div><div id="sheetBody"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
-<script>window.APP_BUILD="1.0.ea1c01";</script>
+<script>window.APP_BUILD="1.0.817ca7";</script>
 <script>/* ============ JEJAK UMRAH — TERAS: keadaan, bahasa, laluan, ikon, masa ============ */
 const APP_VER = '1.0';
 const KEY = 'jejakUmrah.v1';
@@ -601,8 +616,8 @@ function render(){
 function applyPrefs(){ document.documentElement.dataset.theme=S.theme; }
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('on'),1900); }
 function vib(p){ try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} }
-function openSheet(html){ $('#sheetBody').innerHTML=html; $('#modal').classList.add('on'); }
-function closeSheet(){ $('#modal').classList.remove('on'); }
+function openSheet(html, o={}){ $('#sheetBody').innerHTML=html; const m=$('#modal'); m.classList.toggle('center', !!o.center); m.classList.add('on'); const sh=m.querySelector('.sheet'); if(sh) sh.scrollTop=0; }
+function closeSheet(){ $('#modal').classList.remove('on','center'); }
 function footer(){ return `<div class="footer"><b>Jejak Umrah</b> v${APP_VER} · Aziz Mohamad<br>Works offline · Your data stays on this device<br><a href="${TU_URL}" target="_blank" rel="noopener">Teman Umrah</a> — umrah guide &amp; duas</div>`; }
 const hdr = (t, sub='') => `<div class="h1">${t}</div>${sub?`<div class="sub1">${sub}</div>`:''}`;
 const sec = (t, extra='') => `<div class="h2">${ORN}<span>${t}</span>${extra?`<span class="h2x">${extra}</span>`:''}</div>`;
@@ -3390,7 +3405,7 @@ VIEWS.place = (r) => { const z0=zById(r.a); if(!z0) return VIEWS.places({});
   SW.place={on:(i)=>{ S.plCur=pids[i]; setDots('place', pages.length, i); const l=$('#lbl-place'); if(l) l.textContent=`${i+1}/${pids.length} · ${T(zById(pids[i]).t).replace(/\s*\(.*\)$/,'')}`; }};
   return `<div class="small muted plgrp">${esc(T(PL_GT[g]||L(g,g)))}</div>${swiper('place', pages, start)}${swNav('place')}`; };
 function placePage(z, d){ const days=placeDays(z.id), pano=panoUrl(z), kid=S.kidView && z.kid;
-  return `<div class="plhead"><div class="arch">${photo(z.f,z.e,'fill',T(z.t))}</div>
+  return `<div class="plhead"><div class="arch" ${z.f?`data-zoom="${z.id}" role="button" aria-label="${esc(T(L('Besarkan gambar','Enlarge photo')))}"`:''}>${photo(z.f,z.e,'fill',T(z.t))}</div>
     <div class="plh-t">${z.ar?`<div class="ar">${z.ar}</div>`:''}<div class="h1 sf">${esc(T(z.t))}</div>
      <div class="small muted">${days.map(n=>`<a href="#day/${n}" data-go="day/${n}">${T(L('Hari','Day'))} ${n}</a>`).join(' · ')}</div>
      <button class="stampbtn ${S.stamp[z.id]?'on':''}" data-stamp="${z.id}">${ic('stamp',16)} ${S.stamp[z.id]?T(L('Pasport dicop','Stamped')):T(L('Dah sampai? Cop','Here? Stamp'))}</button></div></div>
@@ -3402,7 +3417,7 @@ function placePage(z, d){ const days=placeDays(z.id), pano=panoUrl(z), kid=S.kid
 document.addEventListener('click', e=>{ const m=e.target.closest('[data-more]'); if(!m) return; e.preventDefault(); const z=zById(m.dataset.more);
   openSheet(`<div class="sheet-h"><div class="ar">${z.ar||''}</div><div class="h2" style="margin:0">${esc(T(z.t))}</div></div>
    ${z.semak?`<div class="warnbox small">${ic('alert',16)}<div>${esc(T(z.semak))}</div></div>`:''}
-   <div class="acc">${placeSections(z).map(([id,t,h],i)=>`<details ${(S.plOpen?S.plOpen===id:i===1)?'open':''} data-sec="${id}"><summary>${ORN}<span class="sf">${T(t)}</span><i class="pm"></i></summary><div class="accb">${h}</div></details>`).join('')}</div>`); });
+   <div class="acc">${placeSections(z).map(([id,t,h],i)=>`<details ${(S.plOpen?S.plOpen===id:i===1)?'open':''} data-sec="${id}"><summary>${ORN}<span class="sf">${T(t)}</span><i class="pm"></i></summary><div class="accb">${h}</div></details>`).join('')}</div>`, {center:1}); });
 
 /* ================= SENARAI ================= */
 (function(){ const TABS=['prep','pack','leg'];
@@ -3420,6 +3435,15 @@ document.addEventListener('click', e=>{ const m=e.target.closest('[data-more]');
   };
 })();
 
+/* Gambar tempat: tekan untuk besarkan dalam bingkai gerbang */
+function closeZoom(){ const z=$('#zoom'); if(z){ z.classList.remove('on'); setTimeout(()=>z.remove(),180); } }
+document.addEventListener('click', e=>{ const a=e.target.closest('[data-zoom]'); if(!a) return; const z=zById(a.dataset.zoom); if(!z||!z.f||!a.querySelector('.ph.has')) return; e.preventDefault(); e.stopPropagation();
+  closeZoom(); const d=document.createElement('div'); d.id='zoom'; d.className='zoom'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true');
+  d.innerHTML=`<button class="mini zx" aria-label="${u('close')}">✕</button><div class="zarch"><img src="${fotoSrc(z.f)}" alt="${esc(T(z.t))}"></div>
+   <div class="zcap">${z.ar?`<div class="ar">${z.ar}</div>`:''}<div class="sf">${esc(T(z.t))}</div></div>`;
+  d.addEventListener('click', ()=>closeZoom()); document.body.appendChild(d); requestAnimationFrame(()=>d.classList.add('on')); }, true);
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeZoom(); });
+window.addEventListener('hashchange', closeZoom);
 /* ============================================================
    PWA: service worker, muat turun offline (dengan bar kemajuan),
    kemas kini versi baru, pasang ke skrin utama.

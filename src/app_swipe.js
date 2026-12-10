@@ -179,7 +179,7 @@ VIEWS.place = (r) => { const z0=zById(r.a); if(!z0) return VIEWS.places({});
   SW.place={on:(i)=>{ S.plCur=pids[i]; setDots('place', pages.length, i); const l=$('#lbl-place'); if(l) l.textContent=`${i+1}/${pids.length} · ${T(zById(pids[i]).t).replace(/\s*\(.*\)$/,'')}`; }};
   return `<div class="small muted plgrp">${esc(T(PL_GT[g]||L(g,g)))}</div>${swiper('place', pages, start)}${swNav('place')}`; };
 function placePage(z, d){ const days=placeDays(z.id), pano=panoUrl(z), kid=S.kidView && z.kid;
-  return `<div class="plhead"><div class="arch">${photo(z.f,z.e,'fill',T(z.t))}</div>
+  return `<div class="plhead"><div class="arch" ${z.f?`data-zoom="${z.id}" role="button" aria-label="${esc(T(L('Besarkan gambar','Enlarge photo')))}"`:''}>${photo(z.f,z.e,'fill',T(z.t))}</div>
     <div class="plh-t">${z.ar?`<div class="ar">${z.ar}</div>`:''}<div class="h1 sf">${esc(T(z.t))}</div>
      <div class="small muted">${days.map(n=>`<a href="#day/${n}" data-go="day/${n}">${T(L('Hari','Day'))} ${n}</a>`).join(' · ')}</div>
      <button class="stampbtn ${S.stamp[z.id]?'on':''}" data-stamp="${z.id}">${ic('stamp',16)} ${S.stamp[z.id]?T(L('Pasport dicop','Stamped')):T(L('Dah sampai? Cop','Here? Stamp'))}</button></div></div>
@@ -191,7 +191,7 @@ function placePage(z, d){ const days=placeDays(z.id), pano=panoUrl(z), kid=S.kid
 document.addEventListener('click', e=>{ const m=e.target.closest('[data-more]'); if(!m) return; e.preventDefault(); const z=zById(m.dataset.more);
   openSheet(`<div class="sheet-h"><div class="ar">${z.ar||''}</div><div class="h2" style="margin:0">${esc(T(z.t))}</div></div>
    ${z.semak?`<div class="warnbox small">${ic('alert',16)}<div>${esc(T(z.semak))}</div></div>`:''}
-   <div class="acc">${placeSections(z).map(([id,t,h],i)=>`<details ${(S.plOpen?S.plOpen===id:i===1)?'open':''} data-sec="${id}"><summary>${ORN}<span class="sf">${T(t)}</span><i class="pm"></i></summary><div class="accb">${h}</div></details>`).join('')}</div>`); });
+   <div class="acc">${placeSections(z).map(([id,t,h],i)=>`<details ${(S.plOpen?S.plOpen===id:i===1)?'open':''} data-sec="${id}"><summary>${ORN}<span class="sf">${T(t)}</span><i class="pm"></i></summary><div class="accb">${h}</div></details>`).join('')}</div>`, {center:1}); });
 
 /* ================= SENARAI ================= */
 (function(){ const TABS=['prep','pack','leg'];
@@ -208,3 +208,13 @@ document.addEventListener('click', e=>{ const m=e.target.closest('[data-more]');
      ${swiper('check', pages, start)}${swNav('check')}`;
   };
 })();
+
+/* Gambar tempat: tekan untuk besarkan dalam bingkai gerbang */
+function closeZoom(){ const z=$('#zoom'); if(z){ z.classList.remove('on'); setTimeout(()=>z.remove(),180); } }
+document.addEventListener('click', e=>{ const a=e.target.closest('[data-zoom]'); if(!a) return; const z=zById(a.dataset.zoom); if(!z||!z.f||!a.querySelector('.ph.has')) return; e.preventDefault(); e.stopPropagation();
+  closeZoom(); const d=document.createElement('div'); d.id='zoom'; d.className='zoom'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true');
+  d.innerHTML=`<button class="mini zx" aria-label="${u('close')}">✕</button><div class="zarch"><img src="${fotoSrc(z.f)}" alt="${esc(T(z.t))}"></div>
+   <div class="zcap">${z.ar?`<div class="ar">${z.ar}</div>`:''}<div class="sf">${esc(T(z.t))}</div></div>`;
+  d.addEventListener('click', ()=>closeZoom()); document.body.appendChild(d); requestAnimationFrame(()=>d.classList.add('on')); }, true);
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeZoom(); });
+window.addEventListener('hashchange', closeZoom);
