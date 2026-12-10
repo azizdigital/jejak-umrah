@@ -55,7 +55,7 @@ const DAYS = [
    {id:'d1c', t:'21:45', tz:'KSA', k:'land', title:L('Tiba di Jeddah','Arrive in Jeddah'), note:L('Imigresen, ambil bagasi, berkumpul dengan kumpulan.','Immigration, baggage, regroup.')},
    {id:'d1d', t:'23:30', tz:'KSA', ap:1, k:'bus', title:L('Bas ke Makkah','Coach to Makkah'), note:L('±1–1.5 jam. Teruskan talbiah.','~1–1.5 h. Keep reciting the talbiyah.')},
    {id:'d1e', d:'2026-12-28', t:'01:00', tz:'KSA', ap:1, k:'hotel', title:L('Daftar masuk Retaj Al Bayt','Check in at Retaj Al Bayt'), note:L('Simpan beg, rehat sebentar, berkumpul di lobi.','Drop bags, rest briefly, meet in the lobby.')},
-   {id:'d1f', d:'2026-12-28', t:'02:00', tz:'KSA', ap:1, k:'umrah', title:L('Umrah Pertama','First Umrah'), note:L('Tawaf, saie & tahallul bersama ustaz.','Tawaf, sa\'i & tahallul with the ustaz.'), places:['kaabah','safa-marwah','zamzam']}
+   {id:'d1f', d:'2026-12-28', t:'02:00', tz:'KSA', ap:1, k:'umrah', title:L('Umrah Pertama','First Umrah'), note:L('Tawaf, saie & tahallul bersama ustaz.','Tawaf, sa\'i & tahallul with the ustaz.'), places:['haram','kaabah','safa-marwah','zamzam']}
   ],
   todo:{b:[L('Pasport, visa, tiket & salinan itinerari dalam beg galas','Passport, visa, ticket & itinerary in your carry-on'),L('Lelaki: kain ihram dalam beg kabin (atau sudah dipakai)','Men: ihram cloths in cabin bag (or already worn)'),L('Makan sebelum ke airport; caj telefon & powerbank (powerbank dalam beg kabin)','Eat before the airport; charge phone & powerbank (powerbank in cabin bag)')],
         d:[L('Berniat ihram sebelum melintasi miqat (ikut pengumuman)','Make ihram intention before crossing the miqat (follow the announcement)'),L('Perbanyak talbiah; elak pantang larang ihram','Recite the talbiyah often; avoid ihram prohibitions'),L('Tukar jam telefon ke waktu Saudi selepas mendarat (auto)','Phone switches to Saudi time after landing (auto)')],
@@ -68,7 +68,7 @@ const DAYS = [
  {n:2, date:'2026-12-28', city:'makkah', pray:'makkah', route:L('Makkah','Makkah'),
   t:L('Ziarah Dalaman Makkah','Inner Makkah Ziyarah'),
   acts:[
-   {id:'d2a', t:'04:45', tz:'KSA', ap:1, k:'ibadah', title:L('Ke Masjidil Haram — Subuh & iktikaf','To the Haram — Fajr & i\'tikaf'), note:L('Solat Dhuha & tasbih berjemaah selepas Syuruk.','Dhuha prayer & tasbih together after sunrise.'), places:['kaabah']},
+   {id:'d2a', t:'04:45', tz:'KSA', ap:1, k:'ibadah', title:L('Ke Masjidil Haram — Subuh & iktikaf','To the Haram — Fajr & i\'tikaf'), note:L('Solat Dhuha & tasbih berjemaah selepas Syuruk.','Dhuha prayer & tasbih together after sunrise.'), places:['haram','kaabah']},
    {id:'d2b', t:'16:00', tz:'KSA', ap:1, k:'ziarah', title:L('Ziarah sekitar Masjidil Haram','Ziyarah around the Haram'), note:L('Sesi petang bersama ustaz.','Afternoon session with the ustaz.'), places:['rumah-lahir','mala','syajarah','masjid-jin','rayah','abi-qubais']},
    {id:'d2c', t:'20:30', tz:'KSA', ap:1, opt:1, k:'umrah', title:L("Umrah — miqat di Tan'im","Umrah — miqat at Tan'im"), note:L('Pilihan.','Optional.'), places:['tanim','kaabah']}
   ],
@@ -86,7 +86,7 @@ const DAYS = [
    {id:'d3a', t:'08:00', tz:'KSA', ap:1, k:'ziarah', title:L('Ziarah Kota Makkah (1)','Makkah city tour (1)'), note:L('Selepas sarapan, bas dari hotel.','After breakfast, coach from the hotel.'), places:['thur','jabal-rahmah','arafah','mina','muzdalifah','jamrah']},
    {id:'d3b', t:'10:30', tz:'KSA', ap:1, k:'ziarah', title:L('Muzium Wahyu','Revelation Exhibition'), places:['wahyu']},
    {id:'d3c', t:'11:30', tz:'KSA', ap:1, k:'miqat', title:L("Masjid Ja'ranah — niat ihram","Ji'ranah Mosque — ihram intention"), places:['jiranah']},
-   {id:'d3d', t:'14:00', tz:'KSA', ap:1, k:'umrah', title:L('Umrah Kedua bersama ustaz','Second Umrah with the ustaz'), places:['kaabah','safa-marwah']},
+   {id:'d3d', t:'14:00', tz:'KSA', ap:1, k:'umrah', title:L('Umrah Kedua bersama ustaz','Second Umrah with the ustaz'), places:['haram','kaabah','safa-marwah']},
    {id:'d3e', t:null, tz:'KSA', opt:1, k:'hike', title:L("Mendaki Gua Hira'","Climb to the Cave of Hira'"), note:L('Pilihan — masa diumumkan ustaz.','Optional — time announced by the ustaz.'), places:['hira']}
   ],
   todo:{b:[L("Lelaki: pakai ihram dari hotel atau bawa — niat di Ja'ranah","Men: wear ihram from the hotel or bring it — intend at Ji'ranah"),L('Kasut selesa, topi, air & makanan ringan','Comfortable shoes, hat, water & snacks')],
@@ -102,7 +102,7 @@ const DAYS = [
   acts:[
    {id:'d4a', t:'08:00', tz:'KSA', ap:1, k:'ziarah', title:L('Ziarah Kota Makkah (2) — muzium','Makkah city tour (2) — museums'), places:['amoudi','muzium-makkah']},
    {id:'d4b', t:'11:00', tz:'KSA', ap:1, k:'miqat', title:L('Masjid Hudaibiyah — miqat & niat','Hudaybiyah Mosque — miqat & intention'), places:['hudaibiah']},
-   {id:'d4c', t:'14:00', tz:'KSA', ap:1, k:'umrah', title:L('Umrah Ketiga bersama ustaz','Third Umrah with the ustaz'), places:['kaabah','safa-marwah']},
+   {id:'d4c', t:'14:00', tz:'KSA', ap:1, k:'umrah', title:L('Umrah Ketiga bersama ustaz','Third Umrah with the ustaz'), places:['haram','kaabah','safa-marwah']},
    {id:'d4d', t:'19:30', tz:'KSA', ap:1, opt:1, k:'ziarah', title:L('Majlis Tahlil di Jabal Khandamah','Tahlil gathering at Jabal Khandamah'), note:L('Pilihan.','Optional.'), places:['khandamah']},
    {id:'d4e', t:'21:30', tz:'KSA', ap:1, opt:1, k:'umrah', title:L("Umrah — miqat di Tan'im","Umrah — miqat at Tan'im"), note:L('Pilihan.','Optional.'), places:['tanim']}
   ],
@@ -120,7 +120,7 @@ const DAYS = [
    {id:'d5a', t:'07:30', tz:'KSA', ap:1, k:'bus', title:L('Bertolak ke Taif','Depart for Taif'), note:L('±1.5–2 jam melalui jalan gunung al-Hada.','~1.5–2 h via the al-Hada mountain road.')},
    {id:'d5b', t:'09:30', tz:'KSA', ap:1, k:'ziarah', title:L('Lawatan Taif','Taif tour'), note:L('Tempat sebenar ikut program agensi.','Exact stops follow the agency program.'), places:['taif-intro','addas','ibn-abbas','pasar-hada','kereta-kabel','ros-taif']},
    {id:'d5c', t:'15:00', tz:'KSA', ap:1, k:'miqat', title:L('Miqat di Qarnul Manazil','Miqat at Qarn al-Manazil'), note:L('Tentatif tandakan "pilihan".','Marked "optional" in the tentative.'), places:['qarnul-manazil']},
-   {id:'d5d', t:'18:30', tz:'KSA', ap:1, k:'umrah', title:L('Umrah Keempat bersama ustaz','Fourth Umrah with the ustaz'), places:['kaabah','safa-marwah']}
+   {id:'d5d', t:'18:30', tz:'KSA', ap:1, k:'umrah', title:L('Umrah Keempat bersama ustaz','Fourth Umrah with the ustaz'), places:['haram','kaabah','safa-marwah']}
   ],
   todo:{b:[L('Baju sejuk — Taif lebih sejuk (tanah tinggi)','A jacket — Taif is cooler (highlands)'),L('Ubat loya perjalanan — jalan gunung berliku','Travel-sickness pills — winding road'),L('Bawa ihram — niat di Qarnul Manazil','Bring ihram — intend at Qarn al-Manazil'),L('Duit untuk buah, madu atau minyak mawar','Cash for fruit, honey or rose oil')],
         d:[L('Kereta kabel: ikut had berat & arahan petugas','Cable car: follow staff instructions')],
@@ -134,8 +134,8 @@ const DAYS = [
   t:L('Tawaf Wada\' & ke Madinah','Farewell Tawaf & on to Madinah'),
   note:L('Hari Jumaat — tanya ustaz sama ada bas bertolak selepas solat Jumaat.','It is Friday — ask the ustaz whether the coach leaves after Jumu\'ah.'),
   acts:[
-   {id:'d6a', t:'04:45', tz:'KSA', ap:1, k:'ibadah', title:L('Ibadah & iktikaf di Masjidil Haram','Worship & i\'tikaf at the Haram'), note:L('Dhuha, tasbih & qiyamullail berjemaah; taklimat ke Madinah.','Dhuha, tasbih & group night prayer; Madinah briefing.'), places:['kaabah']},
-   {id:'d6b', t:'12:30', tz:'KSA', ap:1, k:'ibadah', title:L('Solat Jumaat','Jumu\'ah prayer'), note:L('Ikut arahan ustaz.','Follow the ustaz.')},
+   {id:'d6a', t:'04:45', tz:'KSA', ap:1, k:'ibadah', title:L('Ibadah & iktikaf di Masjidil Haram','Worship & i\'tikaf at the Haram'), note:L('Dhuha, tasbih & qiyamullail berjemaah; taklimat ke Madinah.','Dhuha, tasbih & group night prayer; Madinah briefing.'), places:['haram','kaabah']},
+   {id:'d6b', t:'12:30', tz:'KSA', ap:1, k:'ibadah', title:L('Solat Jumaat','Jumu\'ah prayer'), note:L('Ikut arahan ustaz.','Follow the ustaz.'), places:['haram']},
    {id:'d6c', t:'14:00', tz:'KSA', ap:1, k:'umrah', title:L("Tawaf Wada'","Farewell Tawaf"), note:L('Urusan terakhir di Makkah.','Your last act in Makkah.'), places:['kaabah']},
    {id:'d6d', t:'15:30', tz:'KSA', ap:1, k:'bus', title:L('Bas persiaran ke Madinah','Coach to Madinah'), note:L('±450 km, ±5–6 jam.','~450 km, ~5–6 h.')},
    {id:'d6e', t:'21:30', tz:'KSA', ap:1, k:'hotel', title:L('Daftar masuk Sanabel Al Madinah','Check in at Sanabel Al Madinah'), note:L('Rehat.','Rest.')}
@@ -151,7 +151,7 @@ const DAYS = [
  {n:7, date:'2027-01-02', city:'madinah', pray:'madinah', route:L('Madinah','Madinah'),
   t:L('Raudhah & Ziarah Dalaman Madinah','Rawdah & Inner Madinah Ziyarah'),
   acts:[
-   {id:'d7a', t:null, tz:'KSA', k:'ibadah', title:L('Ziarah & solat di Raudhah','Visit & pray in the Rawdah'), note:L('Ikut slot yang ditetapkan muassasah/Nusuk — masukkan masa slot di sini.','By the slot set by the muassasah/Nusuk — enter your slot time here.'), places:['raudhah']},
+   {id:'d7a', t:null, tz:'KSA', k:'ibadah', title:L('Ziarah & solat di Raudhah','Visit & pray in the Rawdah'), note:L('Ikut slot yang ditetapkan muassasah/Nusuk — masukkan masa slot di sini.','By the slot set by the muassasah/Nusuk — enter your slot time here.'), places:['nabawi','raudhah']},
    {id:'d7b', t:'16:00', tz:'KSA', ap:1, k:'ziarah', title:L('Ziarah sekitar Masjid Nabawi','Ziyarah around the Prophet\'s Mosque'), note:L('Selepas solat Asar. Bermula di Bab al-Salam.','After Asr. Starts at Bab as-Salam.'), places:['makam','baqi','ghamamah','m-abubakar','m-ali','saqifah']}
   ],
   todo:{b:[L('Semak slot Raudhah (Nusuk) — lelaki & wanita slot berasingan','Check the Rawdah slot (Nusuk) — men & women have separate slots'),L('Pakaian kemas & bersih; wuduk dari hotel','Neat clothes; wudu from the hotel')],
@@ -179,7 +179,7 @@ const DAYS = [
   t:L('Bebas & Ziarah Badar (pilihan)','Free day & Badr (optional)'),
   note:L('Tentatif menyebut "solat Jumaat" pada hari ini, tetapi 4 Jan 2027 ialah hari Isnin — kemungkinan tersalin. Sahkan dengan agensi.','The tentative mentions "Jumu\'ah" today, but 4 Jan 2027 is a Monday — likely a copy error. Confirm with the agency.'),
   acts:[
-   {id:'d9a', t:'04:45', tz:'KSA', ap:1, k:'ibadah', title:L('Ibadah di Masjid Nabawi','Worship at the Prophet\'s Mosque'), note:L('Dhuha, tasbih & tadarus Surah al-Kahfi.','Dhuha, tasbih & group reading of Surah al-Kahf.')},
+   {id:'d9a', t:'04:45', tz:'KSA', ap:1, k:'ibadah', title:L('Ibadah di Masjid Nabawi','Worship at the Prophet\'s Mosque'), note:L('Dhuha, tasbih & tadarus Surah al-Kahfi.','Dhuha, tasbih & group reading of Surah al-Kahf.'), places:['nabawi']},
    {id:'d9b', t:'08:00', tz:'KSA', ap:1, opt:1, k:'ziarah', title:L('Ziarah Badar & Jabal Malaikat','Badr & Jabal al-Mala\'ikah'), note:L('Pilihan · ±2–2.5 jam sehala.','Optional · ~2–2.5 h each way.'), places:['badar','malaikat']},
    {id:'d9c', t:null, tz:'KSA', k:'free', title:L('Aktiviti bebas','Free time'), note:L('Belanja, rehat atau ibadah.','Shopping, rest or worship.')}
   ],
@@ -194,7 +194,7 @@ const DAYS = [
  {n:10, date:'2027-01-05', city:'madinah', pray:'madinah', route:L('Madinah · Quba\' (pilihan)','Madinah · Quba\' (optional)'),
   t:L("Ziarah Quba' Kedua (pilihan)","Second Quba' Visit (optional)"),
   acts:[
-   {id:'d10a', t:'04:45', tz:'KSA', ap:1, k:'ibadah', title:L('Ibadah & iktikaf di Masjid Nabawi','Worship & i\'tikaf at the Prophet\'s Mosque'), note:L('Dhuha & tasbih.','Dhuha & tasbih.')},
+   {id:'d10a', t:'04:45', tz:'KSA', ap:1, k:'ibadah', title:L('Ibadah & iktikaf di Masjid Nabawi','Worship & i\'tikaf at the Prophet\'s Mosque'), note:L('Dhuha & tasbih.','Dhuha & tasbih.'), places:['nabawi']},
    {id:'d10b', t:'08:00', tz:'KSA', ap:1, opt:1, k:'ziarah', title:L("Ziarah Quba' & sekitar",'Quba\' & nearby'), note:L('Pilihan.','Optional.'), places:['quba','banizafar','ghars','salman']}
   ],
   todo:{b:[L("Berwuduk dari hotel untuk solat di Quba'","Make wudu at the hotel for Quba'")],
@@ -208,7 +208,7 @@ const DAYS = [
  {n:11, date:'2027-01-06', city:'madinah', pray:'madinah', route:L('Madinah → Lapangan Terbang','Madinah → Airport'),
   t:L("Ziarah Wada' & ke Lapangan Terbang","Farewell Visit & to the Airport"),
   acts:[
-   {id:'d11a', t:'04:45', tz:'KSA', ap:1, k:'ibadah', title:L('Ibadah & iktikaf di Masjid Nabawi','Worship & i\'tikaf at the Prophet\'s Mosque'), note:L('Dhuha & tasbih.','Dhuha & tasbih.')},
+   {id:'d11a', t:'04:45', tz:'KSA', ap:1, k:'ibadah', title:L('Ibadah & iktikaf di Masjid Nabawi','Worship & i\'tikaf at the Prophet\'s Mosque'), note:L('Dhuha & tasbih.','Dhuha & tasbih.'), places:['nabawi']},
    {id:'d11b', t:'10:00', tz:'KSA', ap:1, k:'ibadah', title:L("Ziarah Wada'","Farewell visit"), note:L('Salam terakhir kepada Rasulullah ﷺ.','Final salam to the Prophet ﷺ.'), places:['makam']},
    {id:'d11c', t:'12:00', tz:'KSA', ap:1, k:'hotel', title:L('Daftar keluar hotel','Hotel check-out')},
    {id:'d11d', t:'16:00', tz:'KSA', ap:1, k:'ziarah', title:L('Jabal Magnet','Magnetic Hill'), places:['magnet']},

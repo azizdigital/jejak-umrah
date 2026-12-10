@@ -406,6 +406,15 @@ main.fit{max-width:none;padding:0;height:calc(100dvh - var(--topH,57px) - 64px -
  .pg{min-height:48px} .pg .ph.thumb{width:38px;height:38px}
  .swnav{padding:2px 8px} .swb{width:40px;height:40px}
 }
+
+/* Tempat ikut kumpulan + pautan tempat dalam jadual */
+.plinks{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:4px}
+.plinks a{display:inline-flex;align-items:center;gap:3px;font:600 12px/1.2 'Source Sans 3',sans-serif;color:var(--acc);text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 8px}
+.plinks a .ic{width:11px;height:11px}
+.pg .pgt{min-width:0;flex:1} .pg .pgd{display:block;font-size:10.5px;color:var(--tx2);margin-top:1px;letter-spacing:.3px}
+.cksub.plsub{padding:10px 2px 6px}
+.plgrp{text-align:center;letter-spacing:.5px;margin:-4px 0 4px}
+.regstrip .dsc{flex:1} .regstrip .dsc b{font-family:'Fraunces',serif;font-size:14px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -426,7 +435,7 @@ main.fit{max-width:none;padding:0;height:calc(100dvh - var(--topH,57px) - 64px -
 <nav class="bnav" id="bnav"></nav>
 <div class="modal" id="modal"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div style="text-align:right"><button class="mini" id="closeSheet" aria-label="Tutup">✕</button></div><div id="sheetBody"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
-<script>window.APP_BUILD="1.0.495522";</script>
+<script>window.APP_BUILD="1.0.235b6a";</script>
 <script>/* ============ JEJAK UMRAH — TERAS: keadaan, bahasa, laluan, ikon, masa ============ */
 const APP_VER = '1.0';
 const KEY = 'jejakUmrah.v1';
@@ -1363,6 +1372,37 @@ const TAHUKAH = [
    PX{} menambah see/kid/ar/ll kepada rekod sedia ada.
 */
 
+/* ---------------- DUA MASJID SUCI (baru) ---------------- */
+Z({id:'haram', grp:'mk-haram', e:'🕋', f:'doa-haram.jpg', t:L('Masjidil Haram','Masjid al-Haram'), ar:'المسجد الحرام', q:'Masjid al-Haram Makkah', ll:[39.8262,21.4225],
+ lead:L("Masjid paling mulia di muka bumi, mengelilingi Kaabah. Solat di sini lebih baik daripada 100,000 solat di masjid lain (riwayat Ahmad & Ibn Majah).","The noblest mosque on earth, surrounding the Kaabah. A prayer here is better than 100,000 prayers elsewhere (Ahmad & Ibn Majah)."),
+ quick:[['📍',L('Lokasi','Location'),L('Tengah kota Makkah; ±400 m dari hotel Retaj Al Bayt','Centre of Makkah; ~400 m from Retaj Al Bayt hotel')],['🚪',L('Pintu utama','Main gates'),L('Pintu 1 King Abdulaziz (berdekatan Menara Jam) · Pintu 79 King Fahd','Gate 1 King Abdulaziz (by the Clock Tower) · Gate 79 King Fahd')]],
+ story:[L("Pada zaman Rasulullah ﷺ, masjid ini hanyalah dataran terbuka di sekeliling Kaabah, dikelilingi rumah-rumah penduduk Makkah.","In the Prophet's ﷺ time the mosque was simply an open space around the Kaabah, ringed by the houses of Makkah."),
+  L("Khalifah Umar al-Khattab RA ialah yang pertama meluaskannya dan membina tembok rendah di sekelilingnya. Sejak itu ia diperluas berkali-kali — oleh khalifah-khalifah kemudian, kerajaan Uthmaniyah, dan kerajaan Saudi dari tahun 1950-an hingga kini.","Caliph Umar ibn al-Khattab RA was the first to enlarge it and build a low wall around it. It has been expanded many times since — by later caliphs, the Ottomans, and the Saudi state from the 1950s to today.")],
+ see:[L("Dataran tawaf (Mataf) di sekeliling Kaabah — dari tingkat atas, tawaf kelihatan seperti pusaran yang tidak pernah berhenti.","The tawaf courtyard (Mataf) around the Kaabah — from the upper floors the circling looks like a current that never stops."),
+  L("Bangunan Uthmaniyah lama: deretan tiang dan kubah kecil berwarna kelabu di sekeliling Mataf.","The old Ottoman porticoes: rows of columns and small grey domes around the Mataf."),
+  L("Laluan saie (Mas'a) antara Safa dan Marwah, dan tong-tong air zamzam di sepanjang masjid.","The sa'i gallery (Mas'a) between Safa and Marwah, and the zamzam water dispensers throughout the mosque."),
+  L("Menara Jam (Abraj al-Bait) di sebelah Pintu 1 — penanda arah paling mudah.","The Clock Tower (Abraj al-Bait) beside Gate 1 — the easiest landmark for finding your way.")],
+ lesson:[L("Berjuta-juta manusia dari setiap bangsa, warna dan darjat berdiri dalam saf yang sama menghadap satu kiblat — semuanya sama di sisi Allah.","Millions of every race, colour and rank stand in the same rows facing one qiblah — all equal before Allah.")],
+ ayah:{ar:'فَوَلِّ وَجْهَكَ شَطْرَ الْمَسْجِدِ الْحَرَامِ', m:L('"Maka palingkanlah mukamu ke arah Masjidil Haram."','"So turn your face towards al-Masjid al-Haram."'), ref:'al-Baqarah: 144'},
+ tip:L("Tetapkan satu nombor pintu sebagai titik berkumpul keluarga dan ambil gambar papan nombornya. Pastikan Umar tahu nombor pintu dan nama hotel.","Agree on one gate number as the family meeting point and photograph its number sign. Make sure Umar knows the gate number and hotel name."),
+ fact:L("Masjidil Haram ialah salah satu daripada tiga masjid yang digalakkan musafir untuk diziarahi — bersama Masjid Nabawi dan Masjid al-Aqsa (riwayat al-Bukhari & Muslim).","Masjid al-Haram is one of the three mosques one may travel specially to visit — with the Prophet's Mosque and al-Aqsa (al-Bukhari & Muslim)."),
+ kid:L("Inilah masjid paling besar dan paling mulia di dunia — Kaabah ada di tengah-tengahnya! Pahala solat di sini berlipat ganda. Ingat nombor pintu kita supaya tak sesat ya.","This is the biggest and noblest mosque in the world — with the Kaabah right in the middle! Prayers here earn many times the reward. Remember our gate number so we don't get lost.")});
+
+Z({id:'nabawi', grp:'md-dalam2', e:'🕌', f:'doa-madinah.jpg', t:L('Masjid Nabawi','The Prophet\'s Mosque (Masjid an-Nabawi)'), ar:'المسجد النبوي', q:'Al-Masjid an-Nabawi Madinah', ll:[39.6111,24.4672],
+ lead:L("Masjid yang dibina sendiri oleh Rasulullah ﷺ setibanya di Madinah. Solat di sini lebih baik daripada 1,000 solat di masjid lain, kecuali Masjidil Haram (riwayat al-Bukhari & Muslim).","The mosque the Prophet ﷺ built himself on reaching Madinah. A prayer here is better than 1,000 prayers elsewhere, except Masjid al-Haram (al-Bukhari & Muslim)."),
+ quick:[['📍',L('Lokasi','Location'),L('Tengah kota Madinah','Centre of Madinah')],['🟢',L('Penanda','Landmark'),L('Kubah Hijau di atas makam Rasulullah ﷺ','The Green Dome over the Prophet\'s ﷺ grave')]],
+ story:[L("Selepas hijrah pada tahun 1H (622M), Rasulullah ﷺ membeli tanah tempat untanya berhenti daripada dua anak yatim, lalu membina masjid di situ. Baginda sendiri turut mengangkat batu bata bersama para sahabat.","After the Hijrah in 1 AH (622 CE) the Prophet ﷺ bought the plot where his camel knelt from two orphans and built the mosque there, carrying bricks alongside his Companions."),
+  L("Masjid asal sangat sederhana: dinding bata tanah, tiang batang kurma dan bumbung pelepah kurma. Ia diperluas oleh Umar RA, Uthman RA, para khalifah kemudian, kerajaan Uthmaniyah dan kerajaan Saudi.","The first mosque was very simple: mud-brick walls, palm-trunk pillars and a palm-frond roof. It was enlarged by Umar RA, Uthman RA, later caliphs, the Ottomans and the Saudi state."),
+  L("Bilik Saidatina Aisyah RA, tempat Rasulullah ﷺ wafat dan dimakamkan, kini berada di dalam masjid selepas perluasan pada zaman Khalifah al-Walid bin Abdul Malik.","The room of Aishah RA, where the Prophet ﷺ died and is buried, came inside the mosque after the expansion under Caliph al-Walid ibn Abd al-Malik.")],
+ see:[L("Kubah Hijau — di bawahnya makam Rasulullah ﷺ, Abu Bakar RA dan Umar RA.","The Green Dome — beneath it lie the graves of the Prophet ﷺ, Abu Bakr RA and Umar RA."),
+  L("Raudhah — kawasan berkarpet hijau antara mimbar dan rumah Nabi ﷺ.","The Raudhah — the green-carpeted area between the pulpit and the Prophet's ﷺ house."),
+  L("Payung gergasi di halaman yang terbuka pada waktu siang, dan kubah bumbung yang boleh digerakkan.","The giant umbrellas in the courtyards that open by day, and the sliding roof domes."),
+  L("Bahagian masjid lama Uthmaniyah dengan tiang berukir dan khat di dinding.","The old Ottoman section with its carved columns and calligraphy.")],
+ lesson:[L("Perkara pertama Rasulullah ﷺ bina di Madinah ialah masjid — ia menjadi pusat ibadah, ilmu dan masyarakat.","The first thing the Prophet ﷺ built in Madinah was a mosque — the centre of worship, learning and community.")],
+ tip:L("Ziarah Raudhah perlu ditempah melalui aplikasi Nusuk; tanya ustaz slot kumpulan. Lelaki dan wanita masuk ikut pintu berasingan — tetapkan pintu bernombor sebagai titik berkumpul.","Visiting the Raudhah needs a booking in the Nusuk app; ask the ustaz about the group slot. Men and women use separate entrances — agree on a numbered gate as the meeting point."),
+ fact:L("Masjid Nabawi ialah salah satu daripada tiga masjid yang digalakkan musafir untuk diziarahi — bersama Masjidil Haram dan Masjid al-Aqsa (riwayat al-Bukhari & Muslim).","The Prophet's Mosque is one of the three mosques one may travel specially to visit — with Masjid al-Haram and al-Aqsa (al-Bukhari & Muslim)."),
+ kid:L("Masjid ini dibina sendiri oleh Nabi Muhammad ﷺ — baginda angkat batu bata bersama sahabat! Cari Kubah Hijau: di bawahnya Nabi dimakamkan. Bila sampai, kita ucap selawat untuk baginda.","The Prophet Muhammad ﷺ built this mosque himself — carrying bricks with his friends! Look for the Green Dome: the Prophet is buried beneath it. When we arrive, we send salawat upon him.")});
+
 /* ---------------- MAKKAH: SEKITAR MASJIDIL HARAM (baru) ---------------- */
 Z({id:'mala', grp:'mk-haram', e:'🪦', f:'z-mala.jpg', t:L("Perkuburan Ma'la (Jannatul Ma'la)","Al-Ma'la Cemetery (Jannat al-Mu'alla)"), ar:'مقبرة المعلاة', q:"Jannat al-Mu'alla Makkah", ll:[39.8292,21.4369],
  lead:L("Perkuburan tertua Makkah di kawasan al-Hajun — tempat bersemadinya Saidatina Khadijah RA, datuk dan bapa saudara Rasulullah ﷺ.","Makkah's oldest cemetery in al-Hajun — resting place of Khadijah RA and the Prophet's ﷺ grandfather and uncle."),
@@ -1654,7 +1694,7 @@ const DAYS = [
    {id:'d1c', t:'21:45', tz:'KSA', k:'land', title:L('Tiba di Jeddah','Arrive in Jeddah'), note:L('Imigresen, ambil bagasi, berkumpul dengan kumpulan.','Immigration, baggage, regroup.')},
    {id:'d1d', t:'23:30', tz:'KSA', ap:1, k:'bus', title:L('Bas ke Makkah','Coach to Makkah'), note:L('±1–1.5 jam. Teruskan talbiah.','~1–1.5 h. Keep reciting the talbiyah.')},
    {id:'d1e', d:'2026-12-28', t:'01:00', tz:'KSA', ap:1, k:'hotel', title:L('Daftar masuk Retaj Al Bayt','Check in at Retaj Al Bayt'), note:L('Simpan beg, rehat sebentar, berkumpul di lobi.','Drop bags, rest briefly, meet in the lobby.')},
-   {id:'d1f', d:'2026-12-28', t:'02:00', tz:'KSA', ap:1, k:'umrah', title:L('Umrah Pertama','First Umrah'), note:L('Tawaf, saie & tahallul bersama ustaz.','Tawaf, sa\'i & tahallul with the ustaz.'), places:['kaabah','safa-marwah','zamzam']}
+   {id:'d1f', d:'2026-12-28', t:'02:00', tz:'KSA', ap:1, k:'umrah', title:L('Umrah Pertama','First Umrah'), note:L('Tawaf, saie & tahallul bersama ustaz.','Tawaf, sa\'i & tahallul with the ustaz.'), places:['haram','kaabah','safa-marwah','zamzam']}
   ],
   todo:{b:[L('Pasport, visa, tiket & salinan itinerari dalam beg galas','Passport, visa, ticket & itinerary in your carry-on'),L('Lelaki: kain ihram dalam beg kabin (atau sudah dipakai)','Men: ihram cloths in cabin bag (or already worn)'),L('Makan sebelum ke airport; caj telefon & powerbank (powerbank dalam beg kabin)','Eat before the airport; charge phone & powerbank (powerbank in cabin bag)')],
         d:[L('Berniat ihram sebelum melintasi miqat (ikut pengumuman)','Make ihram intention before crossing the miqat (follow the announcement)'),L('Perbanyak talbiah; elak pantang larang ihram','Recite the talbiyah often; avoid ihram prohibitions'),L('Tukar jam telefon ke waktu Saudi selepas mendarat (auto)','Phone switches to Saudi time after landing (auto)')],
@@ -1667,7 +1707,7 @@ const DAYS = [
  {n:2, date:'2026-12-28', city:'makkah', pray:'makkah', route:L('Makkah','Makkah'),
   t:L('Ziarah Dalaman Makkah','Inner Makkah Ziyarah'),
   acts:[
-   {id:'d2a', t:'04:45', tz:'KSA', ap:1, k:'ibadah', title:L('Ke Masjidil Haram — Subuh & iktikaf','To the Haram — Fajr & i\'tikaf'), note:L('Solat Dhuha & tasbih berjemaah selepas Syuruk.','Dhuha prayer & tasbih together after sunrise.'), places:['kaabah']},
+   {id:'d2a', t:'04:45', tz:'KSA', ap:1, k:'ibadah', title:L('Ke Masjidil Haram — Subuh & iktikaf','To the Haram — Fajr & i\'tikaf'), note:L('Solat Dhuha & tasbih berjemaah selepas Syuruk.','Dhuha prayer & tasbih together after sunrise.'), places:['haram','kaabah']},
    {id:'d2b', t:'16:00', tz:'KSA', ap:1, k:'ziarah', title:L('Ziarah sekitar Masjidil Haram','Ziyarah around the Haram'), note:L('Sesi petang bersama ustaz.','Afternoon session with the ustaz.'), places:['rumah-lahir','mala','syajarah','masjid-jin','rayah','abi-qubais']},
    {id:'d2c', t:'20:30', tz:'KSA', ap:1, opt:1, k:'umrah', title:L("Umrah — miqat di Tan'im","Umrah — miqat at Tan'im"), note:L('Pilihan.','Optional.'), places:['tanim','kaabah']}
   ],
@@ -1685,7 +1725,7 @@ const DAYS = [
    {id:'d3a', t:'08:00', tz:'KSA', ap:1, k:'ziarah', title:L('Ziarah Kota Makkah (1)','Makkah city tour (1)'), note:L('Selepas sarapan, bas dari hotel.','After breakfast, coach from the hotel.'), places:['thur','jabal-rahmah','arafah','mina','muzdalifah','jamrah']},
    {id:'d3b', t:'10:30', tz:'KSA', ap:1, k:'ziarah', title:L('Muzium Wahyu','Revelation Exhibition'), places:['wahyu']},
    {id:'d3c', t:'11:30', tz:'KSA', ap:1, k:'miqat', title:L("Masjid Ja'ranah — niat ihram","Ji'ranah Mosque — ihram intention"), places:['jiranah']},
-   {id:'d3d', t:'14:00', tz:'KSA', ap:1, k:'umrah', title:L('Umrah Kedua bersama ustaz','Second Umrah with the ustaz'), places:['kaabah','safa-marwah']},
+   {id:'d3d', t:'14:00', tz:'KSA', ap:1, k:'umrah', title:L('Umrah Kedua bersama ustaz','Second Umrah with the ustaz'), places:['haram','kaabah','safa-marwah']},
    {id:'d3e', t:null, tz:'KSA', opt:1, k:'hike', title:L("Mendaki Gua Hira'","Climb to the Cave of Hira'"), note:L('Pilihan — masa diumumkan ustaz.','Optional — time announced by the ustaz.'), places:['hira']}
   ],
   todo:{b:[L("Lelaki: pakai ihram dari hotel atau bawa — niat di Ja'ranah","Men: wear ihram from the hotel or bring it — intend at Ji'ranah"),L('Kasut selesa, topi, air & makanan ringan','Comfortable shoes, hat, water & snacks')],
@@ -1701,7 +1741,7 @@ const DAYS = [
   acts:[
    {id:'d4a', t:'08:00', tz:'KSA', ap:1, k:'ziarah', title:L('Ziarah Kota Makkah (2) — muzium','Makkah city tour (2) — museums'), places:['amoudi','muzium-makkah']},
    {id:'d4b', t:'11:00', tz:'KSA', ap:1, k:'miqat', title:L('Masjid Hudaibiyah — miqat & niat','Hudaybiyah Mosque — miqat & intention'), places:['hudaibiah']},
-   {id:'d4c', t:'14:00', tz:'KSA', ap:1, k:'umrah', title:L('Umrah Ketiga bersama ustaz','Third Umrah with the ustaz'), places:['kaabah','safa-marwah']},
+   {id:'d4c', t:'14:00', tz:'KSA', ap:1, k:'umrah', title:L('Umrah Ketiga bersama ustaz','Third Umrah with the ustaz'), places:['haram','kaabah','safa-marwah']},
    {id:'d4d', t:'19:30', tz:'KSA', ap:1, opt:1, k:'ziarah', title:L('Majlis Tahlil di Jabal Khandamah','Tahlil gathering at Jabal Khandamah'), note:L('Pilihan.','Optional.'), places:['khandamah']},
    {id:'d4e', t:'21:30', tz:'KSA', ap:1, opt:1, k:'umrah', title:L("Umrah — miqat di Tan'im","Umrah — miqat at Tan'im"), note:L('Pilihan.','Optional.'), places:['tanim']}
   ],
@@ -1719,7 +1759,7 @@ const DAYS = [
    {id:'d5a', t:'07:30', tz:'KSA', ap:1, k:'bus', title:L('Bertolak ke Taif','Depart for Taif'), note:L('±1.5–2 jam melalui jalan gunung al-Hada.','~1.5–2 h via the al-Hada mountain road.')},
    {id:'d5b', t:'09:30', tz:'KSA', ap:1, k:'ziarah', title:L('Lawatan Taif','Taif tour'), note:L('Tempat sebenar ikut program agensi.','Exact stops follow the agency program.'), places:['taif-intro','addas','ibn-abbas','pasar-hada','kereta-kabel','ros-taif']},
    {id:'d5c', t:'15:00', tz:'KSA', ap:1, k:'miqat', title:L('Miqat di Qarnul Manazil','Miqat at Qarn al-Manazil'), note:L('Tentatif tandakan "pilihan".','Marked "optional" in the tentative.'), places:['qarnul-manazil']},
-   {id:'d5d', t:'18:30', tz:'KSA', ap:1, k:'umrah', title:L('Umrah Keempat bersama ustaz','Fourth Umrah with the ustaz'), places:['kaabah','safa-marwah']}
+   {id:'d5d', t:'18:30', tz:'KSA', ap:1, k:'umrah', title:L('Umrah Keempat bersama ustaz','Fourth Umrah with the ustaz'), places:['haram','kaabah','safa-marwah']}
   ],
   todo:{b:[L('Baju sejuk — Taif lebih sejuk (tanah tinggi)','A jacket — Taif is cooler (highlands)'),L('Ubat loya perjalanan — jalan gunung berliku','Travel-sickness pills — winding road'),L('Bawa ihram — niat di Qarnul Manazil','Bring ihram — intend at Qarn al-Manazil'),L('Duit untuk buah, madu atau minyak mawar','Cash for fruit, honey or rose oil')],
         d:[L('Kereta kabel: ikut had berat & arahan petugas','Cable car: follow staff instructions')],
@@ -1733,8 +1773,8 @@ const DAYS = [
   t:L('Tawaf Wada\' & ke Madinah','Farewell Tawaf & on to Madinah'),
   note:L('Hari Jumaat — tanya ustaz sama ada bas bertolak selepas solat Jumaat.','It is Friday — ask the ustaz whether the coach leaves after Jumu\'ah.'),
   acts:[
-   {id:'d6a', t:'04:45', tz:'KSA', ap:1, k:'ibadah', title:L('Ibadah & iktikaf di Masjidil Haram','Worship & i\'tikaf at the Haram'), note:L('Dhuha, tasbih & qiyamullail berjemaah; taklimat ke Madinah.','Dhuha, tasbih & group night prayer; Madinah briefing.'), places:['kaabah']},
-   {id:'d6b', t:'12:30', tz:'KSA', ap:1, k:'ibadah', title:L('Solat Jumaat','Jumu\'ah prayer'), note:L('Ikut arahan ustaz.','Follow the ustaz.')},
+   {id:'d6a', t:'04:45', tz:'KSA', ap:1, k:'ibadah', title:L('Ibadah & iktikaf di Masjidil Haram','Worship & i\'tikaf at the Haram'), note:L('Dhuha, tasbih & qiyamullail berjemaah; taklimat ke Madinah.','Dhuha, tasbih & group night prayer; Madinah briefing.'), places:['haram','kaabah']},
+   {id:'d6b', t:'12:30', tz:'KSA', ap:1, k:'ibadah', title:L('Solat Jumaat','Jumu\'ah prayer'), note:L('Ikut arahan ustaz.','Follow the ustaz.'), places:['haram']},
    {id:'d6c', t:'14:00', tz:'KSA', ap:1, k:'umrah', title:L("Tawaf Wada'","Farewell Tawaf"), note:L('Urusan terakhir di Makkah.','Your last act in Makkah.'), places:['kaabah']},
    {id:'d6d', t:'15:30', tz:'KSA', ap:1, k:'bus', title:L('Bas persiaran ke Madinah','Coach to Madinah'), note:L('±450 km, ±5–6 jam.','~450 km, ~5–6 h.')},
    {id:'d6e', t:'21:30', tz:'KSA', ap:1, k:'hotel', title:L('Daftar masuk Sanabel Al Madinah','Check in at Sanabel Al Madinah'), note:L('Rehat.','Rest.')}
@@ -1750,7 +1790,7 @@ const DAYS = [
  {n:7, date:'2027-01-02', city:'madinah', pray:'madinah', route:L('Madinah','Madinah'),
   t:L('Raudhah & Ziarah Dalaman Madinah','Rawdah & Inner Madinah Ziyarah'),
   acts:[
-   {id:'d7a', t:null, tz:'KSA', k:'ibadah', title:L('Ziarah & solat di Raudhah','Visit & pray in the Rawdah'), note:L('Ikut slot yang ditetapkan muassasah/Nusuk — masukkan masa slot di sini.','By the slot set by the muassasah/Nusuk — enter your slot time here.'), places:['raudhah']},
+   {id:'d7a', t:null, tz:'KSA', k:'ibadah', title:L('Ziarah & solat di Raudhah','Visit & pray in the Rawdah'), note:L('Ikut slot yang ditetapkan muassasah/Nusuk — masukkan masa slot di sini.','By the slot set by the muassasah/Nusuk — enter your slot time here.'), places:['nabawi','raudhah']},
    {id:'d7b', t:'16:00', tz:'KSA', ap:1, k:'ziarah', title:L('Ziarah sekitar Masjid Nabawi','Ziyarah around the Prophet\'s Mosque'), note:L('Selepas solat Asar. Bermula di Bab al-Salam.','After Asr. Starts at Bab as-Salam.'), places:['makam','baqi','ghamamah','m-abubakar','m-ali','saqifah']}
   ],
   todo:{b:[L('Semak slot Raudhah (Nusuk) — lelaki & wanita slot berasingan','Check the Rawdah slot (Nusuk) — men & women have separate slots'),L('Pakaian kemas & bersih; wuduk dari hotel','Neat clothes; wudu from the hotel')],
@@ -1778,7 +1818,7 @@ const DAYS = [
   t:L('Bebas & Ziarah Badar (pilihan)','Free day & Badr (optional)'),
   note:L('Tentatif menyebut "solat Jumaat" pada hari ini, tetapi 4 Jan 2027 ialah hari Isnin — kemungkinan tersalin. Sahkan dengan agensi.','The tentative mentions "Jumu\'ah" today, but 4 Jan 2027 is a Monday — likely a copy error. Confirm with the agency.'),
   acts:[
-   {id:'d9a', t:'04:45', tz:'KSA', ap:1, k:'ibadah', title:L('Ibadah di Masjid Nabawi','Worship at the Prophet\'s Mosque'), note:L('Dhuha, tasbih & tadarus Surah al-Kahfi.','Dhuha, tasbih & group reading of Surah al-Kahf.')},
+   {id:'d9a', t:'04:45', tz:'KSA', ap:1, k:'ibadah', title:L('Ibadah di Masjid Nabawi','Worship at the Prophet\'s Mosque'), note:L('Dhuha, tasbih & tadarus Surah al-Kahfi.','Dhuha, tasbih & group reading of Surah al-Kahf.'), places:['nabawi']},
    {id:'d9b', t:'08:00', tz:'KSA', ap:1, opt:1, k:'ziarah', title:L('Ziarah Badar & Jabal Malaikat','Badr & Jabal al-Mala\'ikah'), note:L('Pilihan · ±2–2.5 jam sehala.','Optional · ~2–2.5 h each way.'), places:['badar','malaikat']},
    {id:'d9c', t:null, tz:'KSA', k:'free', title:L('Aktiviti bebas','Free time'), note:L('Belanja, rehat atau ibadah.','Shopping, rest or worship.')}
   ],
@@ -1793,7 +1833,7 @@ const DAYS = [
  {n:10, date:'2027-01-05', city:'madinah', pray:'madinah', route:L('Madinah · Quba\' (pilihan)','Madinah · Quba\' (optional)'),
   t:L("Ziarah Quba' Kedua (pilihan)","Second Quba' Visit (optional)"),
   acts:[
-   {id:'d10a', t:'04:45', tz:'KSA', ap:1, k:'ibadah', title:L('Ibadah & iktikaf di Masjid Nabawi','Worship & i\'tikaf at the Prophet\'s Mosque'), note:L('Dhuha & tasbih.','Dhuha & tasbih.')},
+   {id:'d10a', t:'04:45', tz:'KSA', ap:1, k:'ibadah', title:L('Ibadah & iktikaf di Masjid Nabawi','Worship & i\'tikaf at the Prophet\'s Mosque'), note:L('Dhuha & tasbih.','Dhuha & tasbih.'), places:['nabawi']},
    {id:'d10b', t:'08:00', tz:'KSA', ap:1, opt:1, k:'ziarah', title:L("Ziarah Quba' & sekitar",'Quba\' & nearby'), note:L('Pilihan.','Optional.'), places:['quba','banizafar','ghars','salman']}
   ],
   todo:{b:[L("Berwuduk dari hotel untuk solat di Quba'","Make wudu at the hotel for Quba'")],
@@ -1807,7 +1847,7 @@ const DAYS = [
  {n:11, date:'2027-01-06', city:'madinah', pray:'madinah', route:L('Madinah → Lapangan Terbang','Madinah → Airport'),
   t:L("Ziarah Wada' & ke Lapangan Terbang","Farewell Visit & to the Airport"),
   acts:[
-   {id:'d11a', t:'04:45', tz:'KSA', ap:1, k:'ibadah', title:L('Ibadah & iktikaf di Masjid Nabawi','Worship & i\'tikaf at the Prophet\'s Mosque'), note:L('Dhuha & tasbih.','Dhuha & tasbih.')},
+   {id:'d11a', t:'04:45', tz:'KSA', ap:1, k:'ibadah', title:L('Ibadah & iktikaf di Masjid Nabawi','Worship & i\'tikaf at the Prophet\'s Mosque'), note:L('Dhuha & tasbih.','Dhuha & tasbih.'), places:['nabawi']},
    {id:'d11b', t:'10:00', tz:'KSA', ap:1, k:'ibadah', title:L("Ziarah Wada'","Farewell visit"), note:L('Salam terakhir kepada Rasulullah ﷺ.','Final salam to the Prophet ﷺ.'), places:['makam']},
    {id:'d11c', t:'12:00', tz:'KSA', ap:1, k:'hotel', title:L('Daftar keluar hotel','Hotel check-out')},
    {id:'d11d', t:'16:00', tz:'KSA', ap:1, k:'ziarah', title:L('Jabal Magnet','Magnetic Hill'), places:['magnet']},
@@ -1843,7 +1883,7 @@ const ACT_KIND = {gather:'users', flight:'plane', land:'land', bus:'bus', hotel:
 const PLACE_LL = {"kaabah":[39.826,21.4225],"masjid-jin":[39.8282,21.4318],"hira":[39.8592,21.4575],"thur":[39.8497,21.377],"jamrah":[39.872,21.422],"mina":[39.889,21.4148],"muzdalifah":[39.936,21.383],"jabal-rahmah":[39.9842,21.3549],"arafah":[39.9842,21.3549],"jiranah":[39.9553,21.5622],"hudaibiah":[39.615,21.443],"muzium-makkah":[39.745,21.455],"kiswah":[39.745,21.455],"raudhah":[39.6112,24.4672],"makam":[39.6112,24.4672],"baqi":[39.6165,24.4665],"ghamamah":[39.6085,24.4652],"m-abubakar":[39.6085,24.4652],"m-ali":[39.6085,24.4652],"saqifah":[39.6096,24.4694],"quba":[39.6173,24.4393],"qiblatain":[39.5791,24.4842],"jabal-fath":[39.5962,24.478],"khandak":[39.5962,24.478],"uhud":[39.6127,24.503],"badar":[38.78,23.78],"qarnul-manazil":[40.427,21.632],"taif-intro":[40.415,21.27]};
 
 /* dijana oleh tools/atlas.js — jangan sunting tangan */
-const ATLAS = {"makkah":{"img":"peta-makkah.jpg","W":1200,"H":1150,"t":{"bm":"Peta Kota Makkah","en":"Makkah City Map"},"pin":{"kaabah":[611,651],"safa-marwah":[615,649],"zamzam":[612,652],"rumah-lahir":[622,637],"mala":[637,552],"syajarah":[635,563],"masjid-jin":[634,566],"rayah":[634,578],"abi-qubais":[623,653],"tanim":[538,466],"thur":[722,928],"jabal-rahmah":[1117,944],"arafah":[1117,944],"mina":[904,697],"muzdalifah":[1041,868],"jamrah":[828,644],"wahyu":[758,477],"jiranah":[1024,145],"hira":[763,468],"amoudi":[399,565],"muzium-makkah":[418,538],"hudaibiah":[96,602],"khandamah":[675,658]}},"madinah":{"img":"peta-madinah.jpg","W":1200,"H":1300,"t":{"bm":"Peta Kota Madinah","en":"Madinah City Map"},"pin":{"raudhah":[643,808],"makam":[643,808],"baqi":[765,828],"ghamamah":[572,862],"m-abubakar":[572,862],"m-ali":[572,862],"saqifah":[591,736],"quba":[721,1224],"azaq":[707,1185],"qiblatain":[264,612],"khandak":[397,632],"jabal-fath":[397,632],"uhud":[656,393],"banizafar":[798,841],"ghars":[811,1071],"salman":[948,1246]}},"saudi":{"img":"peta-saudi.jpg","W":1200,"H":1122,"t":{"bm":"Peta Arab Saudi","en":"Map of Saudi Arabia"},"pin":{"kaabah":[298,807],"safa-marwah":[298,807],"zamzam":[298,807],"rumah-lahir":[298,807],"mala":[298,806],"syajarah":[298,806],"masjid-jin":[298,806],"rayah":[298,806],"abi-qubais":[298,807],"tanim":[296,802],"thur":[300,810],"jabal-rahmah":[319,803],"arafah":[319,803],"mina":[303,806],"muzdalifah":[310,805],"jamrah":[301,806],"wahyu":[300,804],"jiranah":[317,782],"hira":[300,803],"amoudi":[294,802],"muzium-makkah":[294,802],"hudaibiah":[284,795],"khandamah":[299,807],"taif-intro":[402,815],"qarnul-manazil":[357,727],"raudhah":[297,502],"makam":[297,502],"baqi":[297,502],"ghamamah":[297,502],"m-abubakar":[297,502],"m-ali":[297,502],"saqifah":[297,502],"quba":[287,501],"azaq":[289,501],"qiblatain":[279,495],"khandak":[292,500],"jabal-fath":[292,500],"uhud":[289,496],"badar":[221,566],"malaikat":[220,564],"banizafar":[296,502],"ghars":[293,502],"salman":[286,500],"magnet":[242,475]}}};
+const ATLAS = {"makkah":{"img":"peta-makkah.jpg","W":1200,"H":1150,"t":{"bm":"Peta Kota Makkah","en":"Makkah City Map"},"pin":{"haram":[612,651],"kaabah":[611,651],"safa-marwah":[615,649],"zamzam":[612,652],"rumah-lahir":[622,637],"mala":[637,552],"syajarah":[635,563],"masjid-jin":[634,566],"rayah":[634,578],"abi-qubais":[623,653],"tanim":[538,466],"thur":[722,928],"jabal-rahmah":[1117,944],"arafah":[1117,944],"mina":[904,697],"muzdalifah":[1041,868],"jamrah":[828,644],"wahyu":[758,477],"jiranah":[1024,145],"hira":[763,468],"amoudi":[399,565],"muzium-makkah":[418,538],"hudaibiah":[96,602],"khandamah":[675,658]}},"madinah":{"img":"peta-madinah.jpg","W":1200,"H":1300,"t":{"bm":"Peta Kota Madinah","en":"Madinah City Map"},"pin":{"nabawi":[642,808],"raudhah":[643,808],"makam":[643,808],"baqi":[765,828],"ghamamah":[572,862],"m-abubakar":[572,862],"m-ali":[572,862],"saqifah":[591,736],"quba":[721,1224],"azaq":[707,1185],"qiblatain":[264,612],"khandak":[397,632],"jabal-fath":[397,632],"uhud":[656,393],"banizafar":[798,841],"ghars":[811,1071],"salman":[948,1246]}},"saudi":{"img":"peta-saudi.jpg","W":1200,"H":1122,"t":{"bm":"Peta Arab Saudi","en":"Map of Saudi Arabia"},"pin":{"haram":[298,807],"kaabah":[298,807],"safa-marwah":[298,807],"zamzam":[298,807],"rumah-lahir":[298,807],"mala":[298,806],"syajarah":[298,806],"masjid-jin":[298,806],"rayah":[298,806],"abi-qubais":[298,807],"tanim":[296,802],"thur":[300,810],"jabal-rahmah":[319,803],"arafah":[319,803],"mina":[303,806],"muzdalifah":[310,805],"jamrah":[301,806],"wahyu":[300,804],"jiranah":[317,782],"hira":[300,803],"amoudi":[294,802],"muzium-makkah":[294,802],"hudaibiah":[284,795],"khandamah":[299,807],"taif-intro":[402,815],"qarnul-manazil":[357,727],"nabawi":[297,502],"raudhah":[297,502],"makam":[297,502],"baqi":[297,502],"ghamamah":[297,502],"m-abubakar":[297,502],"m-ali":[297,502],"saqifah":[297,502],"quba":[287,501],"azaq":[289,501],"qiblatain":[279,495],"khandak":[292,500],"jabal-fath":[292,500],"uhud":[289,496],"badar":[221,566],"malaikat":[220,564],"banizafar":[296,502],"ghars":[293,502],"salman":[286,500],"magnet":[242,475]}}};
 
 /* ===== 3 CHECKLIST: PERSIAPAN · BARANG · HARI BERTOLAK =====
    who: a=semua, m=lelaki, f=wanita, k=bawa anak, o=warga emas
@@ -3200,9 +3240,11 @@ window.addEventListener('resize', ()=>{ $$('.sw').forEach(el=>{ const id=el.id.s
 function stripChip(el){ if(!el) return; const p=el.parentNode; p.scrollTo({left:el.offsetLeft-p.clientWidth/2+el.clientWidth/2, behavior:'smooth'}); }
 
 /* ---------- senarai aktiviti ringkas ---------- */
-function compactActs(d, max){ const n=now(), nx=nextAct(); const acts=max?d.acts.filter(a=>{ const at=actTime(a,d); return !at||at>n; }).slice(0,max):d.acts;
+function plLinks(a){ const ps=(a.places||[]).filter(id=>zById(id)); if(!ps.length) return '';
+  return `<span class="plinks">${ps.map(id=>`<a href="#place/${id}" data-go="place/${id}">${S.stamp[id]?ic('stamp',11):ic('pin',11)}${esc(T(zById(id).t).replace(/\s*\(.*\)$/,''))}</a>`).join('')}</span>`; }
+function compactActs(d, max, noLinks){ const n=now(), nx=nextAct(); const acts=max?d.acts.filter(a=>{ const at=actTime(a,d); return !at||at>n; }).slice(0,max):d.acts;
   return `<div class="alist">${acts.map(a=>{ const at=actTime(a,d), past=at&&at<n, isN=nx&&nx.a.id===a.id;
-    return `<div class="arow ${past?'past':''} ${isN?'next':''}" data-go="day/${d.n}"><span class="t mono">${at?fmtT(at):'—'}${a.ap&&at?'<sup>±</sup>':''}</span><span class="d">${esc(T(a.title))}${a.opt?` <span class="tag opt">${u('optional')}</span>`:''}</span></div>`; }).join('')||`<div class="empty small">${T(L('Tiada aktiviti bermasa lagi hari ini','No more timed activities today'))}</div>`}</div>`; }
+    return `<div class="arow ${past?'past':''} ${isN?'next':''}" data-go="day/${d.n}"><span class="t mono">${at?fmtT(at):'—'}${a.ap&&at?'<sup>±</sup>':''}</span><span class="d">${esc(T(a.title))}${a.opt?` <span class="tag opt">${u('optional')}</span>`:''}${max||noLinks?'':plLinks(a)}</span></div>`; }).join('')||`<div class="empty small">${T(L('Tiada aktiviti bermasa lagi hari ini','No more timed activities today'))}</div>`}</div>`; }
 
 /* ================= HARI INI ================= */
 VIEWS.home = () => {
@@ -3239,7 +3281,7 @@ VIEWS.home = () => {
 };
 function dayPreview(d, tag){ const city=dayCity(d), w=wxFor(city,d.date);
   return `<div class="dayhead"><div class="row"><span class="lbl">${tag} · ${T(L('HARI','DAY'))} ${d.n}</span><div class="spacer"></div><span class="lbl">${fmtDs(d.date).toUpperCase()}</span></div><div class="dh-t sf">${esc(T(d.t))}</div><div class="small">${esc(T(d.route))}</div></div>
-   ${compactActs(d)}
+   ${compactActs(d,0,1)}
    <div class="minirow"><b class="mono">${w.hi}°/${w.lo}°</b><span class="small">${esc(T(wear(w,city)[0]))}</span></div>
    <div class="h3">${T(L('Sediakan malam ini','Prepare tonight'))}</div>
    <div class="card ckcard">${d.todo.b.map((x,i)=>{ const id=`${d.n}b${i}`, on=!!S.todo[id]; return `<div class="ci ${on?'on':''}" data-todo="${id}"><div class="box">${on?'✓':''}</div><div class="txt">${esc(T(x))}</div></div>`; }).join('')}</div>
@@ -3289,15 +3331,15 @@ function dayDetail(d){ const n=now(), nx=nextAct(); const fl=d.acts.map(a=>a.fl)
       <div class="tbody"><div class="row" style="align-items:flex-start"><div style="flex:1"><div class="tt mono">${at?fmtT(at):T(L('Masa belum ditetapkan','Time not set'))}${a.ap&&at?` <sup>± ${u('approx')}</sup>`:''}${S.times[a.id]?` <span class="tag">${T(L('diedit','edited'))}</span>`:''}</div>
        <b>${esc(T(a.title))}</b>${a.opt?` <span class="tag opt">${u('optional')}</span>`:''}</div>${a.fl?'':`<button class="mini" data-edit="${a.id}" aria-label="${u('edit')}">${ic('edit',14)}</button>`}</div>
        ${at&&tzRefs(at)?`<div class="small muted">${tzRefs(at)}</div>`:''}${a.note?`<div class="small">${esc(T(a.note))}</div>`:''}
-       ${(a.places||[]).length?`<div class="pchips">${a.places.map(id=>{ const z=zById(id); return z?`<a class="pchip ${S.stamp[id]?'st':''}" href="#place/${id}/${d.n}" data-go="place/${id}/${d.n}">${S.stamp[id]?ic('stamp',12):''}${esc(T(z.t).replace(/\s*\(.*\)$/,''))}</a>`:''; }).join('')}</div>`:''}
+       ${(a.places||[]).length?`<div class="pchips">${a.places.map(id=>{ const z=zById(id); return z?`<a class="pchip ${S.stamp[id]?'st':''}" href="#place/${id}" data-go="place/${id}">${S.stamp[id]?ic('stamp',12):''}${esc(T(z.t).replace(/\s*\(.*\)$/,''))}</a>`:''; }).join('')}</div>`:''}
       </div></div>`; }).join('')}</div>`; }
 function atlasBlock(d, keyOverride){ let {key, ids}=atlasFor(d); if(keyOverride && ATLAS[keyOverride]) key=keyOverride; const M=ATLAS[key];
   const list=ids.filter(id=>M.pin[id]), off=ids.filter(id=>!M.pin[id]); const spots=[];
   list.forEach(id=>{ const [x,y]=M.pin[id]; const s=spots.find(p=>Math.hypot(p.x-x,p.y-y)<22); if(s) s.ids.push(id); else spots.push({x,y,ids:[id]}); });
   const r0=key==='saudi'?36:34;
   return {key, html:`<div class="atlas"><img src="${fotoSrc(M.img)}" width="${M.W}" height="${M.H}" alt="${esc(T(M.t))}" loading="lazy">
-    <svg viewBox="0 0 ${M.W} ${M.H}" role="img" aria-label="${esc(T(M.t))}">${spots.map((s,i)=>`<g class="apin" data-go="place/${s.ids[0]}/${d.n}"><circle cx="${s.x}" cy="${s.y}" r="${r0}"/><text x="${s.x}" y="${s.y+r0*.38}" font-size="${r0*1.05}">${i+1}</text></g>`).join('')}</svg></div>
-   <div class="mchips">${spots.map((s,i)=>s.ids.map(id=>`<a class="mchip" href="#place/${id}/${d.n}" data-go="place/${id}/${d.n}"><b class="mono">${i+1}</b>${esc(T(zById(id).t).replace(/\s*\(.*\)$/,''))}</a>`).join('')).join('')}${off.map(id=>`<a class="mchip off" href="#place/${id}/${d.n}" data-go="place/${id}/${d.n}"><b class="mono">—</b>${esc(T(zById(id).t).replace(/\s*\(.*\)$/,''))}</a>`).join('')}</div>`}; }
+    <svg viewBox="0 0 ${M.W} ${M.H}" role="img" aria-label="${esc(T(M.t))}">${spots.map((s,i)=>`<g class="apin" data-go="place/${s.ids[0]}"><circle cx="${s.x}" cy="${s.y}" r="${r0}"/><text x="${s.x}" y="${s.y+r0*.38}" font-size="${r0*1.05}">${i+1}</text></g>`).join('')}</svg></div>
+   <div class="mchips">${spots.map((s,i)=>s.ids.map(id=>`<a class="mchip" href="#place/${id}" data-go="place/${id}"><b class="mono">${i+1}</b>${esc(T(zById(id).t).replace(/\s*\(.*\)$/,''))}</a>`).join('')).join('')}${off.map(id=>`<a class="mchip off" href="#place/${id}" data-go="place/${id}"><b class="mono">—</b>${esc(T(zById(id).t).replace(/\s*\(.*\)$/,''))}</a>`).join('')}</div>`}; }
 function dayMap(d){ const ids=[...new Set(d.acts.flatMap(a=>a.places||[]))];
   if(!ids.length) return `<div class="row dd-h"><span class="lbl">${T(L('HARI','DAY'))} ${d.n} · ${T(L('PETA','MAP'))}</span></div><div class="empty">${ic('map',28)}<br>${T(L('Tiada tempat ziarah hari ini.','No places to visit today.'))}</div>`;
   const b=atlasBlock(d);
@@ -3305,27 +3347,48 @@ function dayMap(d){ const ids=[...new Set(d.acts.flatMap(a=>a.places||[]))];
 document.addEventListener('click', e=>{ const t=e.target.closest('[data-dtab]'); if(!t) return; e.preventDefault(); S.dayTab=t.dataset.dtab; save();
   $$('[data-dtab]').forEach(b=>b.classList.toggle('on', b.dataset.dtab===S.dayTab)); $$('.dpane').forEach(p=>p.classList.toggle('on', p.dataset.pane===S.dayTab)); });
 
-/* ================= TEMPAT ================= */
-const PL_DAYS = () => DAYS.filter(d=>d.acts.some(a=>(a.places||[]).length));
-VIEWS.places = () => { const st=tripDayNow(); const ds=PL_DAYS();
-  let start = S.plIdx!=null ? S.plIdx : Math.max(0, ds.findIndex(d=>d.n>=(st.day?st.n:1)));
+/* ================= TEMPAT (ikut bandar & kumpulan) ================= */
+const PL_REG = [
+  {id:'makkah', t:L('Makkah','Makkah'), g:['mk-haram','mk-luar1','mk-luar2']},
+  {id:'taif',   t:L('Taif','Taif'), g:['tf']},
+  {id:'madinah',t:L('Madinah','Madinah'), g:['md-dalam2','md-dalam1','md-luar','md-tambah']},
+  {id:'lain',   t:L('Badar','Badr'), g:['lain']} ];
+const PL_GT = {
+  'mk-haram':L('Sekitar Masjidil Haram','Around Masjid al-Haram'),
+  'mk-luar1':L('Luar Makkah — Arafah, Mina, Hira & Thur','Outside Makkah — Arafah, Mina, Hira & Thawr'),
+  'mk-luar2':L('Luar Makkah — masjid miqat & muzium','Outside Makkah — miqat mosques & museums'),
+  'tf':L('Taif & Qarnul Manazil','Taif & Qarn al-Manazil'),
+  'md-dalam2':L('Di dalam Masjid Nabawi','Inside the Prophet\'s Mosque'),
+  'md-dalam1':L('Sekitar Masjid Nabawi','Around the Prophet\'s Mosque'),
+  'md-luar':L('Ziarah luar Madinah','Madinah outer ziarah'),
+  'md-tambah':L('Ziarah tambahan Madinah','More Madinah ziarah'),
+  'lain':L('Medan Badar','The Battlefield of Badr') };
+const PL_GOVR = {'masjid-jin':'mk-haram', 'jiranah':'mk-luar2'};   // susun ikut lokasi sebenar
+function plGrp(id){ return PL_GOVR[id] || zById(id).grp; }
+function plGroups(){ const ids=tripPlaceIds(); return PL_REG.map(r=>({...r, groups:r.g.map(g=>({g, ids:ids.filter(id=>plGrp(id)===g)})).filter(x=>x.ids.length)})).filter(r=>r.groups.length); }
+function plRegOf(id){ const g=plGrp(id); return PL_REG.find(r=>r.g.includes(g)); }
+function plCard(id){ const z=zById(id), dn=placeDays(id);
+  return `<a class="pg" href="#place/${id}" data-go="place/${id}">${photo(z.f,z.e,'thumb',T(z.t))}<span class="pgt"><b>${esc(T(z.t).replace(/\s*\(.*\)$/,''))}</b><span class="pgd mono">${T(L('Hari','Day'))} ${dn.length>2?dn[0]+'–'+dn[dn.length-1]:dn.join(', ')}</span></span>${S.stamp[id]?`<span class="stampok">${ic('stamp',14)}</span>`:''}</a>`; }
+VIEWS.places = () => { const st=tripDayNow(); const R=plGroups();
+  const curCity = st.day ? dayCity(DAYS.find(d=>d.n===st.n)) : 'makkah';
+  let start = S.plIdx!=null && S.plIdx<R.length ? S.plIdx : Math.max(0, R.findIndex(r=>r.id===curCity));
   const ids=tripPlaceIds(), nSt=ids.filter(id=>S.stamp[id]).length;
-  const pages=ds.map(d=>{ const pids=[...new Set(d.acts.flatMap(a=>a.places||[]))].filter(id=>zById(id));
-    return `<div class="row dd-h"><span class="lbl">${T(L('HARI','DAY'))} ${d.n} · ${fmtDs(d.date).toUpperCase()}</span><div class="spacer"></div><span class="small muted">${pids.filter(id=>S.stamp[id]).length}/${pids.length} ${ic('stamp',13)}</span></div>
-     <div class="pl-t sf">${esc(T(d.t))}</div>
-     <div class="pgrid">${pids.map(id=>{ const z=zById(id); return `<a class="pg" href="#place/${id}/${d.n}" data-go="place/${id}/${d.n}">${photo(z.f,z.e,'thumb',T(z.t))}<b>${esc(T(z.t).replace(/\s*\(.*\)$/,''))}</b>${S.stamp[id]?`<span class="stampok">${ic('stamp',14)}</span>`:''}</a>`; }).join('')}</div>`; });
-  SW.places={on:(i)=>{ S.plIdx=i; save(); setDots('places', pages.length, i); const l=$('#lbl-places'); if(l) l.textContent=`${T(L('Hari','Day'))} ${ds[i].n}`; $$('.dstrip .dsc').forEach(c=>c.classList.toggle('on', +c.dataset.d===ds[i].n)); stripChip($(`.dstrip .dsc[data-d="${ds[i].n}"]`)); }};
+  const pages=R.map(r=>{ const all=r.groups.flatMap(x=>x.ids);
+    return `<div class="row dd-h"><span class="lbl">${T(r.t).toUpperCase()} · ${all.length} ${T(L('TEMPAT','PLACES'))}</span><div class="spacer"></div><span class="small muted">${all.filter(id=>S.stamp[id]).length}/${all.length} ${ic('stamp',13)}</span></div>
+     ${r.groups.map(x=>`<div class="cksub plsub">${esc(T(PL_GT[x.g]||L(x.g,x.g)))}</div><div class="pgrid">${x.ids.map(plCard).join('')}</div>`).join('')}`; });
+  SW.places={on:(i)=>{ S.plIdx=i; save(); setDots('places', pages.length, i); const l=$('#lbl-places'); if(l) l.textContent=T(R[i].t); $$('.dstrip .dsc').forEach((c,j)=>c.classList.toggle('on', j===i)); }};
   return `<div class="pl-top"><span class="small muted">${T(L(`${ids.length} tempat · ${nSt} dicop`,`${ids.length} places · ${nSt} stamped`))}</span></div>
-   <div class="dstrip">${ds.map((d,i)=>`<button class="dsc ${st.n===d.n?'today':''}" data-d="${d.n}" data-swgo="places|${i}"><b class="mono">${d.n}</b><span>${fmtDs(d.date)}</span></button>`).join('')}</div>
+   <div class="dstrip regstrip">${R.map((r,i)=>`<button class="dsc ${r.id===curCity&&st.day?'today':''}" data-swgo="places|${i}"><b>${esc(T(r.t))}</b><span>${r.groups.reduce((n,x)=>n+x.ids.length,0)}</span></button>`).join('')}</div>
    ${swiper('places', pages, start)}${swNav('places')}`; };
 
+/* Kad tempat: swipe ke tempat lain dalam kumpulan yang sama */
 VIEWS.place = (r) => { const z0=zById(r.a); if(!z0) return VIEWS.places({});
-  const pd=placeDays(z0.id); const dn = r.b && pd.includes(+r.b) ? +r.b : (S.plDay && pd.includes(S.plDay) ? S.plDay : pd[0]); S.plDay=dn;
-  const d=DAYS.find(x=>x.n===dn); const pids=[...new Set(d.acts.flatMap(a=>a.places||[]))].filter(id=>zById(id));
-  const key=`${r.a}/${dn}`; const cur = (S.plEntry===key && pids.includes(S.plCur)) ? S.plCur : r.a; S.plEntry=key; const start=Math.max(0,pids.indexOf(cur));
-  const pages=pids.map(id=>placePage(zById(id), d));
+  const g=plGrp(z0.id); const pids=tripPlaceIds().filter(id=>plGrp(id)===g); if(!pids.includes(z0.id)) pids.unshift(z0.id);
+  const key=`${r.a}`; const cur = (S.plEntry===key && pids.includes(S.plCur)) ? S.plCur : r.a; S.plEntry=key; const start=Math.max(0,pids.indexOf(cur));
+  const pages=pids.map(id=>{ const dn=placeDays(id); return placePage(zById(id), DAYS.find(d=>d.n===(dn[0]||1))); });
+  const reg=plRegOf(z0.id); const ri=plGroups().findIndex(x=>x.id===(reg&&reg.id)); if(ri>=0){ S.plIdx=ri; }
   SW.place={on:(i)=>{ S.plCur=pids[i]; setDots('place', pages.length, i); const l=$('#lbl-place'); if(l) l.textContent=`${i+1}/${pids.length} · ${T(zById(pids[i]).t).replace(/\s*\(.*\)$/,'')}`; }};
-  return `${swiper('place', pages, start)}${swNav('place')}`; };
+  return `<div class="small muted plgrp">${esc(T(PL_GT[g]||L(g,g)))}</div>${swiper('place', pages, start)}${swNav('place')}`; };
 function placePage(z, d){ const days=placeDays(z.id), pano=panoUrl(z), kid=S.kidView && z.kid;
   return `<div class="plhead"><div class="arch">${photo(z.f,z.e,'fill',T(z.t))}</div>
     <div class="plh-t">${z.ar?`<div class="ar">${z.ar}</div>`:''}<div class="h1 sf">${esc(T(z.t))}</div>

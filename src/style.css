@@ -396,3 +396,12 @@ main.fit{max-width:none;padding:0;height:calc(100dvh - var(--topH,57px) - 64px -
  .pg{min-height:48px} .pg .ph.thumb{width:38px;height:38px}
  .swnav{padding:2px 8px} .swb{width:40px;height:40px}
 }
+
+/* Tempat ikut kumpulan + pautan tempat dalam jadual */
+.plinks{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:4px}
+.plinks a{display:inline-flex;align-items:center;gap:3px;font:600 12px/1.2 'Source Sans 3',sans-serif;color:var(--acc);text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 8px}
+.plinks a .ic{width:11px;height:11px}
+.pg .pgt{min-width:0;flex:1} .pg .pgd{display:block;font-size:10.5px;color:var(--tx2);margin-top:1px;letter-spacing:.3px}
+.cksub.plsub{padding:10px 2px 6px}
+.plgrp{text-align:center;letter-spacing:.5px;margin:-4px 0 4px}
+.regstrip .dsc{flex:1} .regstrip .dsc b{font-family:'Fraunces',serif;font-size:14px}
