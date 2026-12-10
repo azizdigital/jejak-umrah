@@ -130,14 +130,6 @@ Z({id:'azaq', grp:'md-tambah', e:'🪣', f:'z-azaq.jpg', t:L("Telaga 'Azaq (Bi'r
  semak:L("Nama 'Telaga Azaq' dalam tentatif dipercayai merujuk kepada Bi'r 'Adhq (juga dieja 'Athq'). Sahkan dengan ustaz.","'Telaga Azaq' in the tentative is believed to be Bi'r 'Adhq (also spelt 'Athq'). Confirm with the ustaz."),
  kid:L("Inilah antara tempat pertama Nabi sampai di Madinah selepas perjalanan Hijrah yang jauh. Orang Madinah gembira sangat menyambut baginda!","This is one of the first places the Prophet reached in Madinah after the long Hijrah. The people of Madinah were overjoyed to welcome him!")});
 
-Z({id:'hursaf', grp:'md-tambah', e:'🕌', f:'', t:L('Masjid Bani Hursaf','Bani Hursaf Mosque'), q:'Masjid Bani Hursaf Madinah', ll:null,
- lead:L("Masjid dalam ziarah pilihan Hari 10 di sekitar Quba', seperti yang disahkan oleh agensi. Ustaz akan menerangkan kisah dan lokasinya semasa ziarah.","A mosque on the optional Day 10 ziyarah around Quba', as confirmed by the agency. The ustaz will explain its story and location during the visit."),
- quick:[['📍',L('Lokasi','Location'),L("Madinah — sekitar Quba' (lokasi tepat ikut ustaz)","Madinah — around Quba' (exact spot per the ustaz)")]],
- see:[L("Dengar penerangan ustaz tentang sejarah masjid ini, dan solat sunat tahiyatul masjid jika berpeluang.","Listen to the ustaz on the mosque's history, and pray tahiyyat al-masjid if there is a chance.")],
- lesson:[L("Setiap masjid lama di Madinah menyimpan kisah para sahabat — tanya, dengar dan ambil pengajaran.","Every old mosque in Madinah holds stories of the Companions — ask, listen and take the lesson.")],
- semak:L("Nama 'Bani Hursaf' disahkan oleh agensi, tetapi tidak dijumpai dalam rujukan sejarah yang kami semak, jadi kisahnya belum ditulis. Minta ustaz beri nama Arab dan lokasinya.","The name 'Bani Hursaf' is confirmed by the agency but was not found in the historical references we checked, so its story is not written yet. Ask the ustaz for its Arabic name and location."),
- kid:L("Misi: tanya ustaz siapa Bani Hursaf dan apa yang berlaku di masjid ini, kemudian ceritakan semula kepada ibu dan ayah!","Mission: ask the ustaz who Bani Hursaf were and what happened at this mosque, then retell it to Mum and Dad!")});
-
 Z({id:'salman', grp:'md-tambah', e:'🌴', f:'z-salman.jpg', t:L('Kebun Salman al-Farisi','Garden of Salman al-Farisi'), ar:'بستان سلمان الفارسي', q:'Salman Farsi Garden Madinah', ll:[39.6355,24.4370],
  lead:L("Kebun kurma di kawasan 'Awali — tempat Rasulullah ﷺ menanam ±300 anak pokok kurma untuk membebaskan Salman al-Farisi RA daripada perhambaan.","A date grove in the 'Awali area — where the Prophet ﷺ planted ~300 palm saplings to free Salman al-Farisi RA from slavery."),
  quick:[['📍',L('Lokasi','Location'),L("Kawasan 'Awali, tenggara Masjid Nabawi","'Awali district, south-east of the Prophet's Mosque")],['🌴',L('Tebusan','Ransom'),L('300 pokok kurma + 40 uqiyah emas','300 date palms + 40 uqiyah of gold')]],
