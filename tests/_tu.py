@@ -1,7 +1,7 @@
-"""Shared helpers for Travelog Umrah Playwright tests: local server per site, group-code login."""
+"""Shared helpers for Jejak Umrah Playwright tests: local server per site, group-code login."""
 import os, subprocess, sys, time, socket
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SHOTS = '/tmp/travelog-shots'; os.makedirs(SHOTS, exist_ok=True)
+SHOTS = '/tmp/jejak-shots'; os.makedirs(SHOTS, exist_ok=True)
 # site key -> (docs dir, group code, a 'now' inside the trip, pre-trip now, post-trip now)
 SITES = {
   'sample': (os.path.join(R, 'tests', 'out', 'site', 'docs'), 'MQ2712', '2026-12-29T07:12:00+03:00', '2026-12-20T09:00:00+08:00', '2027-01-09T10:00:00+08:00'),

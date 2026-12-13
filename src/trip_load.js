@@ -193,7 +193,9 @@ async function groupId(code){
 async function tripFetch(code){
   const gid=await groupId(code), f='g/'+gid+'.json';
   if(window.TRIP_ENC_MAP) return window.TRIP_ENC_MAP[gid] ? {enc:window.TRIP_ENC_MAP[gid]} : {miss:1};
-  try{ const r=await fetch(f,{cache:'no-store'}); if(r.ok) return {enc:await r.json()}; if(r.status===404) return {miss:1}; }catch(e){}
+  /* simpan juga dari halaman: lawatan pertama berlaku sebelum service worker mengawal halaman (cache 'ju-trip', kunci sama dengan sw.js) */
+  const keep=async(r)=>{ try{ if(!window.caches) return; const u=new URL(f, location.href), c=await caches.open('ju-trip'), k=new Request(u.origin+u.pathname); if(r) await c.put(k,r); else await c.delete(k); }catch(e){} };
+  try{ const r=await fetch(f,{cache:'no-store'}); if(r.ok){ await keep(r.clone()); return {enc:await r.json()}; } if(r.status===404){ await keep(null); return {miss:1}; } }catch(e){}
   try{ if(window.caches){ const c=await caches.match(f,{ignoreSearch:true}); if(c) return {enc:await c.json()}; } }catch(e){}
   return {off:1}; }
 

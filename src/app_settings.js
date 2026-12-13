@@ -1,4 +1,13 @@
 /* ============ TETAPAN ============ */
+/* kad keluarga: nama sendiri (ganti Ayah/Ibu/Anak), jantina, anak, saya, no. telefon — dipakai di Tetapan & #keluarga */
+function famCard(){ return `<div class="card fam">${S.family.map((f,i)=>`<div class="famrow"><input data-fn="${i}" value="${esc(f.n)}" placeholder="${esc(famName(i))}" aria-label="${T(L('Nama','Name'))}"><input data-fp="${i}" type="tel" inputmode="tel" value="${esc(f.tel||'')}" placeholder="${T(L('No. telefon (WhatsApp/SMS)','Phone (WhatsApp/SMS)'))}" aria-label="${T(L('No. telefon','Phone'))}">
+     <select data-fg="${i}" aria-label="${T(L('Jantina','Gender'))}"><option value="m" ${f.g==='m'?'selected':''}>${T(L('Lelaki','Male'))}</option><option value="f" ${f.g==='f'?'selected':''}>${T(L('Perempuan','Female'))}</option></select>
+     <label class="kidck"><input type="checkbox" data-fk="${i}" ${f.kid?'checked':''}> ${T(L('Anak','Child'))}</label>
+     <label class="kidck"><input type="radio" name="me" data-me="${i}" ${S.me===i?'checked':''}> ${T(L('Saya','Me'))}</label>
+     ${S.family.length>1?`<button class="mini" data-fdel="${i}" aria-label="${T(L('Buang','Remove'))}">${ic('x',13)}</button>`:''}</div>`).join('')}
+    <button class="btn ghost sm" id="famAdd">${ic('plus',15)} ${T(L('Tambah ahli','Add member'))}</button>
+    <div class="small muted" style="margin-top:6px">${T(L('Tukar "Ayah", "Ibu", "Anak" kepada nama sendiri. "Saya" = pemilik telefon ini. Nombor telefon digunakan oleh butang "Saya di sini". Nama dan nombor disimpan dalam telefon ini sahaja.','Replace "Dad", "Mum", "Child" with real names. "Me" = the owner of this phone. Phone numbers are used by the "I\'m here" button. Names and numbers stay on this phone only.'))}</div></div>`; }
+VIEWS.keluarga = () => `${hdr(T(L('Nama & nombor keluarga','Family names & numbers')), T(L('Untuk Tilawah, senarai semak, belanja dan butang "Saya di sini".','Used by Tilawah, checklists, spending and the "I\'m here" button.')))}${famCard()}<button class="btn block" style="margin-top:12px" data-go="home">${ic('check',17)} ${T(L('Siap','Done'))}</button>`;
 function ckApplyProfile(){ const fam=S.family; const me=fam[S.me]||fam[0];
   S.profile = S.ckMode==='A' ? {m:me.g==='m', f:me.g==='f', k:!me.kid && fam.some(f=>f.kid), o:!!S.profile.o}
                              : {m:fam.some(f=>f.g==='m'), f:fam.some(f=>f.g==='f'), k:fam.some(f=>f.kid), o:!!S.profile.o}; }
@@ -12,13 +21,7 @@ VIEWS.settings = () => {
    ${sec(T(L('Paparan masa','Time display')))}${seg('tzMode',[['auto',L('Ikut telefon','Follow phone')],['KSA',L('Saudi','Saudi')],['KL',L('Malaysia','Malaysia')]])}
    <div class="small muted">${T(L('"Ikut telefon" — masa dipapar mengikut zon waktu telefon (automatik bertukar ke waktu Saudi bila tiba). Rujukan Saudi/Malaysia sentiasa ditunjuk di sebelah.','"Follow phone" shows times in your phone\'s time zone (switches to Saudi time on arrival). Saudi/Malaysia references are always shown alongside.'))}</div>
    ${sec(T(L('Keluarga','Family')))}
-   <div class="card fam">${S.family.map((f,i)=>`<div class="famrow"><input data-fn="${i}" value="${esc(f.n)}" placeholder="${esc(famName(i))}" aria-label="${T(L('Nama','Name'))}">
-     <select data-fg="${i}" aria-label="${T(L('Jantina','Gender'))}"><option value="m" ${f.g==='m'?'selected':''}>${T(L('Lelaki','Male'))}</option><option value="f" ${f.g==='f'?'selected':''}>${T(L('Perempuan','Female'))}</option></select>
-     <label class="kidck"><input type="checkbox" data-fk="${i}" ${f.kid?'checked':''}> ${T(L('Anak','Child'))}</label>
-     <label class="kidck"><input type="radio" name="me" data-me="${i}" ${S.me===i?'checked':''}> ${T(L('Saya','Me'))}</label>
-     ${S.family.length>1?`<button class="mini" data-fdel="${i}" aria-label="${T(L('Buang','Remove'))}">${ic('x',13)}</button>`:''}</div>`).join('')}
-    <button class="btn ghost sm" id="famAdd">${ic('plus',15)} ${T(L('Tambah ahli','Add member'))}</button>
-    <div class="small muted" style="margin-top:6px">${T(L('"Saya" = pemilik telefon ini. Nama disimpan dalam telefon sahaja.','"Me" = the owner of this phone. Names stay on this phone only.'))}</div></div>
+   ${famCard()}
    ${sec(T(L('Mod senarai semak','Checklist mode')))}${ckModeCard()}
    ${sec(T(L('Bunyi & animasi','Sound & motion')))}
    <div class="card"><label class="swrow"><span>${T(L('Bunyi kesan kecil (kuiz, cop, lencana, tasbih)','Small sound effects (quiz, stamps, badges, tasbih)'))}<br><span class="small muted">${T(L('Mati secara lalai. Tiada fail audio — dijana dalam telefon.','Off by default. No audio files — generated on the phone.'))}</span></span><input type="checkbox" id="sndOn" ${S.sound?'checked':''}></label>
@@ -56,6 +59,7 @@ document.addEventListener('click', e=>{
 document.addEventListener('change', e=>{ const t=e.target;
   if(t.id==='sndOn'){ S.sound=t.checked; save(); if(S.sound && typeof snd==='function') snd('ok'); return; }
   if(t.matches('[data-fn]')){ S.family[+t.dataset.fn].n=t.value.trim(); save(); return; }
+  if(t.matches('[data-fp]')){ S.family[+t.dataset.fp].tel=t.value.replace(/[^\d+]/g,''); save(); return; }
   if(t.matches('[data-fg]')){ S.family[+t.dataset.fg].g=t.value; ckApplyProfile(); save(); return; }
   if(t.matches('[data-fk]')){ S.family[+t.dataset.fk].kid=t.checked; ckApplyProfile(); save(); return; }
   if(t.matches('[data-me]')){ S.me=+t.dataset.me; ckApplyProfile(); save(); return; }

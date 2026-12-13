@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-/* One-off, reproducible converter: Jejak Umrah v1.1 JS data  ->  Travelog Umrah trip.json (SPEC §1).
+/* One-off, reproducible converter: Jejak Umrah v1.1 JS data  ->  Jejak Umrah v2 trip.json (SPEC §1).
      node tools/build/convert-jejak.js [jejakSrcDir] [outFile]
    defaults: ../jejak-umrah/src (sibling of this repo)  ->  admin-data/trip.json
    Reads data_trip.js (TRIP, DAYS), app_more.js (CONTACTS block only) and data_places.js (TITLE_OVR, FOTO_OVR)

@@ -1,4 +1,4 @@
-/* Travelog Umrah — group-code crypto, REFERENCE implementation (SPEC §2).
+/* Jejak Umrah — group-code crypto, REFERENCE implementation (SPEC §2).
    The functions below use ONLY WebCrypto (crypto.subtle / crypto.getRandomValues), TextEncoder/TextDecoder,
    atob/btoa — so the block between the two "PASTE" markers can be copied verbatim into the browser bundle.
    Node >= 19 has the same globals (globalThis.crypto.subtle), so tools/build/test.js runs this exact code.

@@ -1,5 +1,5 @@
 'use strict';
-/* Travelog Umrah — trip.json validator (SPEC §1).  Node built-ins only.
+/* Jejak Umrah — trip.json validator (SPEC §1).  Node built-ins only.
      validate(trip, ctx?) -> [{path, msg}]   ([] = valid)
    ctx (all optional):
      repoDir   repo root (default: two levels above this file) — used to read the built-in place library
@@ -28,7 +28,7 @@ function staticLists(repoDir) {
 let { TZ, CITIES, PRAY, ACT_KINDS } = staticLists();
 const CONTACT_KINDS = ['agency', 'emb', 'emerg', 'other'];
 /* app features the admin can switch per group (src/core.js FEAT_KEYS must match) */
-const FEAT_KEYS = ['til', 'route', 'cd', 'lesson', 'jurnal', 'tasbih', 'card', 'qr', 'fx'];
+const FEAT_KEYS = ['til', 'route', 'cd', 'lesson', 'jurnal', 'tasbih', 'card', 'qr', 'fx', 'loc'];
 const LIB_FILES = ['data_ziarah1.js', 'data_ziarah2.js', 'data_ziarah3.js', 'data_places.js'];
 
 const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
