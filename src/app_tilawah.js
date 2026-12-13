@@ -1,4 +1,4 @@
-/* ============ TILAWAH: tracker bacaan Al-Quran (Jejak Umrah v1.1) ============
+/* ============ TILAWAH: tracker bacaan Al-Quran (Jejak Umrah; admin boleh on/off: features.til) ============
    Kedudukan bacaan disimpan sebagai nombor ayat global (0 = belum mula, 6236 = khatam) — lihat data_quran.js.
    Unit paparan (muka surat / juz / surah & ayat) hanya cara tunjuk & rekod; progres khatam sentiasa sama.
    Data setiap profil disimpan dalam S.til.p[idProfil]; progres dari telefon lain (kod WhatsApp / QR) dalam S.til.remote. */
@@ -135,6 +135,7 @@ function heatCls(v){ return v<=0?'hc':v<5?'hc hx1':v<12?'hc hx2':v<20?'hc hx3':'
 
 /* ================= SKRIN ================= */
 VIEWS.tilawah = (r) => {
+  if(!F('til')) return VIEWS.home({});
   if(r.a==='rekod') return tilRekod(r);
   if(r.a==='sasaran') return tilSasaran();
   if(r.a==='keluarga') return tilKeluarga();
@@ -408,11 +409,11 @@ const TIL_KBADGES = [
  {id:'3qul', t:L('3 Qul','3 Quls'), d:L('Hafal Al-Ikhlas, Al-Falaq, An-Nas','Memorise Al-Ikhlas, Al-Falaq, An-Nas'), ok:P=>[112,113,114].every(s=>P.kids[s]===3)},
  {id:'raud', t:L('Baca di Raudhah','Read in the Rawdah'), d:L('Rekod bacaan di Raudhah','Log a reading in the Rawdah'), ok:P=>P.klog.some(e=>e.pl==='raudhah')},
  {id:'amma', t:L("Juz 'Amma penuh","Full Juz 'Amma"), d:L('Baca semua 37 surah','Read all 37 surahs'), ok:P=>JUZ_AMMA.every(s=>P.kids[s]>0)}];
-/* lencana Tilawah turut dipaparkan dalam Pasport Ziarah (app_kids.js) */
-if(typeof BADGES!=='undefined') TIL_KBADGES.forEach(b=>BADGES.push({id:'til-'+b.id, ic:'book', t:b.t, d:b.d, ok:()=>S.family.some((f,i)=>f.kid && b.ok(tp(famId(i))))}));
+/* lencana Tilawah turut dipaparkan dalam Pasport Ziarah (app_kids.js membina BADGES semula setiap kali) */
+if(typeof badgesBuild==='function'){ const _bb=badgesBuild; badgesBuild=function(){ _bb(); if(F('til')) TIL_KBADGES.forEach(b=>BADGES.push({id:'til-'+b.id, ic:'book', t:b.t, d:b.d, ok:()=>S.family.some((f,i)=>f.kid && b.ok(tp(famId(i))))})); return BADGES; }; }
 
 /* ---------- Kad di skrin Hari Ini ---------- */
-function tilHomeCard(){ if(!S.family.length) return ''; let i=S.me; if(S.family[i] && S.family[i].kid) return '';
+function tilHomeCard(){ if(!F('til') || !S.family.length) return ''; let i=S.me; if(S.family[i] && S.family[i].kid) return '';
   const P=tp(famId(i)), pl=tilPlan(P), td=readOn(P,todayISO()), nx=Math.min(QN,P.pos+1);
   const main = P.pos>=QN ? T(L('Khatam! Alhamdulillah','Khatam! Alhamdulillah')) : `${Math.round(td)} / ${Math.round(pl.target)} ${T(L('ms','pg'))} · ${T(L('sambung','continue'))} ${P.unit==='sr'?`${qSA(nx).s}:${qSA(nx).a}`:`${T(L('ms','p.'))} ${qPage(nx)}`}`;
   return `<a class="til-home" href="#tilawah" data-go="tilawah">${ic('book',22)}<span class="tx"><span class="lbl">${T(L('Tilawah hari ini','Tilawah today'))}</span><b>${esc(main)}</b><span class="small muted">${esc(tilNextLine(P,pl,td))}</span></span><span class="plus mono">+</span></a>`; }

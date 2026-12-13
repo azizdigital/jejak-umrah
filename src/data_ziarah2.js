@@ -56,7 +56,7 @@ Z({id:'pasar-hada', grp:'tf', e:'🍑', f:'z-pasar-hada.jpg', t:L('Pasar Buah-bu
  lesson:[L('Kota yang dahulu menolak Rasulullah ﷺ kini terkenal dengan buah-buahan yang diberkati. Allah memberi rezeki kepada siapa yang dikehendaki-Nya.','The land that once rejected the Prophet ﷺ is now known for its blessed fruit — Allah provides for whom He wills.')],
  tip:L('Bawa wang tunai kecil dan tawar harga. Jangan beri makan babun di tepi jalan, kerana ia boleh menjadi agresif.','Bring small cash and bargain. Do not feed the roadside baboons; they can become aggressive.')});
 
-Z({id:'kereta-kabel', grp:'tf', e:'🚡', f:'z-kereta-kabel.jpg', t:L('Kereta Kabel al-Hada (Telefrik)','Al-Hada Cable Car (Teleferic)'), q:'Al Kar cable car Taif',
+Z({id:'kereta-kabel', grp:'tf', e:'🚡', f:'z-kereta-kabel-2.jpg', t:L('Kereta Kabel al-Hada (Telefrik)','Al-Hada Cable Car (Teleferic)'), q:'Al Kar cable car Taif',
  lead:L('Kereta kabel yang menuruni cerun gunung al-Hada ke perkampungan pelancongan Al-Kar di lembah. Dari kabin, kelihatan jalan berliku dan pergunungan Sarawat.','A cable car descending the al-Hada escarpment to the Al-Kar tourist village in the valley, with views over the winding road and the Sarawat mountains.'),
  quick:[['📍',L('Lokasi','Location'),L('Al-Hada → Al-Kar, Taif','Al-Hada → Al-Kar, Taif')],['⏱️',L('Tempoh','Duration'),L('±20 minit sehala (anggaran)','~20 minutes one way (approx.)')]],
  story:[L('Ia antara kereta kabel terpanjang di rantau ini dan menjadi tarikan utama keluarga yang menziarahi Taif.','It is among the longest cable cars in the region and a top family attraction in Taif.'),

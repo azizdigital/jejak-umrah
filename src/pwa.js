@@ -14,7 +14,7 @@ function fmtMB(b){ return (b/1048576).toFixed(b>10485760?0:1)+' MB'; }
 
 /* Muat turun automatik hanya bila app DIPASANG (dibuka dari skrin utama),
    atau pengguna pernah mula muat turun sendiri. */
-function pwaAutoOK(){ return isStandalone() || localStorage.getItem('jejakUmrah.dlOptIn')==='1'; }
+function pwaAutoOK(){ return isStandalone() || localStorage.getItem(LSP+'dlOptIn')==='1'; }
 
 /* ---- bar status (atas skrin) ---- */
 function pwaBar(html, pct, cls=''){
@@ -29,8 +29,8 @@ async function pwaManifest(){
   try{ const r=await fetch('assets.json',{cache:'no-store'}); if(r.ok) return await r.json(); }catch(e){}
   const c=await caches.match('assets.json'); return c ? c.json() : null;
 }
-function pwaHave(){ try{ return JSON.parse(localStorage.getItem('jejakUmrah.assets')||'{}'); }catch(e){ return {}; } }
-function pwaSetHave(m){ localStorage.setItem('jejakUmrah.assets', JSON.stringify(m)); }
+function pwaHave(){ try{ return JSON.parse(localStorage.getItem(LSP+'assets')||'{}'); }catch(e){ return {}; } }
+function pwaSetHave(m){ localStorage.setItem(LSP+'assets', JSON.stringify(m)); }
 async function pwaStatus(){
   const man=await pwaManifest(); if(!man) return null;
   const have=pwaHave(); const need=man.files.filter(f=>have[f.p]!==f.h);
@@ -111,7 +111,7 @@ async function pwaCheckUpdate(manual){
 /* versi.json lain daripada versi yang sedang berjalan tetapi tiada SW baru menunggu:
    paksa muat semula SEKALI sahaja bagi setiap versi (elak gelung). */
 function pwaForceOnce(build){
-  const k='jejakUmrah.forced';
+  const k=LSP+'forced';
   try{ if(build && sessionStorage.getItem(k)===build) return false; sessionStorage.setItem(k, build||'1'); }catch(e){}
   pwaHardRefresh(); return true;
 }
@@ -122,8 +122,11 @@ async function pwaVersionCheck(){
 async function pwaHardRefresh(){
   // paksa: buang cache teras & daftar semula, kekalkan data pengguna & foto/audio
   pwaBar('⏳ '+PL('Memuat semula versi terkini…','Reloading the latest version…'));
+  // selamat offline: minta SW baru dulu; buang cache lama hanya jika versi baru berjaya dimuat
+  if(!navigator.onLine){ return; }
+  try{ if(PWA.reg){ await PWA.reg.update(); const w=PWA.reg.waiting||PWA.reg.installing; if(w){ w.postMessage&&w.postMessage('SKIP_WAITING'); return; } } }catch(e){ return; }
+  try{ const r=await fetch('index.html',{cache:'reload'}); if(!r.ok) return; }catch(e){ return; }
   for(const k of await caches.keys()) if(k.startsWith('ju-core')) await caches.delete(k);
-  if(PWA.reg){ try{ await PWA.reg.unregister(); }catch(e){} }
   location.reload();
 }
 
@@ -131,11 +134,11 @@ async function pwaHardRefresh(){
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); PWA.deferredInstall=e; if(['home','settings'].includes(route().v)) render(); });
-window.addEventListener('appinstalled',()=>{ PWA.deferredInstall=null; localStorage.setItem('jejakUmrah.dlOptIn','1'); toast('✅ '+PL('App dipasang — foto sedang disimpan','App installed — saving photos')); render(); pwaDownload(); });
+window.addEventListener('appinstalled',()=>{ PWA.deferredInstall=null; localStorage.setItem(LSP+'dlOptIn','1'); toast('✅ '+PL('App dipasang — foto sedang disimpan','App installed — saving photos')); render(); pwaDownload(); });
 function pwaInstall(){
   if(PWA.deferredInstall){ PWA.deferredInstall.prompt(); PWA.deferredInstall.userChoice.finally(()=>{ PWA.deferredInstall=null; render(); }); return; }
   openSheet(`<div class="h2" style="margin-top:0">📲 ${PL('Pasang ke skrin utama','Add to Home Screen')}</div>
-   ${isIOS?`<ol class="steps-ios"><li>${PL('Buka laman ini dalam <b>Safari</b>.','Open this page in <b>Safari</b>.')}</li><li>${PL('Tekan butang <b>Kongsi</b> <span class="kbd">⬆︎</span> di bawah skrin.','Tap the <b>Share</b> button <span class="kbd">⬆︎</span> at the bottom.')}</li><li>${PL('Pilih <b>Add to Home Screen</b> (Tambah ke Skrin Utama).','Choose <b>Add to Home Screen</b>.')}</li><li>${PL('Tekan <b>Add</b>. Ikon Teman Umrah akan muncul di skrin utama.','Tap <b>Add</b>. The Teman Umrah icon appears on your home screen.')}</li></ol>`
+   ${isIOS?`<ol class="steps-ios"><li>${PL('Buka laman ini dalam <b>Safari</b>.','Open this page in <b>Safari</b>.')}</li><li>${PL('Tekan butang <b>Kongsi</b> <span class="kbd">⬆︎</span> di bawah skrin.','Tap the <b>Share</b> button <span class="kbd">⬆︎</span> at the bottom.')}</li><li>${PL('Pilih <b>Add to Home Screen</b> (Tambah ke Skrin Utama).','Choose <b>Add to Home Screen</b>.')}</li><li>${PL('Tekan <b>Add</b>. Ikon Jejak Umrah akan muncul di skrin utama.','Tap <b>Add</b>. The Jejak Umrah icon appears on your home screen.')}</li></ol>`
    :`<ol class="steps-ios"><li>${PL('Buka laman ini dalam <b>Chrome</b>.','Open this page in <b>Chrome</b>.')}</li><li>${PL('Tekan menu <b>⋮</b> di penjuru atas.','Tap the <b>⋮</b> menu at the top.')}</li><li>${PL('Pilih <b>Install app</b> / <b>Add to Home screen</b>.','Choose <b>Install app</b> / <b>Add to Home screen</b>.')}</li></ol>`}
    <div class="tipbox small">${PL('Selepas dipasang, app dibuka seperti app biasa dan data anda lebih selamat daripada dipadam oleh pelayar.','Once installed, it opens like a normal app and your data is safer from browser clean-up.')}</div>`);
 }
@@ -165,7 +168,7 @@ async function pwaRefreshPanel(){
    </div>
    <div class="small muted" style="margin-top:6px">${PL('"Paksa kemas kini" memuat semula app dari internet. Senarai, cop pasport dan tetapan anda tidak terjejas.','"Force update" reloads the app from the internet. Your checklist, stamps and settings are kept.')}</div>`;
   const on=(id,f)=>{ const b=document.getElementById(id); if(b) b.onclick=f; };
-  on('pwaChk',()=>pwaCheckUpdate(true)); on('pwaUpd2',pwaApplyUpdate); on('pwaDl',()=>{ localStorage.setItem('jejakUmrah.dlOptIn','1'); pwaDownload(ok); }); on('pwaHard',pwaHardRefresh); on('pwaInst2',pwaInstall);
+  on('pwaChk',()=>pwaCheckUpdate(true)); on('pwaUpd2',pwaApplyUpdate); on('pwaDl',()=>{ localStorage.setItem(LSP+'dlOptIn','1'); pwaDownload(ok); }); on('pwaHard',pwaHardRefresh); on('pwaInst2',pwaInstall);
 }
 
 /* ---- sambung ke paparan sedia ada ---- */
@@ -184,13 +187,13 @@ async function pwaRefreshPanel(){
 if(PWA.on){
   window.addEventListener('load', async ()=>{
     try{
-      const lb=localStorage.getItem('jejakUmrah.lastBuild');
-      if(PWA.build){ if(lb && lb!==PWA.build) setTimeout(()=>toast('✅ '+PL('Jejak Umrah dikemas kini ke versi ','Jejak Umrah updated to version ')+APP_VER),900); localStorage.setItem('jejakUmrah.lastBuild',PWA.build); }
+      const lb=localStorage.getItem(LSP+'lastBuild');
+      if(PWA.build){ if(lb && lb!==PWA.build) setTimeout(()=>toast('✅ '+PL('Jejak Umrah dikemas kini ke versi ','Jejak Umrah updated to version ')+APP_VER),900); localStorage.setItem(LSP+'lastBuild',PWA.build); }
       PWA.reg = await navigator.serviceWorker.register('sw.js');
       if(PWA.reg.waiting && navigator.serviceWorker.controller) pwaShowUpdate();
       PWA.reg.addEventListener('updatefound',()=>{ const nw=PWA.reg.installing; nw && nw.addEventListener('statechange',()=>{ if(nw.state==='installed' && navigator.serviceWorker.controller) pwaShowUpdate(); }); });
-      let reloaded=false;
-      navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(reloaded) return; reloaded=true; location.reload(); });
+      let reloaded=false; const hadCtl=!!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(reloaded || !hadCtl) return; reloaded=true; location.reload(); });
       // muat turun automatik hanya bila app dibuka sebagai app yang dipasang
       if(pwaAutoOK()){ const st=await pwaStatus(); if(st && st.need.length) pwaDownload(); }
       // semak versi baru setiap kali app dibuka semula

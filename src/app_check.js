@@ -29,7 +29,7 @@ function tripDaysAuto(){
   const a=legDate('A'), b=legDate(tripLegs()[2]); if(!a||!b) return null;
   const n=Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5)+1; return n>0&&n<90 ? n : null;
 }
-function tripDays(){ return S.trip.days || tripDaysAuto() || 12; }
+function tripDays(){ return S.trip.days || tripDaysAuto() || DAYS.length || 12; }
 function ckQty(q){
   if(q && typeof q==='object' && !Array.isArray(q)) return T(q);
   const [r,unit] = Array.isArray(q) ? q : [q,null];

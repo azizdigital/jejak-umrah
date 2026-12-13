@@ -202,7 +202,7 @@ Z({id:'jumuah', grp:'md-luar', e:'🕌', f:'z-jumuah.jpg', t:L("Masjid Al-Jumu'a
  fact:L('Juga dikenali sebagai Masjid Wadi dan Masjid Atikah.','Also known as Masjid al-Wadi and Masjid Atikah.'),
  lesson:[L('Jumaat — hari raya mingguan umat Islam.','Friday — the weekly festival of Muslims.')]});
 
-Z({id:'kurma', grp:'md-luar', e:'🌴', f:'z-kurma.jpg', t:L('Ladang Kurma','Date Farm'), q:'Ajwa dates Medina',
+Z({id:'kurma', grp:'md-luar', e:'🌴', f:'z-kurma-2.jpg', t:L('Ladang Kurma','Date Farm'), q:'Ajwa dates Medina',
  lead:L('Lawatan ke kebun & pasar kurma Madinah — kenali kurma Ajwa, Anbarah, Sukkari, Safawi dan lain-lain.','A visit to Madinah\'s date farms & market — meet Ajwa, Anbarah, Sukkari, Safawi and more.'),
  quick:[['🟤',L('Ajwa','Ajwa'),L('Kurma Madinah yang masyhur — paling mahal','Madinah\'s famous date — the priciest')],['🟫',L('Anbarah','Anbarah'),L('Besar; kedua termahal','Large; second priciest')],['🍯',L('Sukkari','Sukkari'),L('Sangat manis, sumber tenaga','Very sweet, energy boost')]],
  story:[L('Sabda Nabi ﷺ: "Sesiapa makan tujuh biji kurma Ajwa pada waktu pagi, dia tidak akan dimudaratkan racun dan sihir pada hari itu." (Sahih al-Bukhari & Muslim)','The Prophet ﷺ said: "Whoever eats seven Ajwa dates in the morning will not be harmed by poison or magic that day." (Bukhari & Muslim)')],

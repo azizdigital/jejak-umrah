@@ -1,0 +1,19 @@
+{
+  "name": "jejak-umrah",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Jejak Umrah — offline umrah trip companion PWA (GitHub Pages); many groups at once, each encrypted with its own group code, edited in Jejak Umrah Admin",
+  "scripts": {
+    "build": "node tools/build/cli.js",
+    "build:single": "node tools/build/cli.js --single",
+    "check": "node tools/build/cli.js --check",
+    "test": "node tools/build/test.js",
+    "test:browser": "node tests/build_fixtures.js && python3 tests/smoke.py && python3 tests/swipe.py && python3 tests/gate.py && python3 tests/offline.py && python3 tests/tilawah.py && python3 tests/features.py"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "sharp": "^0.34.5"
+  }
+}

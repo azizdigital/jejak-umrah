@@ -1,65 +1,53 @@
-/* ============ JADUAL: 12 hari, butiran hari, penerbangan ============ */
-const KIND_IC = {gather:'users', flight:'plane', land:'land', bus:'bus', hotel:'bed', ibadah:'moon', umrah:'kaabah', miqat:'flag', ziarah:'pin', hike:'mountain', free:'sun'};
+/* ============ JADUAL: kad penerbangan & halaman penerbangan (halaman jadual dalam app_swipe.js) ============ */
+const KIND_IC = ACT_KIND;
 
-function flightCard(f){ const dep=zdate(f.date,f.dep,f.depTz); let arrDate=f.date; let arr=zdate(arrDate,f.arr,f.arrTz); if(arr<dep){ const t=dObj(f.date); t.setUTCDate(t.getUTCDate()+1); arrDate=t.toISOString().slice(0,10); arr=zdate(arrDate,f.arr,f.arrTz); }
-  const dur=Math.round((arr-dep)/60000);
+/* label kaki penerbangan: pergi · sambungan/transit · pulang */
+function flLeg(f, short){ return f.leg==='out'?L('PERGI',short?'OUT':'OUTBOUND'):f.leg==='ret'?L('PULANG','RETURN'):short?L('TRANSIT','TRANSIT'):L('SAMBUNGAN','CONNECTION'); }
+function flDur(f){ const m=Math.round((f.arrAt-f.at)/60000); return `${Math.floor(m/60)}${S.lang==='en'?'h':'j'} ${m%60}m`; }
+function flightCard(f){ const dep=f.at, arr=f.arrAt;
   return `<div class="tkt fl" data-go="flight/${f.id}"><div class="tk-top">
-    <div class="row"><span class="lbl">${f.air.toUpperCase()} · ${f.no}</span><div class="spacer"></div><span class="pill">${f.id==='out'?T(L('PERGI','OUTBOUND')):T(L('PULANG','RETURN'))}</span></div>
-    <div class="tk-route"><div><div class="code">${f.from}</div><div class="small">${T(f.fromT)}</div></div>${ic('plane',24)}<div style="text-align:right"><div class="code">${f.to}</div><div class="small">${T(f.toT)}</div></div></div>
-    <div class="tk-grid"><div><div class="lbl">${T(L('BERLEPAS','DEPART'))}</div><div class="v">${fmtT(dep, TZNAME[f.depTz])}</div><div class="small">${fmtDs(f.date)} · ${f.depTz==='KL'?'MYT':'KSA'}</div></div>
-     <div><div class="lbl">${T(L('TIBA','ARRIVE'))}</div><div class="v">${fmtT(arr, TZNAME[f.arrTz])}</div><div class="small">${fmtDs(arrDate)} · ${f.arrTz==='KL'?'MYT':'KSA'}</div></div>
-     <div><div class="lbl">${T(L('TEMPOH','DURATION'))}</div><div class="v">${Math.floor(dur/60)}j ${dur%60}m</div><div class="small">${T(L('kelas','class'))} ${f.cls}</div></div></div>
+    <div class="row"><span class="lbl">${esc((f.airline?f.airline+' · ':'').toUpperCase())}${esc(f.no)}</span><div class="spacer"></div><span class="pill">${T(flLeg(f))}</span></div>
+    <div class="tk-route"><div><div class="code">${esc(f.from)}</div><div class="small">${esc(T(f.fromT))}</div></div>${ic('plane',24)}<div style="text-align:right"><div class="code">${esc(f.to)}</div><div class="small">${esc(T(f.toT))}</div></div></div>
+    <div class="tk-grid"><div><div class="lbl">${T(L('BERLEPAS','DEPART'))}</div><div class="v">${fmtT(dep, TZNAME[f.depTz])}</div><div class="small">${fmtDs(f.date)} · ${tzAbbr(f.depTz)}</div></div>
+     <div><div class="lbl">${T(L('TIBA','ARRIVE'))}</div><div class="v">${fmtT(arr, TZNAME[f.arrTz])}</div><div class="small">${fmtDs(f.arrDate)} · ${tzAbbr(f.arrTz)}</div></div>
+     <div><div class="lbl">${T(L('TEMPOH','DURATION'))}</div><div class="v">${flDur(f)}</div><div class="small">${f.cls?`${T(L('kelas','class'))} ${esc(f.cls)}`:'&nbsp;'}</div></div></div>
    </div></div>`; }
 
-VIEWS.plan = () => { const st=tripDayNow();
-  return `${hdr(T(L('Jadual Perjalanan','Travel Schedule')), `${esc(T(TRIP.title))} · ${esc(TRIP.agency)}`)}
-   ${sec(T(L('Penerbangan','Flights')))}${TRIP.flights.map(flightCard).join('')}
-   ${sec(T(L('Penginapan','Hotels')))}<div class="grid2">${TRIP.hotels.map(h=>`<div class="card htl" data-go="hotel/${h.id}"><div class="lbl">${T(CITY[h.city].t).toUpperCase()} · ${h.nights} ${T(L('MALAM','NIGHTS'))}</div><b class="sf">${esc(h.name)}</b><div class="ar small">${h.ar}</div><div class="small muted">${fmtDs(h.in)} – ${fmtDs(h.out)}</div></div>`).join('')}</div>
-   ${sec(T(L('12 hari','12 days')))}
-   <div class="days">${DAYS.map(d=>{ const np=new Set(d.acts.flatMap(a=>a.places||[])).size; const um=d.acts.filter(a=>a.k==='umrah'&&!a.opt).length;
-     return `<a class="dayc ${st.n===d.n?'on':''} ${st.n>d.n?'done':''}" href="#day/${d.n}" data-go="day/${d.n}">
-      <div class="dn"><b class="mono">${String(d.n).padStart(2,'0')}</b><span>${fmtDs(d.date)}</span><i>${wday(d.date)}</i></div>
-      <div class="dt"><div class="lbl">${esc(T(d.route))}</div><b class="sf">${esc(T(d.t))}</b>
-       <div class="small muted">${d.acts.length} ${T(L('aktiviti','activities'))}${np?` · ${np} ${T(L('tempat','places'))}`:''}${um?` · ${um} umrah`:''}${d.note?` · <span class="warn-t">${ic('alert',13)} ${T(L('nota','note'))}</span>`:''}</div></div>${ic('chev',18)}</a>`; }).join('')}</div>
-   <div class="card small" style="margin-top:14px">${ic('info',16)} ${T(L('Aturcara tertakluk kepada perubahan oleh agensi. Masa bertanda ± ialah anggaran — tekan "Edit masa" bila ustaz umumkan masa sebenar.','The program may change. Times marked ± are estimates — tap "Edit time" when the ustaz announces the real time.'))}</div>
-   ${footer()}`; };
-
-VIEWS.day = (r) => { const d=DAYS.find(x=>x.n===+r.a)||DAYS[0]; const city=dayCity(d); const w=wxFor(city,d.date);
-  after(()=>wxRefresh([city]));
-  const fl = d.acts.map(a=>a.fl).filter(Boolean).map(id=>TRIP.flights.find(f=>f.id===id));
-  const todoBlk=(k,t)=>`<div class="cksub">${t}</div>${d.todo[k].map((x,i)=>{ const id=`${d.n}${k}${i}`, on=!!S.todo[id]; return `<div class="ci ${on?'on':''}" data-todo="${id}"><div class="box">${on?'✓':''}</div><div class="txt">${esc(T(x))}</div></div>`; }).join('')}`;
-  const n=now(); const nx=nextAct();
-  const places=[...new Set(d.acts.flatMap(a=>a.places||[]))];
-  return `<div class="dayhead">
-    <div class="row"><span class="lbl">${T(L('HARI','DAY'))} ${String(d.n).padStart(2,'0')}/12 · ${wday(d.date).toUpperCase()}</span><div class="spacer"></div><span class="lbl">${fmtD(d.date,false).toUpperCase()}</span></div>
-    <div class="dh-t sf">${esc(T(d.t))}</div><div class="small">${esc(T(d.route))}</div></div>
-   ${d.note?`<div class="warnbox">${ic('alert',18)}<div>${esc(T(d.note))}</div></div>`:''}
-   ${fl.map(flightCard).join('')}
-   ${sec(T(L('Aktiviti','Activities')))}
-   <div class="tl">${d.acts.map(a=>{ const at=actTime(a,d); const past=at&&at<n; const isN=nx&&nx.a.id===a.id;
-     return `<div class="tli ${past?'past':''} ${isN?'next':''} ${a.opt?'opt':''}"><div class="tdot">${ic(KIND_IC[a.k]||'pin',16)}</div>
-      <div class="tbody"><div class="row" style="align-items:flex-start"><div style="flex:1"><div class="tt mono">${at?fmtT(at):T(L('Masa belum ditetapkan','Time not set'))}${a.ap&&at?` <sup>± ${u('approx')}</sup>`:''}${S.times[a.id]?` <span class="tag">${T(L('diedit','edited'))}</span>`:''}</div>
-       <b>${esc(T(a.title))}</b>${a.opt?` <span class="tag opt">${u('optional')}</span>`:''}</div>
-       ${a.fl?'':`<button class="mini" data-edit="${a.id}" aria-label="${u('edit')}">${ic('edit',14)}</button>`}</div>
-       ${at&&tzRefs(at)?`<div class="small muted">${tzRefs(at)}</div>`:''}
-       ${a.note?`<div class="small">${esc(T(a.note))}</div>`:''}
-       ${(a.places||[]).length?`<div class="pchips">${a.places.map(id=>{ const z=zById(id); return z?`<a class="pchip ${S.stamp[id]?'st':''}" href="#place/${id}" data-go="place/${id}">${S.stamp[id]?ic('stamp',12):''}${esc(T(z.t).replace(/\s*\(.*\)$/,''))}</a>`:''; }).join('')}</div>`:''}
-      </div></div>`; }).join('')}</div>
-   ${places.length?`<div class="grid2" style="margin-top:12px"><button class="btn ghost" data-go="atlas/${d.n}">${ic('map',18)} ${T(L('Peta hari ini','Today\'s map'))}</button><button class="btn ghost" data-go="kids/day/${d.n}">${ic('star',18)} ${T(L('Misi anak','Kids\' missions'))}</button></div>`:''}
-   ${sec(T(L('Apa nak buat','What to do')))}
-   <div class="card ckcard">${todoBlk('b',T(L('Sebelum','Before')))}${todoBlk('d',T(L('Semasa','During')))}${todoBlk('a',T(L('Selepas','After')))}</div>
-   ${sec(T(L('Cuaca & pakaian','Weather & what to wear')))}
-   <div class="card"><div class="row"><b class="mono" style="font-size:20px">${w.hi}° / ${w.lo}°</b><span class="small muted">${T(CITY[city].t)} · ${w.src==='live'?T(L('ramalan','forecast')):T(L('purata musim (luar talian)','seasonal average (offline)'))}</span></div>
-    <ul class="wear">${wear(w,city).map(x=>`<li>${esc(T(x))}</li>`).join('')}</ul></div>
-   ${sec(T(L('Waktu solat','Prayer times')))}${prayerRow(d.date, d.pray)}
-   <div class="grid2 daynav">${d.n>1?`<button class="btn ghost" data-go="day/${d.n-1}">‹ ${T(L('Hari','Day'))} ${d.n-1}</button>`:'<span></span>'}${d.n<12?`<button class="btn ghost" data-go="day/${d.n+1}">${T(L('Hari','Day'))} ${d.n+1} ›</button>`:'<span></span>'}</div>
-   ${footer()}`; };
-
+const SAUDI_AP = new Set(['JED','MED','TIF','RUH','DMM','AHB','TUU','YNB','GIZ','ELQ','HAS','TIF','ULH','AJF']);
+const isHome = code => (AIRPORT[code]||{}).node==='kl';
+/* nasihat penerbangan diterbitkan daripada data: pergi / sambungan / pulang */
+function flightTips(f){ const out=[]; const i=TRIP.flights.indexOf(f); const prev=TRIP.flights[i-1], next=TRIP.flights[i+1];
+  const holy=TRIP.hotels.find(h=>h.city==='makkah'||h.city==='madinah'); const firstHoly=holy?holy.city:'makkah';
+  const g=allActs().find(x=>x.a.k==='gather' && x.at && x.at<=f.at && f.at-x.at<12*3600e3);
+  if(isHome(f.from)){
+    if(g) out.push(L(`${T(g.a.title)}: ${fmtT(g.at,TZNAME[g.a.tz])} (${Math.round((f.at-g.at)/36e5)} jam sebelum berlepas).`,`${g.a.title.en}: ${fmtT(g.at,TZNAME[g.a.tz])} (${Math.round((f.at-g.at)/36e5)} h before departure).`));
+    else out.push(L('Sampai di lapangan terbang ±4 jam sebelum berlepas — ikut arahan agensi.','Be at the airport ~4 hours before departure — follow the agency.'));
+    out.push(L('Powerbank dan bateri litium hanya dalam beg kabin.','Powerbanks & lithium batteries only in cabin bags.'));
+  }
+  if(SAUDI_AP.has(f.to) && !SAUDI_AP.has(f.from)){
+    if(firstHoly==='makkah') out.push(L('Ihram & niat sebelum melintasi miqat — dengar pengumuman dalam pesawat.','Ihram & intention before the miqat — listen for the on-board announcement.'));
+    else out.push(L('Ke Madinah dahulu: tidak perlu berihram dalam pesawat. Ihram kemudian di miqat Bir Ali (Dhul Hulaifah) bila ke Makkah — ikut ustaz.','Madinah first: no ihram on this flight. Ihram later at the Bir Ali (Dhul Hulayfah) miqat on the way to Makkah — follow the ustaz.'));
+    out.push(L('Selepas mendarat, jam telefon bertukar ke waktu Saudi secara automatik.','After landing your phone clock switches to Saudi time automatically.'));
+  }
+  if(next && !isHome(f.to) && !SAUDI_AP.has(f.to)){ const lay=Math.round((next.at-f.arrAt)/60000);
+    out.push(L(`Transit di ${T(f.toT)} ±${Math.floor(lay/60)} jam ${lay%60} minit sebelum ${next.no}. Ikut papan "Transfer/Connecting flights" dan semak pintu (gate) di skrin.`,`Transit at ${f.toT.en} ~${Math.floor(lay/60)} h ${lay%60} min before ${next.no}. Follow "Transfer/Connecting flights" signs and check the gate on the screens.`));
+    out.push(L('Bagasi biasanya terus ke destinasi akhir — sahkan dengan agensi. Simpan pas masuk kedua-dua penerbangan.','Checked bags usually go through to the final destination — confirm with the agency. Keep both boarding passes.')); }
+  if(SAUDI_AP.has(f.from) && (isHome(f.to) || !SAUDI_AP.has(f.to))){
+    out.push(L('Sampai di lapangan terbang ±3 jam sebelum berlepas.','Arrive at the airport ~3 hours before departure.'));
+    const p=parts(f.at,TZNAME[f.depTz]); if(p.h<6){ const eve=addDays(f.date,-1); out.push(L(`Berlepas ${fmtT(f.at,TZNAME[f.depTz])} pada ${fmtDs(f.date)} — maknanya anda berada di lapangan terbang pada malam ${fmtDs(eve)}.`,`Departs ${fmtT(f.at,TZNAME[f.depTz])} on ${fmtDs(f.date)} — you will be at the airport on the night of ${fmtDs(eve)}.`)); }
+    out.push(L('Zamzam & had bagasi: ikut peraturan syarikat penerbangan/agensi.','Zamzam & baggage: follow airline/agency rules.')); }
+  if(isHome(f.to)) out.push(L(`Tiba di ${T(f.toT)} ${fmtT(f.arrAt,TZNAME[f.arrTz])} waktu ${f.arrTz==='KL'?'Malaysia':tzAbbr(f.arrTz)}.`,`Arrive at ${f.toT.en} ${fmtT(f.arrAt,TZNAME[f.arrTz])} ${f.arrTz==='KL'?'Malaysia':tzAbbr(f.arrTz)} time.`));
+  if(prev && !SAUDI_AP.has(f.from) && !isHome(f.from)) out.push(L(`Penerbangan sambungan dari ${T(f.fromT)}.`,`Connecting flight from ${f.fromT.en}.`));
+  return out; }
 VIEWS.flight = (r) => { const f=TRIP.flights.find(x=>x.id===r.a)||TRIP.flights[0];
-  const tips = f.id==='out' ? [L('Berkumpul 4 jam sebelum berlepas (13:35 waktu Malaysia).','Meet 4 hours before departure (1:35 PM Malaysia time).'),L('Powerbank dan bateri litium hanya dalam beg kabin.','Powerbanks & lithium batteries only in cabin bags.'),L('Ihram & niat sebelum melintasi miqat — dengar pengumuman dalam pesawat.','Ihram & intention before the miqat — listen for the on-board announcement.'),L('Selepas mendarat, jam telefon bertukar ke waktu Saudi secara automatik.','After landing your phone clock switches to Saudi time automatically.')]
-    : [L('Berlepas 2:25 pagi 7 Jan — maknanya anda berada di lapangan terbang pada malam 6 Jan.','Departs 2:25 AM on 7 Jan — you will be at the airport on the night of 6 Jan.'),L('Sampai ±3 jam sebelum berlepas.','Arrive ~3 hours before departure.'),L('Zamzam & had bagasi: ikut peraturan syarikat penerbangan/agensi.','Zamzam & baggage: follow airline/agency rules.'),L('Tiba di KLIA 3:55 petang waktu Malaysia.','Arrive at KLIA 3:55 PM Malaysia time.')];
-  return `${hdr(T(L('Penerbangan','Flight'))+' '+f.no)}${flightCard(f)}
-   ${sec(T(L('Perlu tahu','Good to know')))}<div class="card"><ul class="wear">${tips.map(x=>`<li>${esc(T(x))}</li>`).join('')}</ul></div>
-   <div class="card small muted" style="margin-top:10px">${T(L('Kod tiket kumpulan: kelas','Group ticket: class'))} ${f.cls} · ${f.pnr} (${T(L('48 tempat disahkan','48 seats confirmed'))})</div>${footer()}`; };
+  if(!f) return `${hdr(T(L('Penerbangan','Flight')))}<div class="empty">${T(L('Tiada penerbangan dalam jadual.','No flights in this schedule.'))}</div>${footer()}`;
+  const tips=flightTips(f);
+  return `${hdr(T(L('Penerbangan','Flight'))+' '+esc(f.no))}${flightCard(f)}
+   ${f.note?`<div class="warnbox small">${ic('info',16)}<div>${esc(T(f.note))}</div></div>`:''}
+   ${tips.length?`${sec(T(L('Perlu tahu','Good to know')))}<div class="card"><ul class="wear">${tips.map(x=>`<li>${esc(T(x))}</li>`).join('')}</ul></div>`:''}
+   ${f.cls||f.pnr?`<div class="card small muted" style="margin-top:10px">${T(L('Tiket kumpulan','Group ticket'))}${f.cls?` · ${T(L('kelas','class'))} ${esc(f.cls)}`:''}${f.pnr?` · ${esc(f.pnr)}`:''}</div>`:''}
+   ${TRIP.flights.length>1?`<div class="chips" style="margin-top:12px">${TRIP.flights.map(x=>`<button class="chip ${x===f?'on':''}" data-go="flight/${x.id}">${ic('plane',13)} ${esc(x.from)}→${esc(x.to)}</button>`).join('')}</div>`:''}
+   ${footer()}`; };
 
-document.addEventListener('click', e=>{ const t=e.target.closest('[data-todo]'); if(!t) return; e.preventDefault(); const id=t.dataset.todo; S.todo[id]=!S.todo[id]; if(!S.todo[id]) delete S.todo[id]; vib(12); save(); render(); });
+document.addEventListener('click', e=>{ const t=e.target.closest('[data-todo]'); if(!t) return; e.preventDefault(); const id=t.dataset.todo; S.todo[id]=!S.todo[id]; if(!S.todo[id]) delete S.todo[id]; vib(12); save();
+  const on=!!S.todo[id]; const els=document.querySelectorAll(`[data-todo="${CSS.escape(id)}"]`); if(!els.length){ render(); return; } els.forEach(el=>{ el.classList.toggle('done',on); el.classList.toggle('on',on); el.setAttribute('aria-checked',on); const cb=el.querySelector('input[type=checkbox]'); if(cb) cb.checked=on; }); });

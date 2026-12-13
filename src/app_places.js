@@ -7,20 +7,6 @@ function gmapsUrl(z){ const c=placeLL(z.id); const q=z.q||T(z.t).replace(/\s*\(.
 function panoUrl(z){ const c=placeLL(z.id); return c ? `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${c[1]},${c[0]}` : null; }
 const cleanT = z => T(z.t);
 
-VIEWS.places = (r) => {
-  const f = r.a || S.plF || 'all'; S.plF=f;
-  const ids=tripPlaceIds(); const st=tripDayNow();
-  const groups = DAYS.filter(d=>d.acts.some(a=>(a.places||[]).length)).map(d=>({d, ids:[...new Set(d.acts.flatMap(a=>a.places||[]))].filter(id=>zById(id))}));
-  const shown = f==='all' ? groups : groups.filter(g=>String(g.d.n)===f || (f==='today' && g.d.n===st.n));
-  const nSt=ids.filter(id=>S.stamp[id]).length;
-  return `${hdr(T(L('Tempat Ziarah','Places to Visit')), T(L(`${ids.length} tempat dalam jadual anda · ${nSt} sudah dicop`,`${ids.length} places on your schedule · ${nSt} stamped`)))}
-   <div class="chips">${[['all',L('Semua','All')],...groups.map(g=>[String(g.d.n),L('Hari '+g.d.n,'Day '+g.d.n)])].map(([k,l])=>`<button class="chip ${f===k?'on':''}" data-go="places/${k}">${T(l)}</button>`).join('')}</div>
-   ${shown.map(g=>`${sec(`${T(L('Hari','Day'))} ${g.d.n} · ${esc(T(g.d.t))}`, `<a href="#atlas/${g.d.n}" data-go="atlas/${g.d.n}">${ic('map',14)} ${T(L('Peta','Map'))}</a>`)}
-     <div class="plist">${g.ids.map(id=>{ const z=zById(id); return `<a class="pcard" href="#place/${id}" data-go="place/${id}">${photo(z.f,z.e,'thumb',cleanT(z))}
-       <div class="pc-t"><b class="sf">${esc(cleanT(z))}</b>${z.ar?`<div class="ar small">${z.ar}</div>`:''}<div class="small muted">${esc(T(z.lead)).slice(0,96)}${T(z.lead).length>96?'…':''}</div></div>
-       ${S.stamp[id]?`<span class="stampok" title="${T(L('Dicop','Stamped'))}">${ic('stamp',16)}</span>`:''}</a>`; }).join('')}</div>`).join('')}
-   ${footer()}`; };
-
 function placeSections(z){
   const s=[];
   const facts=[...(z.quick||[]).map(([i,a,b])=>`<div class="qf"><span class="small muted">${esc(T(a))}</span><b>${esc(T(b))}</b></div>`)];
@@ -32,27 +18,9 @@ function placeSections(z){
   if(z.ayah) s.push(['ayat',L('Ayat berkaitan','Related verse'), `${z.ayah.ar?`<div class="ar ayah-ar">${z.ayah.ar}</div>`:''}<p class="ayah-m">${esc(T(z.ayah.m))}</p><div class="small muted">— ${esc(z.ayah.ref)}</div>`]);
   return s; }
 
-VIEWS.place = (r) => { const z=zById(r.a); if(!z) return VIEWS.places({a:''});
-  const days=placeDays(z.id); const pano=panoUrl(z); const kid=S.kidView && z.kid;
-  const secs=placeSections(z);
-  return `<div class="plhead">
-    <div class="arch">${photo(z.f,z.e,'fill',cleanT(z))}</div>
-    <div class="plh-t">${z.ar?`<div class="ar">${z.ar}</div>`:''}<div class="h1 sf">${esc(cleanT(z))}</div>
-     <div class="small muted">${days.map(n=>`<a href="#day/${n}" data-go="day/${n}">${T(L('Hari','Day'))} ${n}</a>`).join(' · ')}</div>
-     <button class="stampbtn ${S.stamp[z.id]?'on':''}" data-stamp="${z.id}">${ic('stamp',16)} ${S.stamp[z.id]?T(L('Pasport dicop','Passport stamped')):T(L('Dah sampai? Cop pasport','Here? Stamp passport'))}</button></div></div>
-   ${z.kid?`<div class="seg kidseg"><button class="${!S.kidView?'on':''}" data-kv="0">${T(L('Dewasa','Adult'))}</button><button class="${S.kidView?'on':''}" data-kv="1">${ic('star',15)} ${T(L('Versi anak','Kids\' version'))}</button></div>`:''}
-   <p class="lead">${esc(T(kid?z.kid:z.lead))}</p>
-   ${z.semak?`<div class="warnbox small">${ic('alert',16)}<div><b>${T(L('Semak dengan ustaz','Check with the ustaz'))}:</b> ${esc(T(z.semak))}</div></div>`:''}
-   <div class="pbtns"><a class="btn" href="${gmapsUrl(z)}" target="_blank" rel="noopener">${ic('pin',17)} Maps</a>
-    ${pano?`<a class="btn ghost" href="${pano}" target="_blank" rel="noopener">${ic('globe',17)} 360°</a>`:''}
-    ${days.length?`<button class="btn ghost" data-go="atlas/${days[0]}/${z.id}">${ic('map',17)} ${T(L('Atlas','Atlas'))}</button>`:''}</div>
-   ${pano?`<div class="small muted" style="margin:-4px 0 8px">${T(L('360° membuka Street View Google di lokasi berhampiran (perlu internet; tidak semua tempat ada).','360° opens Google Street View nearby (needs internet; not every spot has it).'))}</div>`:''}
-   <div class="divh"><span></span><i class="sf">${u('readMore')}</i><span></span></div>
-   <div class="acc">${secs.map(([id,t,h])=>`<details ${S.plOpen===id?'open':''} data-sec="${id}"><summary>${ORN}<span class="sf">${T(t)}</span><i class="pm"></i></summary><div class="accb">${h}</div></details>`).join('')}</div>
-   ${footer()}`; };
 
 document.addEventListener('click', e=>{
-  const s=e.target.closest('[data-stamp]'); if(s){ e.preventDefault(); const id=s.dataset.stamp; if(S.stamp[id]) delete S.stamp[id]; else { S.stamp[id]=new Date().toISOString(); vib([20,40,20]); toast(T(L('Cop! Pasport Ziarah dikemas kini','Stamped! Ziyarah Passport updated'))); } save(); render(); return; }
+  const s=e.target.closest('[data-stamp]'); if(s){ e.preventDefault(); const id=s.dataset.stamp; if(S.stamp[id]) delete S.stamp[id]; else { S.stamp[id]=now().toISOString(); vib([20,40,20]); toast(T(L('Cop! Pasport Ziarah dikemas kini','Stamped! Ziyarah Passport updated'))); } save(); render(); return; }
   const k=e.target.closest('[data-kv]'); if(k){ e.preventDefault(); S.kidView=k.dataset.kv==='1'; save(); render(); return; }
 });
 document.addEventListener('toggle', e=>{ const d=e.target; if(d.matches && d.matches('details[data-sec]') && d.open){ S.plOpen=d.dataset.sec; save(); } }, true);
@@ -62,7 +30,7 @@ function atlasFor(day){ const ids=[...new Set(day.acts.flatMap(a=>a.places||[]))
   const cnt=k=>ids.filter(id=>ATLAS[k].pin[id]).length;
   const inCity = ['makkah','madinah'].find(k=>ids.length && cnt(k)===ids.length);
   return {key: inCity || (ids.some(id=>['badar','malaikat','taif-intro','qarnul-manazil','magnet'].includes(id)) ? 'saudi' : (cnt('makkah')>=cnt('madinah')?'makkah':'madinah')), ids}; }
-VIEWS.atlas = (r) => { const d=DAYS.find(x=>x.n===+r.a)||DAYS[1]; let {key, ids}=atlasFor(d); const sel=r.b||'';
+VIEWS.atlas = (r) => { const d=DAYS.find(x=>x.n===+r.a)||DAYS[0]; let {key, ids}=atlasFor(d); const sel=r.b||'';
   if(S.atlasDay===d.n && ATLAS[S.atlasK] && (!sel || ATLAS[S.atlasK].pin[sel])) key=S.atlasK;
   if(sel && !ATLAS[key].pin[sel]) key=['makkah','madinah','saudi'].find(k=>ATLAS[k].pin[sel])||key;
   const M=ATLAS[key];

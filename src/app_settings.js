@@ -20,35 +20,47 @@ VIEWS.settings = () => {
     <button class="btn ghost sm" id="famAdd">${ic('plus',15)} ${T(L('Tambah ahli','Add member'))}</button>
     <div class="small muted" style="margin-top:6px">${T(L('"Saya" = pemilik telefon ini. Nama disimpan dalam telefon sahaja.','"Me" = the owner of this phone. Names stay on this phone only.'))}</div></div>
    ${sec(T(L('Mod senarai semak','Checklist mode')))}${ckModeCard()}
+   ${sec(T(L('Bunyi & animasi','Sound & motion')))}
+   <div class="card"><label class="swrow"><span>${T(L('Bunyi kesan kecil (kuiz, cop, lencana, tasbih)','Small sound effects (quiz, stamps, badges, tasbih)'))}<br><span class="small muted">${T(L('Mati secara lalai. Tiada fail audio — dijana dalam telefon.','Off by default. No audio files — generated on the phone.'))}</span></span><input type="checkbox" id="sndOn" ${S.sound?'checked':''}></label>
+    <div class="small muted" style="margin-top:6px">${T(L('Animasi mengikut tetapan telefon: jika "Kurangkan gerakan" dihidupkan, animasi & konfeti dimatikan.','Animations follow your phone: with "Reduce motion" on, animations & confetti are switched off.'))}</div></div>
+   ${sec(T(L('Kongsi app','Share the app')))}
+   ${F('qr')?'':'<!--'}<div class="card row qrrow" data-go="kongsi"><span class="ti">${ic('qr',22)}</span><div style="flex:1"><b>${T(L('Kod QR untuk jemaah lain','QR code for other pilgrims'))}</b><div class="small muted">${T(L(`Imbas untuk buka & pasang ${APP_NAME}`,`Scan to open & install ${APP_NAME}`))}</div></div>${ic('chev',18)}</div>${F('qr')?'':'-->'}
+   ${sec(T(L('Rombongan','Group')))}
+   <div class="card"><div class="row"><div style="flex:1"><b>${esc(T(TRIP.title))}</b><div class="small muted">${fmtD(TRIP.start,false)} – ${fmtD(TRIP.end,false)} · ${DAYS.length} ${u('days')}${AGENCY.name?` · ${esc(AGENCY.name)}`:''}</div></div></div>
+    <button class="btn ghost sm block" id="tripOut" style="margin-top:10px">${ic('users',16)} ${T(L('Tukar rombongan / Log keluar','Change group / Log out'))}</button>
+    <div class="small muted" style="margin-top:6px">${T(L('Jadual dikunci semula sehingga kod rombongan dimasukkan. Data peribadi anda kekal.','The schedule locks again until a group code is entered. Your personal data is kept.'))}</div></div>
    ${sec(T(L('Data','Data')))}
    <div class="card"><div class="grid2"><button class="btn ghost sm" id="expBtn">${ic('dl',16)} ${T(L('Eksport data','Export data'))}</button><label class="btn ghost sm">${ic('up',16)} ${T(L('Import data','Import data'))}<input type="file" id="impF" accept="application/json,.json" hidden></label></div>
     <div class="small muted" style="margin-top:6px">${T(L('Simpan salinan (JSON) sebelum tukar telefon atau padam pelayar.','Keep a copy (JSON) before changing phones or clearing the browser.'))}</div></div>
    <div class="warnbox small">${ic('alert',16)}<div>${T(L('Data anda (senarai, cop, belanja, nama) hanya disimpan dalam telefon ini. Memadam data pelayar akan memadamnya.','Your data (lists, stamps, spending, names) lives only on this phone. Clearing browser data erases it.'))}<div style="margin-top:8px"><button class="mini" id="wipeBtn">${ic('trash',13)} ${T(L('Padam semua data app','Erase all app data'))}</button></div></div></div>
    ${sec(T(L('Kredit','Credits')))}
    <div class="card small credits">
-    <p>${T(L('Kandungan tempat ziarah, senarai semak, foto dan peta atlas dikongsi dengan app Teman Umrah (Aziz Mohamad).','Ziyarah content, checklists, photos and atlas maps are shared with the Teman Umrah app (Aziz Mohamad).'))}</p>
+    <p>${T(L('Kandungan tempat ziarah, senarai semak, foto dan peta atlas dikongsi dengan app Teman Umrah.','Ziyarah content, checklists, photos and atlas maps are shared with the Teman Umrah app.'))}</p>
     <p>${T(L('Foto: Wikimedia Commons & Unsplash — senarai penuh pengkarya & lesen:','Photos: Wikimedia Commons & Unsplash — full list of authors & licences:'))} <button class="mini" id="credBtn">${T(L('Lihat','View'))}</button></p>
     <p>${T(L('Fon: Fraunces, Source Sans 3, IBM Plex Mono, Amiri — SIL Open Font License 1.1.','Fonts: Fraunces, Source Sans 3, IBM Plex Mono, Amiri — SIL Open Font License 1.1.'))}</p>
+    <p>${T(L('Penjana kod QR: qrcode-generator oleh Kazuhiko Arase — MIT License. "QR Code" ialah tanda dagangan berdaftar DENSO WAVE INCORPORATED.','QR code generator: qrcode-generator by Kazuhiko Arase — MIT License. "QR Code" is a registered trademark of DENSO WAVE INCORPORATED.'))}</p>
     <p>${T(L('Cuaca: Open-Meteo.com (CC BY 4.0). Waktu solat dikira dalam app (Umm al-Qura / JAKIM, anggaran).','Weather: Open-Meteo.com (CC BY 4.0). Prayer times calculated in-app (Umm al-Qura / JAKIM, approximate).'))}</p>
-    <p>${T(L('Jadual berdasarkan tentatif MUQMEEN Travel & Tours. Kandungan agama ialah ringkasan, bukan fatwa — rujuk ustaz/mutawwif.','Schedule based on the MUQMEEN Travel & Tours tentative. Religious content is a summary, not a fatwa — ask your ustaz/mutawwif.'))}</p></div>
+    <p>${T(L(`Jadual rombongan disediakan oleh ${esc(AGENCY.name||'agensi anda')}. Kandungan agama ialah ringkasan, bukan fatwa — rujuk ustaz/mutawwif.`,`Group schedule provided by ${esc(AGENCY.name||'your agency')}. Religious content is a summary, not a fatwa — ask your ustaz/mutawwif.`))}</p></div>
    ${footer()}`; };
 
 document.addEventListener('click', e=>{
-  const s=e.target.closest('[data-set]'); if(s){ const [k,v]=s.dataset.set.split('|'); S[k]=v; save(); applyPrefs(); if(k==='lang') $('#bnav').innerHTML=navHTML(); render(); return; }
+  const s=e.target.closest('[data-set]'); if(s){ const [k,v]=s.dataset.set.split('|'); S[k]=v; save(); applyPrefs(); if(k==='lang') $('#bnav').innerHTML=[['home','home'],['plan','cal'],['places','pin'],['check','check'],['kids','star'],['more','menu']].map(([a,i])=>`<a href="#${a}" data-go="${a}">${ic(i,21)}<span>${u(a)}</span></a>`).join(''); render(); return; }
+  if(e.target.closest('#tripOut')){ tripLogout(); return; }
   if(e.target.closest('#famAdd')){ S.family.push({n:'',g:'m',kid:false}); ckApplyProfile(); save(); render(); return; }
   const fd=e.target.closest('[data-fdel]'); if(fd){ const i=+fd.dataset.fdel; S.family.splice(i,1); if(S.me>=S.family.length) S.me=0; ckApplyProfile(); save(); render(); return; }
-  if(e.target.closest('#expBtn')){ const o=Object.assign({}, S, {wx:{}}); dl(`jejak-umrah-data-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify({app:'jejak-umrah', v:1, data:o}, null, 1), 'application/json'); return; }
-  if(e.target.closest('#wipeBtn')){ if(confirm(T(L('Padam SEMUA data app dalam telefon ini? Tindakan ini tidak boleh dibatalkan.','Erase ALL app data on this phone? This cannot be undone.')))){ localStorage.removeItem(KEY); S=load(); ckApplyProfile(); save(); go('home'); toast(T(L('Data dipadam','Data erased'))); } return; }
+  if(e.target.closest('#expBtn')){ const o=Object.assign({}, S, {wx:{}}); dl(`${APP_SLUG}-data-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify({app:APP_SLUG, v:1, data:o}, null, 1), 'application/json'); return; }
+  if(e.target.closest('#wipeBtn')){ if(confirm(T(L('Padam SEMUA data app dalam telefon ini? Tindakan ini tidak boleh dibatalkan.','Erase ALL app data on this phone? This cannot be undone.')))){ localStorage.removeItem(KEY); S=load(); ckApplyProfile(); S.tripId=groupKey(lsGet(TK.code)||''); legDefaults(); save(); go('home'); toast(T(L('Data dipadam','Data erased'))); } return; }
   if(e.target.closest('#credBtn')){ const used=new Set(ZIARAH.map(z=>z.f).concat(Object.values(ATLAS).map(a=>a.img)));
     openSheet(`<div class="h2" style="margin-top:0">${T(L('Kredit foto','Photo credits'))}</div><div class="small credits">${(typeof FOTO_CREDIT!=='undefined'?FOTO_CREDIT:[]).filter(c=>used.has(c[0])).map(c=>`<div class="crd"><b>${esc(c[0])}</b> — ${esc(c[1])} · ${esc(c[2])} · ${c[4]?`<a href="${esc(c[4])}" target="_blank" rel="noopener">${esc(c[3])}</a>`:esc(c[3])}</div>`).join('')}</div>`); return; }
 });
 document.addEventListener('change', e=>{ const t=e.target;
+  if(t.id==='sndOn'){ S.sound=t.checked; save(); if(S.sound && typeof snd==='function') snd('ok'); return; }
   if(t.matches('[data-fn]')){ S.family[+t.dataset.fn].n=t.value.trim(); save(); return; }
   if(t.matches('[data-fg]')){ S.family[+t.dataset.fg].g=t.value; ckApplyProfile(); save(); return; }
   if(t.matches('[data-fk]')){ S.family[+t.dataset.fk].kid=t.checked; ckApplyProfile(); save(); return; }
   if(t.matches('[data-me]')){ S.me=+t.dataset.me; ckApplyProfile(); save(); return; }
   if(t.id==='impF' && t.files[0]){ const rd=new FileReader(); rd.onload=()=>{ try{ const j=JSON.parse(rd.result); const d=j.data||j;
-      if(j.app==='jejak-umrah-lists'){ ckMerge(d); toast(T(L('Senarai keluarga digabungkan','Family list merged'))); }
-      else { if(!confirm(T(L('Ganti semua data dalam telefon ini dengan fail ini?','Replace all data on this phone with this file?')))) return; S=Object.assign(structuredClone(DEF), d); save(); applyPrefs(); toast(T(L('Data diimport','Data imported'))); }
+      if(j.app==='travelog-umrah-lists' || j.app==='jejak-umrah-lists'){ ckMerge(d); toast(T(L('Senarai keluarga digabungkan','Family list merged'))); }
+      else { if(!confirm(T(L('Ganti semua data dalam telefon ini dengan fail ini?','Replace all data on this phone with this file?')))) return; const keep=S.tripId; S=Object.assign(structuredClone(DEF), d); S.tripId=keep; save(); applyPrefs(); toast(T(L('Data diimport','Data imported'))); }
       render(); }catch(x){ toast(T(L('Fail tidak sah','Invalid file'))); } }; rd.readAsText(t.files[0]); t.value=''; }
 });

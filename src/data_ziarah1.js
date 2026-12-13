@@ -142,7 +142,7 @@ Z({id:'safa-marwah', grp:'mk-haram', e:'⛰️', f:'tempat-safa.jpg', t:L('Bukit
  fact:L('Kini kedua-dua bukit berada di dalam bangunan berhawa dingin, dan tinggalan batu asal bukit masih boleh dilihat.','Both hills are now inside an air-conditioned building, and the original rock remains are still visible.'),
  lesson:[L('Ibadah saie mengabadikan usaha seorang ibu — Islam memuliakan wanita.','Sa\'i immortalises a mother\'s effort — Islam honours women.')]});
 
-Z({id:'abi-qubais', grp:'mk-haram', e:'🏔️', f:'z-abi-qubais.jpg', t:L('Bukit Abi Qubais','Mount Abu Qubays'),
+Z({id:'abi-qubais', grp:'mk-haram', e:'🏔️', f:'', t:L('Bukit Abi Qubais','Mount Abu Qubays'),
  lead:L('Bukit yang paling hampir dengan Masjidil Haram, di sebelah timur berhadapan Bukit Safa.','The mountain closest to Masjid al-Haram, on the east side facing Safa.'),
  story:[L('Abu Qubais dan bukit di seberangnya dikenali sebagai "al-Akhsyabain" — dua bukit besar yang mengapit Makkah.','Abu Qubays and the hill opposite are known as "al-Akhshabayn" — the two great hills enclosing Makkah.'),
   L('Selepas peristiwa Taif, malaikat penjaga gunung menawarkan untuk menghimpit penduduk Makkah dengan al-Akhsyabain. Rasulullah ﷺ menolak dan berharap keturunan mereka akan menyembah Allah (Sahih al-Bukhari & Muslim).','After Taif, the angel of the mountains offered to crush Makkah between al-Akhshabayn. The Prophet ﷺ refused, hoping their descendants would worship Allah (Bukhari & Muslim).')],
@@ -150,7 +150,7 @@ Z({id:'abi-qubais', grp:'mk-haram', e:'🏔️', f:'z-abi-qubais.jpg', t:L('Buki
  lesson:[L('Rahmat mengatasi dendam — walaupun selepas disakiti.','Mercy over revenge — even after being harmed.')]});
 
 /* ---------------- MAKKAH: ZIARAH LUAR 1 ---------------- */
-Z({id:'thur', grp:'mk-luar1', e:'🕸️', f:'z-gua-thur.jpg', t:L('Jabal Thur & Gua Thur','Mount Thawr & the Cave of Thawr'), q:'Jabal Thawr Makkah',
+Z({id:'thur', grp:'mk-luar1', e:'🕸️', f:'z-thur-gua.jpg', t:L('Jabal Thur & Gua Thur','Mount Thawr & the Cave of Thawr'), q:'Jabal Thawr Makkah',
  lead:L('Gunung di selatan Makkah — Rasulullah ﷺ dan Abu Bakar RA bersembunyi di guanya selama 3 malam ketika berhijrah.','Mountain south of Makkah — the Prophet ﷺ and Abu Bakr RA hid in its cave for 3 nights during the Hijrah.'),
  quick:[['📍',L('Lokasi','Location'),L('±4 km di selatan Masjidil Haram','~4 km south of the Haram')],['⏱️',L('Masa daki','Climb'),L('±1.5 jam ke puncak','~1.5 hours to the top')]],
  story:[L('Rasulullah ﷺ dan Abu Bakar RA keluar dari Makkah pada waktu malam dan menuju ke selatan — arah yang berlawanan dengan Madinah — untuk mengelirukan pemburu Quraisy.','They left Makkah at night heading south — opposite to Madinah — to mislead the Quraysh hunters.'),
@@ -171,7 +171,7 @@ Z({id:'hira', grp:'mk-luar1', e:'📖', f:'tempat-jabal-nur.jpg', t:L("Jabal Nur
  lesson:[L('Islam bermula dengan perintah membaca — ilmu ialah asas.','Islam began with the command to read — knowledge is the foundation.')],
  tip:L('Tiada kewajipan solat di dalam gua — elak berebut. Bawa air, makanan ringan, dan pergi bersama rombongan atau orang yang boleh berbahasa Arab.','There is no requirement to pray in the cave — avoid jostling. Bring water and snacks, and go with a group or an Arabic speaker.')});
 
-Z({id:'masjid-jin', grp:'mk-luar1', e:'🕌', f:'z-masjid-jin.jpg', t:L('Masjid Jin (Masjid al-Bai\'ah)','Mosque of the Jinn (Masjid al-Bay\'ah)'), q:'Masjid al-Jinn Makkah',
+Z({id:'masjid-jin', grp:'mk-luar1', e:'🕌', f:'z-masjid-jin-2.jpg', t:L('Masjid Jin (Masjid al-Bai\'ah)','Mosque of the Jinn (Masjid al-Bay\'ah)'), q:'Masjid al-Jinn Makkah',
  lead:L('Masjid di kawasan al-Hajun, berhampiran Perkuburan Ma\'la, ±1 km di utara Masjidil Haram. Ia dikaitkan dengan peristiwa sekumpulan jin mendengar al-Quran dan berbai\'ah kepada Rasulullah ﷺ.','A mosque in al-Hajun near al-Ma\'la Cemetery, ~1 km north of the Haram, linked to the jinn who listened to the Qur\'an and pledged allegiance to the Prophet ﷺ.'),
  quick:[['📍',L('Lokasi','Location'),L('Al-Hajun, berhampiran Perkuburan Ma\'la','Al-Hajun, near al-Ma\'la Cemetery')],['🏷️',L('Nama lain','Other names'),L('Masjid al-Bai\'ah, Masjid al-Haras','Masjid al-Bay\'ah, Masjid al-Haras')]],
  story:[L('Allah menurunkan Surah al-Jinn yang menceritakan sekumpulan jin mendengar bacaan al-Quran, lalu beriman dan kembali menyeru kaum mereka.','Allah revealed Surah al-Jinn, telling of jinn who heard the Qur\'an, believed, and returned to call their people.'),
@@ -183,7 +183,7 @@ Z({id:'masjid-jin', grp:'mk-luar1', e:'🕌', f:'z-masjid-jin.jpg', t:L('Masjid 
  tip:L('Boleh digabungkan dengan ziarah Perkuburan Ma\'la, tempat Saidatina Khadijah RA dimakamkan. Masjid ini dibuka untuk solat; elak waktu puncak lalu lintas.','Combine with a visit to al-Ma\'la Cemetery, where Khadijah RA is buried. The mosque is open for prayer; avoid peak traffic times.')});
 
 
-Z({id:'arafah', grp:'mk-luar1', e:'🌄', f:'z-arafah.jpg', t:L('Padang Arafah','The Plain of Arafah'), q:'Arafat',
+Z({id:'arafah', grp:'mk-luar1', e:'🌄', f:'z-arafah-2.jpg', t:L('Padang Arafah','The Plain of Arafah'), q:'Arafat',
  lead:L('Padang luas ±25 km di timur Masjidil Haram — tempat wukuf, puncak ibadah haji pada 9 Zulhijjah.','A vast plain ~25 km east of the Haram — site of wuquf, the peak of Hajj on 9 Dhul Hijjah.'),
  story:[L('Menurut satu riwayat, Nabi Adam AS dan Hawa dipertemukan semula di sini setelah terpisah — dan di sini mereka memohon keampunan.','According to one narration, Adam AS and Hawa were reunited here after separation — and here they sought forgiveness.'),
   L('Rasulullah ﷺ berwukuf di Arafah ketika Haji Wada\' (10H) dan bersabda: "Haji itu ialah Arafah."','The Prophet ﷺ stood at Arafah during the Farewell Hajj (10 AH) and said: "Hajj is Arafah."')],

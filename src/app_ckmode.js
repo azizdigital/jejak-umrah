@@ -22,5 +22,5 @@ document.addEventListener('click', e=>{
   const a=e.target.closest('[data-asg]'); if(a){ e.preventDefault(); e.stopImmediatePropagation(); const id=a.dataset.asg; const n=S.family.length; const cur=S.ckWho[id];
     const nx = cur==null ? 0 : (cur+1<n ? cur+1 : null); if(nx==null) delete S.ckWho[id]; else S.ckWho[id]=nx; save(); render(); return; }
   const f=e.target.closest('[data-whof]'); if(f){ e.preventDefault(); S.ckWhoF=f.dataset.whof; save(); render(); return; }
-  if(e.target.closest('#ckShare')){ dl('jejak-umrah-senarai-keluarga.json', JSON.stringify({app:'jejak-umrah-lists', v:1, data:{check:S.check, custom:S.custom, ckWho:S.ckWho}}), 'application/json'); toast(T(L('Hantar fail ini melalui WhatsApp/AirDrop, kemudian "Terima" di telefon lain','Send this file via WhatsApp/AirDrop, then "Receive" on the other phone'))); }
+  if(e.target.closest('#ckShare')){ dl(APP_SLUG+'-senarai-keluarga.json', JSON.stringify({app:APP_SLUG+'-lists', v:1, data:{check:S.check, custom:S.custom, ckWho:S.ckWho}}), 'application/json'); toast(T(L('Hantar fail ini melalui WhatsApp/AirDrop, kemudian "Terima" di telefon lain','Send this file via WhatsApp/AirDrop, then "Receive" on the other phone'))); }
 }, true);

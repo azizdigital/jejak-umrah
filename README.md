@@ -1,36 +1,40 @@
 # Jejak Umrah
 
-Aplikasi telefon (PWA) peneman perjalanan umrah rombongan Muqmeen, 27 Dis 2026 – 7 Jan 2027 (12 hari 10 malam).
+Aplikasi telefon (PWA) peneman perjalanan umrah rombongan. Satu app melayan **banyak rombongan serentak**, termasuk dari agensi berlainan. Setiap rombongan ada **kod sendiri**: jemaah masukkan kod, dan app tunjuk jadual, hotel, logo dan warna agensi rombongan itu sahaja. Data rombongan diterbitkan **disulitkan** (AES-256-GCM, kunci daripada kod), jadi laman awam tidak mengandungi jadual, nama hotel atau nama agensi dalam teks biasa.
 
 **Buka:** https://azizdigital.github.io/jejak-umrah/
 
 Kandungan:
-- jadual 12 hari dan penerbangan (waktu Saudi & Malaysia)
+- jadual harian (sebarang bilangan hari, Makkah atau Madinah dahulu, penerbangan transit), dengan waktu Saudi & Malaysia
 - info tempat ziarah, dengan peta, Google Maps dan 360°
-- senarai semak persiapan
-- mod anak (pasport cop, misi, kuiz)
-- hubungan kecemasan, kad hotel bahasa Arab, titik berkumpul
+- senarai semak persiapan, barang & hari bertolak
+- Mod Anak (pasport cop, misi, kuiz, lencana)
+- hubungan kecemasan, kad hotel bahasa Arab, titik berkumpul, belanja
+- **Tracker Tilawah** (Mushaf Madinah 604 muka surat: bacaan ikut muka surat/juz/surah, ahli keluarga, sasaran khatam)
+- jurnal, syukur, tasbih, rumusan, kad kongsi, kiraan detik, peta laluan
 - waktu solat dan cuaca
-- **Tilawah** (v1.1): tracker bacaan Al-Quran ikut muka surat, juz atau surah & ayat (Mushaf Madinah 604 ms), sasaran & pelan pulih, progres keluarga melalui WhatsApp/QR, mod anak Juz 'Amma, kad khatam
 
-Selepas dibuka sekali, app boleh digunakan tanpa internet. Untuk rukun, doa dan fiqh umrah, rujuk [Teman Umrah](https://azizdigital.github.io/teman-umrah/).
+Ciri tertentu boleh dihidup/matikan **setiap rombongan** oleh admin (Ciri app): Tilawah, peta laluan, kiraan detik, pengajaran hari ini, jurnal & rumusan, tasbih, kad kongsi, QR kongsi app, animasi & bunyi.
 
-## Bina semula
+Selepas dibuka sekali, app boleh digunakan tanpa internet. Data peribadi (nama, senarai, cop, jurnal, belanja, Tilawah) kekal dalam telefon sahaja. Untuk rukun, doa dan fiqh umrah, rujuk [Teman Umrah](https://azizdigital.github.io/teman-umrah/).
 
-```
-python3 build_pwa.py            # hasilkan docs/ (GitHub Pages)
-python3 build_pwa.py --single   # dist/Jejak_Umrah.html satu fail
-```
+## Urus rombongan
 
-Kod sumber dalam `src/`, foto dan fon dalam `media/`.
+Guna **Jejak Umrah Admin** (app Windows, repo/zip berasingan). Ia menyunting `admin-data/groups/<rombongan>/` dalam folder repo ini, kemudian Build & Publish. `admin-data/` **tidak pernah** dimuat naik ke GitHub.
 
-Ujian (perlu `pip install playwright pillow` dan `python3 -m playwright install chromium`):
+## Bina semula (tanpa Admin)
 
 ```
-python3 tests/smoke.py      # buka semua skrin BM & EN, cari ralat
-python3 tests/tilawah.py    # ujian fungsi Tilawah
-python3 tests/swipe.py
-python3 tests/offline.py
+npm install
+npm run check          # semak semua rombongan
+npm run build          # docs/ — setiap rombongan aktif → docs/g/<id>.json (tersulit)
+npm run build:single   # dist/Jejak_Umrah.html satu fail (masih perlu kod)
+npm test               # ujian binaan & penyulitan (Node)
+npm run test:browser   # ujian pelayar (Python + Playwright)
 ```
 
-Data mushaf `src/data_quran.js` dijana oleh `tools/gen_quran.mjs` (pakej npm `quran-meta`, MIT). Pustaka QR dalam `src/vendor_qr.js` (qrcode-generator MIT, jsQR Apache-2.0). Kredit foto (Wikimedia Commons) dan lesen fon (OFL) ada dalam app: Tetapan → Kredit.
+Kod sumber app dalam `src/` (susunan fail JS: `tools/build/order.json`), foto dan fon dalam `media/`. Butiran format dan binaan: `SPEC.md` dan `tools/build/README.md`.
+
+Ujian pelayar: `node tests/build_fixtures.js` bina `tests/out/site` (rombongan sebenar + rombongan sintetik 9 hari `ujian-9`, kod `TEST-0903`), kemudian `tests/smoke.py`, `swipe.py`, `gate.py`, `offline.py`, `tilawah.py`, `features.py`. `tests/migrate_v1.py` menguji telefon yang masih guna v1.x (laman tanpa kod) dinaik taraf tanpa kehilangan data; tetapkan `JU_OLD_DOCS` ke folder `docs/` v1.1.
+
+Kredit foto (Wikimedia Commons), data Al-Quran (quran-meta, KFGQPC) dan lesen fon (OFL) ada dalam app: Tetapan → Kredit.

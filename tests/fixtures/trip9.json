@@ -1,0 +1,850 @@
+{
+ "schema": 1,
+ "agency": {
+  "name": "Contoh Kembara Sdn Bhd",
+  "short": "Contoh",
+  "logo": "",
+  "color": "#7A2E4D",
+  "hotline": "+60 3-0000 0000",
+  "whatsapp": "+60 12-000 0000",
+  "email": "info@contoh.example",
+  "web": ""
+ },
+ "trip": {
+  "title": {
+   "bm": "Umrah Ujian 9 Hari",
+   "en": "Test Umrah 9 Days"
+  },
+  "start": "2027-03-10",
+  "end": "2027-03-18",
+  "homeTz": "KL",
+  "mutawwif": {
+   "name": "Ustaz Ujian",
+   "phone": "+966 50 000 0000"
+  },
+  "rep": {
+   "name": "",
+   "phone": ""
+  },
+  "flights": [
+   {
+    "id": "f1",
+    "no": "QR 845",
+    "airline": "Qatar Airways",
+    "from": "KUL",
+    "to": "DOH",
+    "date": "2027-03-10",
+    "dep": "20:45",
+    "depTz": "KL",
+    "arr": "23:55",
+    "arrTz": "KSA",
+    "cls": "Y",
+    "pnr": "TST1",
+    "note": {
+     "bm": "",
+     "en": ""
+    }
+   },
+   {
+    "id": "f2",
+    "no": "QR 1188",
+    "airline": "Qatar Airways",
+    "from": "DOH",
+    "to": "MED",
+    "date": "2027-03-11",
+    "dep": "02:10",
+    "depTz": "KSA",
+    "arr": "04:20",
+    "arrTz": "KSA",
+    "cls": "Y",
+    "pnr": "TST1",
+    "note": {
+     "bm": "Transit Doha",
+     "en": "Doha transit"
+    }
+   },
+   {
+    "id": "f3",
+    "no": "SV 9832",
+    "airline": "Saudia",
+    "from": "JED",
+    "to": "KUL",
+    "date": "2027-03-18",
+    "dep": "01:30",
+    "depTz": "KSA",
+    "arr": "15:00",
+    "arrTz": "KL",
+    "cls": "Y",
+    "pnr": "TST2",
+    "note": {
+     "bm": "",
+     "en": ""
+    }
+   }
+  ],
+  "hotels": [
+   {
+    "id": "md",
+    "city": "madinah",
+    "name": "Hotel Ujian Madinah",
+    "ar": "فندق التجربة",
+    "area": {
+     "bm": "Markaziah utara",
+     "en": "Central north"
+    },
+    "dist": {
+     "bm": "±200 m ke Masjid Nabawi",
+     "en": "~200 m to the Prophet's Mosque"
+    },
+    "ll": null,
+    "phone": "",
+    "in": "2027-03-11",
+    "out": "2027-03-14",
+    "taxiAr": "",
+    "q": "",
+    "semak": true
+   },
+   {
+    "id": "mk",
+    "city": "makkah",
+    "name": "Hotel Ujian Makkah",
+    "ar": "",
+    "area": {
+     "bm": "",
+     "en": ""
+    },
+    "dist": {
+     "bm": "",
+     "en": ""
+    },
+    "ll": [
+     39.8255,
+     21.4189
+    ],
+    "phone": "+966 12 000 0000",
+    "in": "2027-03-14",
+    "out": "2027-03-17",
+    "taxiAr": "",
+    "q": "",
+    "semak": false
+   }
+  ],
+  "contacts": [],
+  "meetDefault": {
+   "bm": "Pintu 25 Masjid Nabawi",
+   "en": "Gate 25, Prophet's Mosque"
+  }
+ },
+ "days": [
+  {
+   "n": 1,
+   "date": "2027-03-10",
+   "city": "transit",
+   "pray": "kl",
+   "t": {
+    "bm": "Berlepas",
+    "en": "Departure"
+   },
+   "route": {
+    "bm": "KLIA → Doha",
+    "en": "KLIA → Doha"
+   },
+   "note": {
+    "bm": "",
+    "en": ""
+   },
+   "acts": [
+    {
+     "id": "t1a",
+     "t": "17:45",
+     "tz": "KL",
+     "k": "gather",
+     "title": {
+      "bm": "Berkumpul di KLIA",
+      "en": "Meet at KLIA"
+     }
+    },
+    {
+     "id": "t1b",
+     "t": "20:45",
+     "tz": "KL",
+     "k": "flight",
+     "title": {
+      "bm": "Penerbangan QR 845",
+      "en": "Flight QR 845"
+     },
+     "fl": "f1"
+    }
+   ],
+   "todo": {
+    "b": [
+     {
+      "bm": "Semak dokumen",
+      "en": "Check documents"
+     }
+    ],
+    "d": [
+     {
+      "bm": "Ikut kumpulan",
+      "en": "Stay with the group"
+     }
+    ],
+    "a": [
+     {
+      "bm": "Rehat",
+      "en": "Rest"
+     }
+    ]
+   }
+  },
+  {
+   "n": 2,
+   "date": "2027-03-11",
+   "city": "madinah",
+   "pray": "madinah",
+   "t": {
+    "bm": "Tiba di Madinah",
+    "en": "Arrive in Madinah"
+   },
+   "route": {
+    "bm": "Doha → Madinah",
+    "en": "Doha → Madinah"
+   },
+   "note": {
+    "bm": "",
+    "en": ""
+   },
+   "acts": [
+    {
+     "id": "t2a",
+     "t": "02:10",
+     "tz": "KSA",
+     "k": "flight",
+     "title": {
+      "bm": "Penerbangan QR 1188",
+      "en": "Flight QR 1188"
+     },
+     "fl": "f2"
+    },
+    {
+     "id": "t2b",
+     "t": "04:20",
+     "tz": "KSA",
+     "k": "land",
+     "title": {
+      "bm": "Tiba di Madinah",
+      "en": "Arrive in Madinah"
+     }
+    },
+    {
+     "id": "t2c",
+     "t": "06:00",
+     "tz": "KSA",
+     "k": "hotel",
+     "title": {
+      "bm": "Daftar masuk hotel",
+      "en": "Hotel check-in"
+     },
+     "ap": 1
+    },
+    {
+     "id": "t2d",
+     "t": "16:00",
+     "tz": "KSA",
+     "k": "ziarah",
+     "title": {
+      "bm": "Ziarah Masjid Nabawi",
+      "en": "Prophet's Mosque visit"
+     },
+     "ap": 1,
+     "places": [
+      "nabawi",
+      "raudhah",
+      "baqi"
+     ]
+    }
+   ],
+   "todo": {
+    "b": [
+     {
+      "bm": "Semak dokumen",
+      "en": "Check documents"
+     }
+    ],
+    "d": [
+     {
+      "bm": "Ikut kumpulan",
+      "en": "Stay with the group"
+     }
+    ],
+    "a": [
+     {
+      "bm": "Rehat",
+      "en": "Rest"
+     }
+    ]
+   }
+  },
+  {
+   "n": 3,
+   "date": "2027-03-12",
+   "city": "madinah",
+   "pray": "madinah",
+   "t": {
+    "bm": "Ziarah Luar Madinah",
+    "en": "Outer Madinah"
+   },
+   "route": {
+    "bm": "Madinah",
+    "en": "Madinah"
+   },
+   "note": {
+    "bm": "",
+    "en": ""
+   },
+   "acts": [
+    {
+     "id": "t3a",
+     "t": "08:00",
+     "tz": "KSA",
+     "k": "ziarah",
+     "title": {
+      "bm": "Ziarah luar",
+      "en": "City tour"
+     },
+     "ap": 1,
+     "places": [
+      "quba",
+      "qiblatain",
+      "uhud",
+      "kurma"
+     ]
+    }
+   ],
+   "todo": {
+    "b": [
+     {
+      "bm": "Semak dokumen",
+      "en": "Check documents"
+     }
+    ],
+    "d": [
+     {
+      "bm": "Ikut kumpulan",
+      "en": "Stay with the group"
+     }
+    ],
+    "a": [
+     {
+      "bm": "Rehat",
+      "en": "Rest"
+     }
+    ]
+   },
+   "kid": {
+    "mission": [
+     {
+      "bm": "Solat di Quba'",
+      "en": "Pray at Quba'"
+     }
+    ],
+    "quiz": [
+     {
+      "q": {
+       "bm": "Masjid pertama?",
+       "en": "First mosque?"
+      },
+      "o": [
+       {
+        "bm": "Quba'",
+        "en": "Quba'"
+       },
+       {
+        "bm": "Nabawi",
+        "en": "Nabawi"
+       }
+      ],
+      "a": 0
+     }
+    ]
+   }
+  },
+  {
+   "n": 4,
+   "date": "2027-03-13",
+   "city": "madinah",
+   "pray": "madinah",
+   "t": {
+    "bm": "Badar (pilihan)",
+    "en": "Badr (optional)"
+   },
+   "route": {
+    "bm": "Madinah · Badar",
+    "en": "Madinah · Badr"
+   },
+   "note": {
+    "bm": "",
+    "en": ""
+   },
+   "acts": [
+    {
+     "id": "t4a",
+     "t": "08:00",
+     "tz": "KSA",
+     "k": "ziarah",
+     "title": {
+      "bm": "Ziarah Badar",
+      "en": "Badr visit"
+     },
+     "opt": 1,
+     "places": [
+      "badar"
+     ]
+    },
+    {
+     "id": "t4b",
+     "t": "",
+     "tz": "KSA",
+     "k": "free",
+     "title": {
+      "bm": "Bebas",
+      "en": "Free time"
+     }
+    }
+   ],
+   "todo": {
+    "b": [
+     {
+      "bm": "Semak dokumen",
+      "en": "Check documents"
+     }
+    ],
+    "d": [
+     {
+      "bm": "Ikut kumpulan",
+      "en": "Stay with the group"
+     }
+    ],
+    "a": [
+     {
+      "bm": "Rehat",
+      "en": "Rest"
+     }
+    ]
+   }
+  },
+  {
+   "n": 5,
+   "date": "2027-03-14",
+   "city": "makkah",
+   "pray": "madinah",
+   "t": {
+    "bm": "Ke Makkah",
+    "en": "To Makkah"
+   },
+   "route": {
+    "bm": "Madinah → Makkah",
+    "en": "Madinah → Makkah"
+   },
+   "note": {
+    "bm": "",
+    "en": ""
+   },
+   "acts": [
+    {
+     "id": "t5a",
+     "t": "09:00",
+     "tz": "KSA",
+     "k": "bus",
+     "title": {
+      "bm": "Bas ke Makkah (miqat Bir Ali)",
+      "en": "Coach to Makkah (Bir Ali miqat)"
+     },
+     "ap": 1
+    },
+    {
+     "id": "t5b",
+     "t": "15:00",
+     "tz": "KSA",
+     "k": "hotel",
+     "title": {
+      "bm": "Daftar masuk Makkah",
+      "en": "Makkah check-in"
+     },
+     "ap": 1
+    },
+    {
+     "id": "t5c",
+     "t": "21:00",
+     "tz": "KSA",
+     "k": "umrah",
+     "title": {
+      "bm": "Umrah",
+      "en": "Umrah"
+     },
+     "ap": 1,
+     "places": [
+      "kaabah",
+      "safa-marwah"
+     ]
+    }
+   ],
+   "todo": {
+    "b": [
+     {
+      "bm": "Semak dokumen",
+      "en": "Check documents"
+     }
+    ],
+    "d": [
+     {
+      "bm": "Ikut kumpulan",
+      "en": "Stay with the group"
+     }
+    ],
+    "a": [
+     {
+      "bm": "Rehat",
+      "en": "Rest"
+     }
+    ]
+   }
+  },
+  {
+   "n": 6,
+   "date": "2027-03-15",
+   "city": "makkah",
+   "pray": "makkah",
+   "t": {
+    "bm": "Ziarah Makkah",
+    "en": "Makkah tour"
+   },
+   "route": {
+    "bm": "Makkah",
+    "en": "Makkah"
+   },
+   "note": {
+    "bm": "",
+    "en": ""
+   },
+   "acts": [
+    {
+     "id": "t6a",
+     "t": "08:00",
+     "tz": "KSA",
+     "k": "ziarah",
+     "title": {
+      "bm": "Ziarah",
+      "en": "Tour"
+     },
+     "ap": 1,
+     "places": [
+      "thur",
+      "arafah",
+      "jabal-rahmah",
+      "mina"
+     ]
+    }
+   ],
+   "todo": {
+    "b": [
+     {
+      "bm": "Semak dokumen",
+      "en": "Check documents"
+     }
+    ],
+    "d": [
+     {
+      "bm": "Ikut kumpulan",
+      "en": "Stay with the group"
+     }
+    ],
+    "a": [
+     {
+      "bm": "Rehat",
+      "en": "Rest"
+     }
+    ]
+   }
+  },
+  {
+   "n": 7,
+   "date": "2027-03-16",
+   "city": "makkah",
+   "pray": "makkah",
+   "t": {
+    "bm": "Taif",
+    "en": "Taif"
+   },
+   "route": {
+    "bm": "Makkah → Taif → Makkah",
+    "en": "Makkah → Taif → Makkah"
+   },
+   "note": {
+    "bm": "",
+    "en": ""
+   },
+   "acts": [
+    {
+     "id": "t7a",
+     "t": "07:30",
+     "tz": "KSA",
+     "k": "bus",
+     "title": {
+      "bm": "Ke Taif",
+      "en": "To Taif"
+     },
+     "ap": 1
+    },
+    {
+     "id": "t7b",
+     "t": "09:30",
+     "tz": "KSA",
+     "k": "ziarah",
+     "title": {
+      "bm": "Lawatan Taif",
+      "en": "Taif tour"
+     },
+     "ap": 1,
+     "places": [
+      "taif-intro",
+      "ros-taif"
+     ]
+    },
+    {
+     "id": "t7c",
+     "t": "18:00",
+     "tz": "KSA",
+     "k": "umrah",
+     "title": {
+      "bm": "Umrah",
+      "en": "Umrah"
+     },
+     "ap": 1,
+     "places": [
+      "kaabah"
+     ]
+    }
+   ],
+   "todo": {
+    "b": [
+     {
+      "bm": "Semak dokumen",
+      "en": "Check documents"
+     }
+    ],
+    "d": [
+     {
+      "bm": "Ikut kumpulan",
+      "en": "Stay with the group"
+     }
+    ],
+    "a": [
+     {
+      "bm": "Rehat",
+      "en": "Rest"
+     }
+    ]
+   },
+   "wx": "taif"
+  },
+  {
+   "n": 8,
+   "date": "2027-03-17",
+   "city": "jeddah",
+   "pray": "makkah",
+   "t": {
+    "bm": "Ke Jeddah",
+    "en": "To Jeddah"
+   },
+   "route": {
+    "bm": "Makkah → Jeddah",
+    "en": "Makkah → Jeddah"
+   },
+   "note": {
+    "bm": "",
+    "en": ""
+   },
+   "acts": [
+    {
+     "id": "t8a",
+     "t": "10:00",
+     "tz": "KSA",
+     "k": "umrah",
+     "title": {
+      "bm": "Tawaf Wada'",
+      "en": "Farewell tawaf"
+     },
+     "ap": 1,
+     "places": [
+      "kaabah"
+     ]
+    },
+    {
+     "id": "t8b",
+     "t": "14:00",
+     "tz": "KSA",
+     "k": "bus",
+     "title": {
+      "bm": "Bas ke Jeddah",
+      "en": "Coach to Jeddah"
+     },
+     "ap": 1
+    },
+    {
+     "id": "t8c",
+     "t": "17:00",
+     "tz": "KSA",
+     "k": "ziarah",
+     "title": {
+      "bm": "Corniche Jeddah",
+      "en": "Jeddah Corniche"
+     },
+     "ap": 1,
+     "places": [
+      "ujian-corniche"
+     ]
+    },
+    {
+     "id": "t8d",
+     "t": "22:00",
+     "tz": "KSA",
+     "k": "bus",
+     "title": {
+      "bm": "Ke lapangan terbang",
+      "en": "To the airport"
+     },
+     "ap": 1
+    }
+   ],
+   "todo": {
+    "b": [
+     {
+      "bm": "Semak dokumen",
+      "en": "Check documents"
+     }
+    ],
+    "d": [
+     {
+      "bm": "Ikut kumpulan",
+      "en": "Stay with the group"
+     }
+    ],
+    "a": [
+     {
+      "bm": "Rehat",
+      "en": "Rest"
+     }
+    ]
+   }
+  },
+  {
+   "n": 9,
+   "date": "2027-03-18",
+   "city": "kl",
+   "pray": "kl",
+   "t": {
+    "bm": "Pulang",
+    "en": "Home"
+   },
+   "route": {
+    "bm": "Jeddah → KL",
+    "en": "Jeddah → KL"
+   },
+   "note": {
+    "bm": "",
+    "en": ""
+   },
+   "acts": [
+    {
+     "id": "t9a",
+     "t": "01:30",
+     "tz": "KSA",
+     "k": "flight",
+     "title": {
+      "bm": "Penerbangan SV 9832",
+      "en": "Flight SV 9832"
+     },
+     "fl": "f3"
+    },
+    {
+     "id": "t9b",
+     "t": "15:00",
+     "tz": "KL",
+     "k": "land",
+     "title": {
+      "bm": "Tiba di KLIA",
+      "en": "Arrive at KLIA"
+     }
+    }
+   ],
+   "todo": {
+    "b": [
+     {
+      "bm": "Semak dokumen",
+      "en": "Check documents"
+     }
+    ],
+    "d": [
+     {
+      "bm": "Ikut kumpulan",
+      "en": "Stay with the group"
+     }
+    ],
+    "a": [
+     {
+      "bm": "Rehat",
+      "en": "Rest"
+     }
+    ]
+   }
+  }
+ ],
+ "places": {
+  "custom": [
+   {
+    "id": "ujian-corniche",
+    "grp": "jd",
+    "e": "🌊",
+    "f": "",
+    "t": {
+     "bm": "Corniche Jeddah",
+     "en": "Jeddah Corniche"
+    },
+    "ar": "كورنيش جدة",
+    "ll": [
+     39.105,
+     21.6
+    ],
+    "lead": {
+     "bm": "Pesisir Laut Merah di Jeddah.",
+     "en": "The Red Sea waterfront in Jeddah."
+    },
+    "see": [
+     {
+      "bm": "Masjid Terapung",
+      "en": "The Floating Mosque"
+     }
+    ],
+    "lesson": [
+     {
+      "bm": "Syukuri nikmat laut.",
+      "en": "Be grateful for the sea."
+     }
+    ],
+    "tip": {
+     "bm": "Bawa air.",
+     "en": "Bring water."
+    },
+    "kid": {
+     "bm": "Cari kapal!",
+     "en": "Spot a ship!"
+    }
+   }
+  ],
+  "titleOvr": {},
+  "fotoOvr": {}
+ },
+ "checklist": null,
+ "kidsDefault": true
+}

@@ -1,9 +1,9 @@
 /* ============ SUSUN ATUR "1 SKRIN + SWIPE" ============
-   Hari Ini (Hari ini ↔ Esok) · Jadual (Trip + 12 hari × Ringkasan/Butiran/Peta) · Tempat (ikut hari; kad tempat swipe dalam hari) · Senarai (3 senarai)
+   Hari Ini (Hari ini ↔ Esok) · Jadual (Trip + N hari × Ringkasan/Butiran/Peta) · Tempat (ikut hari; kad tempat swipe dalam hari) · Senarai (3 senarai)
    Swiper guna scroll-snap asli: lancar di iPhone/Android, ada titik penunjuk, butang ‹ › dan anak panah papan kekunci. */
 const SW = {};
 const FIT_VIEWS = new Set(['home','plan','day','places','place']);
-function isFit(r){ return FIT_VIEWS.has(r.v) || (r.v==='check' && r.a!=='final') || (r.v==='tilawah' && !r.a && typeof tilWho==='function' && !(S.family[tilWho()]||{}).kid); }
+function isFit(r){ return FIT_VIEWS.has(r.v) || (r.v==='check' && r.a!=='final') || (r.v==='tilawah' && !r.a && F('til') && typeof tilWho==='function' && !(S.family[tilWho()]||{}).kid); }
 function swiper(id, pages, start){ start=Math.max(0,Math.min(pages.length-1,start||0)); SW[id]={i:start, n:pages.length, on:SW[id]&&SW[id].on};
   after(()=>swInit(id,start));
   return `<div class="sw" id="sw-${id}" tabindex="-1"><div class="sw-track">${pages.map((p,i)=>`<section class="sw-page" data-i="${i}" aria-roledescription="slide"><div class="in">${p}</div></section>`).join('')}</div></div>`; }
@@ -40,14 +40,14 @@ VIEWS.home = () => {
   const n=now(), st=tripDayNow(), v=viewTZ(), p=parts(n,v);
   const refs=[]; if(v!==TZNAME.KSA) refs.push(`${T(L('Saudi','Saudi'))} ${fmtT(n,TZNAME.KSA)}`); if(v!==TZNAME.KL) refs.push(`${T(L('Malaysia','Malaysia'))} ${fmtT(n,TZNAME.KL)}`);
   const nm=S.family[S.me]&&S.family[S.me].n;
-  const head=(sub, chip)=>`<div class="th-row"><div><div class="lbl">${esc(T(L('Assalamualaikum','Assalamu alaikum')))}${nm?`, ${esc(nm)}`:''}</div><div class="th-t">${esc(sub)}</div></div><div class="daychip">${chip}</div></div>`;
+  const head=(sub, chip)=>`<div class="th-row"><div><div class="lbl">${esc(T(L('Assalamualaikum','Assalamu alaikum')))}${nm?`, ${esc(nm)}`:''}</div><div class="th-t">${esc(sub)}</div></div><button class="daychip" data-swgo="home|JIDX" aria-label="${esc(T(L('Jejak perjalanan','Journey')))}">${chip}${typeof jejakPage==='function'&&jejakOn()?ic('route',13):''}</button></div>`;
   const clock=(w)=>`<div class="clock"><div class="big mono">${hm12(p.h,p.mi).replace(/ (\S+)$/,'<span>$1</span>')}</div><div class="small">${T(L('Waktu','Time'))} ${esc(tzLabel(v))}${refs.length?`<br><span class="mono">${refs.join(' · ')}</span>`:''}${w?`<br>${wxText(w)}`:''}</div></div>`;
   const pages=[], labels=[];
   if(st.pre){
-    const d1=allActs()[0], ms=d1.at-n, dd=Math.floor(ms/864e5), hh=Math.floor(ms%864e5/36e5);
+    const d1=allActs().find(x=>x.at)||{a:{title:L('','')},d:DAYS[0],at:n}, ms=d1.at-n, dd=Math.floor(ms/864e5), hh=Math.floor(ms%864e5/36e5);
     pages.push(`${head(`${wday(p.iso)}, ${fmtDs(p.iso)}`, T(L('SEBELUM BERTOLAK','BEFORE DEPARTURE')))}${clock()}
-     <div class="cdown"><div class="lbl">${T(L('MENUJU TANAH SUCI','COUNTDOWN TO THE HOLY LAND'))}</div><div class="cd-n"><b>${dd}</b><span>${T(L('hari','days'))}</span><b>${hh}</b><span>${T(L('jam','hrs'))}</span></div>
-      <div class="small">${T(L('Berkumpul di KLIA','Meet at KLIA'))} · ${fmtD(DAYS[0].date)} · ${fmtT(d1.at,TZNAME.KL)}</div></div>
+     ${typeof cdownLive==='function'&&F('cd')?cdownLive():`<div class="cdown"><div class="lbl">${T(L('MENUJU TANAH SUCI','COUNTDOWN TO THE HOLY LAND'))}</div><div class="cd-n"><b>${dd}</b><span>${T(L('hari','days'))}</span><b>${hh}</b><span>${T(L('jam','hrs'))}</span></div>
+      <div class="small">${esc(T(d1.a.title))} · ${fmtD(d1.d.date)} · ${fmtT(d1.at,TZNAME.KL)}</div></div>`}
      ${typeof chkHomeCards==='function'?chkHomeCards():''}${typeof tilHomeCard==='function'?tilHomeCard():''}`); labels.push(T(L('Hari ini','Today')));
     pages.push(dayPreview(DAYS[0], T(L('HARI PERTAMA','FIRST DAY')))); labels.push(T(L('Hari 1','Day 1')));
   } else if(st.post){
@@ -58,14 +58,17 @@ VIEWS.home = () => {
   } else {
     const d=st.day, city=dayCity(d), w=wxFor(city,d.date); after(()=>wxRefresh([city]));
     const x=nextAct();
-    pages.push(`${head(`${T(d.route)} · ${wday(d.date)}, ${fmtDs(d.date)}`, `${T(L('HARI','DAY'))} ${String(d.n).padStart(2,'0')}/12`)}${clock(w)}
+    pages.push(`${head(`${T(d.route)} · ${wday(d.date)}, ${fmtDs(d.date)}`, `${T(L('HARI','DAY'))} ${dayOf(d.n)}`)}${clock(w)}
      ${x?ticket(x):''}
      <div class="h3">${T(L('Seterusnya hari ini','Later today'))}</div>${compactActs(d,3)}
      ${prayerRow(d.date, d.pray)}${typeof tilHomeCard==='function'?tilHomeCard():''}`); labels.push(T(L('Hari ini','Today')));
     const tm=DAYS.find(z=>z.n===d.n+1); if(tm){ pages.push(dayPreview(tm, T(L('ESOK','TOMORROW')))); labels.push(T(L('Esok','Tomorrow'))); }
   }
-  const hs=Math.min(S.homeIdx||0, pages.length-1);
-  SW.home={on:(i)=>{ S.homeIdx=i; setDots('home',pages.length,i); const l=$('#lbl-home'); if(l) l.textContent=labels[i]||''; }};
+  const jp = typeof jejakPage==='function' ? jejakPage() : '';
+  if(jp){ pages.push(jp); labels.push(T(L('Jejak','Journey'))); }
+  pages.forEach((x,i)=>pages[i]=x.replace(/home\|JIDX/g,'home|'+(pages.length-1)));
+  const hs=Math.min(window.__homeIdx||0, pages.length-1);
+  SW.home={on:(i)=>{ window.__homeIdx=i; setDots('home',pages.length,i); const l=$('#lbl-home'); if(l) l.textContent=labels[i]||''; }};
   return swiper('home', pages, hs) + (pages.length>1?swNav('home', labels[hs]):'');
 };
 function dayPreview(d, tag){ const city=dayCity(d), w=wxFor(city,d.date);
@@ -74,7 +77,7 @@ function dayPreview(d, tag){ const city=dayCity(d), w=wxFor(city,d.date);
    <div class="minirow"><b class="mono">${w.hi}°/${w.lo}°</b><span class="small">${esc(T(wear(w,city)[0]))}</span></div>
    <div class="h3">${T(L('Sediakan malam ini','Prepare tonight'))}</div>
    <div class="card ckcard">${d.todo.b.map((x,i)=>{ const id=`${d.n}b${i}`, on=!!S.todo[id]; return `<div class="ci ${on?'on':''}" data-todo="${id}"><div class="box">${on?'✓':''}</div><div class="txt">${esc(T(x))}</div></div>`; }).join('')}</div>
-   <button class="btn ghost block sm" style="margin-top:10px" data-go="day/${d.n}">${T(L('Buka jadual hari ini','Open this day'))} ›</button>`; }
+   <button class="btn ghost block sm" style="margin-top:10px" data-go="day/${d.n}">${T(L('Buka jadual hari tersebut','Open this day'))} ›</button>`; }
 
 /* ================= JADUAL ================= */
 const DAY_SUB = [L('Ringkasan','Summary'), L('Butiran aktiviti','Activity details'), L('Peta','Map')];
@@ -93,14 +96,15 @@ VIEWS.plan = (r) => {
 };
 VIEWS.day = (r) => VIEWS.plan(r);
 function tripOverview(){
-  const fl=f=>{ const dep=zdate(f.date,f.dep,f.depTz); let arr=zdate(f.date,f.arr,f.arrTz); if(arr<dep) arr=new Date(arr.getTime()+864e5);
-    return `<div class="tkt mini" data-go="flight/${f.id}"><div class="tk-top"><div class="row"><span class="lbl">${f.no} · ${f.id==='out'?T(L('PERGI','OUT')):T(L('PULANG','RETURN'))}</span><div class="spacer"></div><span class="lbl">${fmtDs(f.date).toUpperCase()}</span></div>
-     <div class="tk-route"><div><div class="code">${f.from}</div><div class="small">${fmtT(dep,TZNAME[f.depTz])} ${f.depTz==='KL'?'MYT':'KSA'}</div></div>${ic('plane',22)}<div style="text-align:right"><div class="code">${f.to}</div><div class="small">${fmtT(arr,TZNAME[f.arrTz])} ${f.arrTz==='KL'?'MYT':'KSA'}</div></div></div></div></div>`; };
-  return `<div class="h1">${T(L('Jadual Perjalanan','Travel Schedule'))}</div><div class="sub1">${esc(T(TRIP.title))} · ${esc(TRIP.agency)}</div>
-   ${TRIP.flights.map(fl).join('')}
-   <div class="grid2">${TRIP.hotels.map(h=>`<div class="card htl" data-go="hotel/${h.id}"><div class="lbl">${T(CITY[h.city].t).toUpperCase()} · ${h.nights} ${T(L('MLM','NTS'))}</div><b class="sf">${esc(h.name)}</b><div class="small muted">${fmtDs(h.in)} – ${fmtDs(h.out)}</div></div>`).join('')}</div>
+  const fl=f=>{ const dep=f.at, arr=f.arrAt;
+    return `<div class="tkt mini" data-go="flight/${f.id}"><div class="tk-top"><div class="row"><span class="lbl">${esc(f.no)} · ${T(flLeg(f,1))}</span><div class="spacer"></div><span class="lbl">${fmtDs(f.date).toUpperCase()}</span></div>
+     <div class="tk-route"><div><div class="code">${esc(f.from)}</div><div class="small">${fmtT(dep,TZNAME[f.depTz])} ${tzAbbr(f.depTz)}</div></div>${ic('plane',22)}<div style="text-align:right"><div class="code">${esc(f.to)}</div><div class="small">${fmtT(arr,TZNAME[f.arrTz])} ${tzAbbr(f.arrTz)}</div></div></div></div></div>`; };
+  return `<div class="h1">${T(L('Jadual Perjalanan','Travel Schedule'))}</div><div class="sub1">${esc(T(TRIP.title))}${TRIP.agency?` · ${esc(TRIP.agency)}`:''}</div>
+   ${typeof journeyCard==='function'?journeyCard({ov:1}):''}
+   ${TRIP.flights.length?`<div class="flgrid ${TRIP.flights.length===1?'n1':''}">${TRIP.flights.map(fl).join('')}</div>`:''}
+   <div class="grid2">${TRIP.hotels.map(h=>`<div class="card htl" data-go="hotel/${h.id}"><div class="lbl">${T(cityName(h.city)).toUpperCase()} · ${h.nights} ${T(L('MLM','NTS'))}</div><b class="sf">${esc(h.name)}</b><div class="small muted">${fmtDs(h.in)} – ${fmtDs(h.out)}</div></div>`).join('')}</div>
    <div class="small muted" style="margin-top:10px">${ic('info',15)} ${T(L('Swipe ke kiri untuk Hari 1. Masa bertanda ± ialah anggaran — edit bila ustaz umumkan.','Swipe left for Day 1. Times marked ± are estimates — edit when the ustaz announces them.'))}</div>`; }
-function dayHead(d){ return `<div class="dayhead"><div class="row"><span class="lbl">${T(L('HARI','DAY'))} ${String(d.n).padStart(2,'0')}/12 · ${wday(d.date).toUpperCase()}</span><div class="spacer"></div><span class="lbl">${fmtDs(d.date).toUpperCase()}</span></div>
+function dayHead(d){ return `<div class="dayhead"><div class="row"><span class="lbl">${T(L('HARI','DAY'))} ${dayOf(d.n)} · ${wday(d.date).toUpperCase()}${jumTag(d)}</span><div class="spacer"></div><span class="lbl">${fmtDs(d.date).toUpperCase()}</span></div>
    <div class="dh-t sf">${esc(T(d.t))}</div><div class="small">${esc(T(d.route))}</div></div>`; }
 function daySummary(d){ const city=dayCity(d), w=wxFor(city,d.date); const tab=S.dayTab||'act';
   const td=d.todo, all=[...td.b,...td.d,...td.a].length, dn=['b','d','a'].flatMap(k=>td[k].map((_,i)=>S.todo[`${d.n}${k}${i}`])).filter(Boolean).length;
@@ -110,7 +114,7 @@ function daySummary(d){ const city=dayCity(d), w=wxFor(city,d.date); const tab=S
    <div class="seg dtabs">${[['act',L('Aktiviti','Activities')],['todo',L(`Tugasan ${dn}/${all}`,`To-dos ${dn}/${all}`)],['wx',L('Cuaca & solat','Weather & prayer')]].map(([k,l])=>`<button class="${tab===k?'on':''}" data-dtab="${k}">${esc(T(l))}</button>`).join('')}</div>
    <div class="dpane ${tab==='act'?'on':''}" data-pane="act">${compactActs(d)}<div class="small muted hint">${T(L('Swipe ke kiri untuk butiran & peta','Swipe left for details & map'))} ›</div></div>
    <div class="dpane ${tab==='todo'?'on':''}" data-pane="todo"><div class="card ckcard">${todoBlk('b',T(L('Sebelum','Before')))}${todoBlk('d',T(L('Semasa','During')))}${todoBlk('a',T(L('Selepas','After')))}</div></div>
-   <div class="dpane ${tab==='wx'?'on':''}" data-pane="wx"><div class="card"><div class="row"><b class="mono" style="font-size:20px">${w.hi}° / ${w.lo}°</b><span class="small muted">${T(CITY[city].t)} · ${w.src==='live'?T(L('ramalan','forecast')):T(L('purata musim','seasonal avg'))}</span></div>
+   <div class="dpane ${tab==='wx'?'on':''}" data-pane="wx"><div class="card"><div class="row"><b class="mono" style="font-size:20px">${w.hi}° / ${w.lo}°</b><span class="small muted">${T(cityName(city))} · ${w.src==='live'?T(L('ramalan','forecast')):T(L('purata musim','seasonal avg'))}</span></div>
      <ul class="wear">${wear(w,city).map(x=>`<li>${esc(T(x))}</li>`).join('')}</ul></div>${prayerRow(d.date, d.pray)}</div>`; }
 function dayDetail(d){ const n=now(), nx=nextAct(); const fl=d.acts.map(a=>a.fl).filter(Boolean);
   return `<div class="row dd-h"><span class="lbl">${T(L('HARI','DAY'))} ${d.n} · ${T(L('BUTIRAN','DETAILS'))}</span><div class="spacer"></div>${d.acts.some(a=>a.places)?`<button class="mini" data-go="kids/day/${d.n}">${ic('star',14)} ${T(L('Misi anak','Kids'))}</button>`:''}</div>
@@ -126,7 +130,7 @@ function atlasBlock(d, keyOverride){ let {key, ids}=atlasFor(d); if(keyOverride 
   const list=ids.filter(id=>M.pin[id]), off=ids.filter(id=>!M.pin[id]); const spots=[];
   list.forEach(id=>{ const [x,y]=M.pin[id]; const s=spots.find(p=>Math.hypot(p.x-x,p.y-y)<22); if(s) s.ids.push(id); else spots.push({x,y,ids:[id]}); });
   const r0=key==='saudi'?36:34;
-  return {key, html:`<div class="atlas"><img src="${fotoSrc(M.img)}" width="${M.W}" height="${M.H}" alt="${esc(T(M.t))}" loading="lazy">
+  return {key, html:`<div class="atlas"><img src="${fotoSrc(M.img)}" width="${M.W}" height="${M.H}" alt="${esc(T(M.t))}" loading="lazy" onerror="this.closest('.atlas').classList.add('noimg')">
     <svg viewBox="0 0 ${M.W} ${M.H}" role="img" aria-label="${esc(T(M.t))}">${spots.map((s,i)=>`<g class="apin" data-go="place/${s.ids[0]}"><circle cx="${s.x}" cy="${s.y}" r="${r0}"/><text x="${s.x}" y="${s.y+r0*.38}" font-size="${r0*1.05}">${i+1}</text></g>`).join('')}</svg></div>
    <div class="mchips">${spots.map((s,i)=>s.ids.map(id=>`<a class="mchip" href="#place/${id}" data-go="place/${id}"><b class="mono">${i+1}</b>${esc(T(zById(id).t).replace(/\s*\(.*\)$/,''))}</a>`).join('')).join('')}${off.map(id=>`<a class="mchip off" href="#place/${id}" data-go="place/${id}"><b class="mono">—</b>${esc(T(zById(id).t).replace(/\s*\(.*\)$/,''))}</a>`).join('')}</div>`}; }
 function dayMap(d){ const ids=[...new Set(d.acts.flatMap(a=>a.places||[]))];
@@ -141,7 +145,9 @@ const PL_REG = [
   {id:'makkah', t:L('Makkah','Makkah'), g:['mk-haram','mk-luar1','mk-luar2']},
   {id:'taif',   t:L('Taif','Taif'), g:['tf']},
   {id:'madinah',t:L('Madinah','Madinah'), g:['md-dalam2','md-dalam1','md-luar','md-tambah']},
-  {id:'lain',   t:L('Badar','Badr'), g:['lain']} ];
+  {id:'jeddah', t:L('Jeddah','Jeddah'), g:['jd']},
+  {id:'lain',   t:L('Lain-lain','Others'), g:['lain']} ];
+const REG_CITY = {makkah:'makkah', taif:'taif', madinah:'madinah', jeddah:'jeddah', lain:'badar'};
 const PL_GT = {
   'mk-haram':L('Sekitar Masjidil Haram','Around Masjid al-Haram'),
   'mk-luar1':L('Luar Makkah — Arafah, Mina, Hira & Thur','Outside Makkah — Arafah, Mina, Hira & Thawr'),
@@ -151,15 +157,19 @@ const PL_GT = {
   'md-dalam1':L('Sekitar Masjid Nabawi','Around the Prophet\'s Mosque'),
   'md-luar':L('Ziarah luar Madinah','Madinah outer ziarah'),
   'md-tambah':L('Ziarah tambahan Madinah','More Madinah ziarah'),
-  'lain':L('Medan Badar','The Battlefield of Badr') };
+  'jd':L('Jeddah','Jeddah'),
+  'lain':L('Badar & tempat lain','Badr & other places') };
 const PL_GOVR = {'masjid-jin':'mk-haram', 'jiranah':'mk-luar2'};   // susun ikut lokasi sebenar
-function plGrp(id){ return PL_GOVR[id] || zById(id).grp; }
-function plGroups(){ const ids=tripPlaceIds(); return PL_REG.map(r=>({...r, groups:r.g.map(g=>({g, ids:ids.filter(id=>plGrp(id)===g)})).filter(x=>x.ids.length)})).filter(r=>r.groups.length); }
+function plGrp(id){ const g=PL_GOVR[id] || zById(id).grp; return PL_REG.some(r=>r.g.includes(g)) ? g : 'lain'; }
+/* kawasan disusun ikut urutan lawatan dalam trip (Madinah dahulu jika trip bermula di Madinah) */
+function plGroups(){ const ids=tripPlaceIds(); const firstDay=id=>(placeDays(id)[0]||99);
+  return PL_REG.map(r=>({...r, groups:r.g.map(g=>({g, ids:ids.filter(id=>plGrp(id)===g)})).filter(x=>x.ids.length)})).filter(r=>r.groups.length)
+    .map(r=>({...r, first:Math.min(...r.groups.flatMap(x=>x.ids.map(firstDay)))})).sort((a,b)=>(a.id==='lain')-(b.id==='lain') || a.first-b.first); }
 function plRegOf(id){ const g=plGrp(id); return PL_REG.find(r=>r.g.includes(g)); }
 function plCard(id){ const z=zById(id), dn=placeDays(id);
-  return `<a class="pg" href="#place/${id}" data-go="place/${id}">${photo(z.f,z.e,'thumb',T(z.t))}<span class="pgt"><b>${esc(T(z.t).replace(/\s*\(.*\)$/,''))}</b><span class="pgd mono">${T(L('Hari','Day'))} ${dn.length>2?dn[0]+'–'+dn[dn.length-1]:dn.join(', ')}</span></span>${S.stamp[id]?`<span class="stampok">${ic('stamp',14)}</span>`:''}</a>`; }
+  return `<a class="pg" href="#place/${id}" data-go="place/${id}">${photo(z.f,z.e,'thumb',T(z.t))}<span class="pgt"><b>${esc(T(z.t).replace(/\s*\(.*\)$/,''))}</b><span class="pgd mono">${T(L('Hari','Day'))} ${dn.length>2 && dn[dn.length-1]-dn[0]===dn.length-1?dn[0]+'–'+dn[dn.length-1]:dn.join(', ')}</span></span>${S.stamp[id]?`<span class="stampok">${ic('stamp',14)}</span>`:''}</a>`; }
 VIEWS.places = () => { const st=tripDayNow(); const R=plGroups();
-  const curCity = st.day ? dayCity(DAYS.find(d=>d.n===st.n)) : 'makkah';
+  const cc = st.day ? dayCity(st.day) : ''; const curCity = Object.keys(REG_CITY).find(k=>REG_CITY[k]===cc) || cc;
   let start = S.plIdx!=null && S.plIdx<R.length ? S.plIdx : Math.max(0, R.findIndex(r=>r.id===curCity));
   const ids=tripPlaceIds(), nSt=ids.filter(id=>S.stamp[id]).length;
   const pages=R.map(r=>{ const all=r.groups.flatMap(x=>x.ids);
@@ -181,7 +191,7 @@ VIEWS.place = (r) => { const z0=zById(r.a); if(!z0) return VIEWS.places({});
 function placePage(z, d){ const days=placeDays(z.id), pano=panoUrl(z), kid=S.kidView && z.kid;
   return `<div class="plhead"><div class="arch" ${z.f?`data-zoom="${z.id}" role="button" aria-label="${esc(T(L('Besarkan gambar','Enlarge photo')))}"`:''}>${photo(z.f,z.e,'fill',T(z.t))}</div>
     <div class="plh-t">${z.ar?`<div class="ar">${z.ar}</div>`:''}<div class="h1 sf">${esc(T(z.t))}</div>
-     <div class="small muted">${days.map(n=>`<a href="#day/${n}" data-go="day/${n}">${T(L('Hari','Day'))} ${n}</a>`).join(' · ')}</div>
+     <div class="small muted">${days.map(n=>`<a class="daylnk" href="#day/${n}" data-go="day/${n}">${T(L('Hari','Day'))} ${n}</a>`).join(' ')}</div>
      <button class="stampbtn ${S.stamp[z.id]?'on':''}" data-stamp="${z.id}">${ic('stamp',16)} ${S.stamp[z.id]?T(L('Pasport dicop','Stamped')):T(L('Dah sampai? Cop','Here? Stamp'))}</button></div></div>
    ${z.kid?`<div class="seg kidseg"><button class="${!S.kidView?'on':''}" data-kv="0">${T(L('Dewasa','Adult'))}</button><button class="${S.kidView?'on':''}" data-kv="1">${ic('star',15)} ${T(L('Versi anak','Kids'))}</button></div>`:''}
    <p class="lead">${esc(T(kid?z.kid:z.lead))}</p>
@@ -218,3 +228,8 @@ document.addEventListener('click', e=>{ const a=e.target.closest('[data-zoom]');
   d.addEventListener('click', ()=>closeZoom()); document.body.appendChild(d); requestAnimationFrame(()=>d.classList.add('on')); }, true);
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeZoom(); });
 window.addEventListener('hashchange', closeZoom);
+/* Navigasi: tempat yang ditekan sentiasa dibuka; menu bawah "Jadual" buka hari semasa */
+document.addEventListener('click', e=>{ const a=e.target.closest('[data-go]'); if(!a) return; const g=a.dataset.go||'';
+  if(g.startsWith('place/')){ const id=g.split('/')[1]; S.plCur=id; S.plEntry=id; }
+  if(g==='plan' && a.closest('#bnav')){ S.planIdx=null; S.planEntry=null; }
+  if(g==='home' && a.closest('#bnav')){ window.__homeIdx=0; } }, true);

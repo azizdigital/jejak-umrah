@@ -3,6 +3,8 @@ kod kongsi (WhatsApp + QR) antara 2 telefon, mod anak & lencana, sandaran JSON. 
 import asyncio, os, subprocess, sys, time, json
 from playwright.async_api import async_playwright
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(R,'tests')); from _tu import SITES, login
+DOCS, CODE = SITES['sample'][0], SITES['sample'][1]
 ok=[]; bad=[]
 def check(name, cond, info=''):
   (ok if cond else bad).append(name + ('' if cond else f'  → {info}'))
@@ -11,10 +13,11 @@ async def newpage(b, now, errs, tag):
   pg=await ctx.new_page(); await pg.route('**/api.open-meteo.com/**', lambda r: r.abort())
   pg.on('pageerror',lambda e: errs.append(f'[{tag}] pageerror: {e}'))
   pg.on('console',lambda m: m.type=='error' and 'ERR_FAILED' not in m.text and errs.append(f'[{tag}] console: {m.text}'))
-  await pg.goto(f'http://localhost:8124/?now={now}#tilawah'); await pg.wait_for_timeout(500)
+  await pg.goto(f'http://localhost:8124/?now={now}#tilawah'); await login(pg, CODE); await pg.wait_for_timeout(300)
+  await pg.evaluate("go('tilawah')"); await pg.wait_for_timeout(300)
   return ctx, pg
 async def main():
-  srv=subprocess.Popen([sys.executable,'-m','http.server','8124','-d',os.path.join(R,'docs')],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)
+  srv=subprocess.Popen([sys.executable,'-m','http.server','8124','-d',DOCS],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)
   errs=[]
   try:
     async with async_playwright() as p:
