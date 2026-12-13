@@ -3,7 +3,7 @@
    Swiper guna scroll-snap asli: lancar di iPhone/Android, ada titik penunjuk, butang ‹ › dan anak panah papan kekunci. */
 const SW = {};
 const FIT_VIEWS = new Set(['home','plan','day','places','place']);
-function isFit(r){ return FIT_VIEWS.has(r.v) || (r.v==='check' && r.a!=='final'); }
+function isFit(r){ return FIT_VIEWS.has(r.v) || (r.v==='check' && r.a!=='final') || (r.v==='tilawah' && !r.a && typeof tilWho==='function' && !(S.family[tilWho()]||{}).kid); }
 function swiper(id, pages, start){ start=Math.max(0,Math.min(pages.length-1,start||0)); SW[id]={i:start, n:pages.length, on:SW[id]&&SW[id].on};
   after(()=>swInit(id,start));
   return `<div class="sw" id="sw-${id}" tabindex="-1"><div class="sw-track">${pages.map((p,i)=>`<section class="sw-page" data-i="${i}" aria-roledescription="slide"><div class="in">${p}</div></section>`).join('')}</div></div>`; }
@@ -48,20 +48,20 @@ VIEWS.home = () => {
     pages.push(`${head(`${wday(p.iso)}, ${fmtDs(p.iso)}`, T(L('SEBELUM BERTOLAK','BEFORE DEPARTURE')))}${clock()}
      <div class="cdown"><div class="lbl">${T(L('MENUJU TANAH SUCI','COUNTDOWN TO THE HOLY LAND'))}</div><div class="cd-n"><b>${dd}</b><span>${T(L('hari','days'))}</span><b>${hh}</b><span>${T(L('jam','hrs'))}</span></div>
       <div class="small">${T(L('Berkumpul di KLIA','Meet at KLIA'))} · ${fmtD(DAYS[0].date)} · ${fmtT(d1.at,TZNAME.KL)}</div></div>
-     ${typeof chkHomeCards==='function'?chkHomeCards():''}`); labels.push(T(L('Hari ini','Today')));
+     ${typeof chkHomeCards==='function'?chkHomeCards():''}${typeof tilHomeCard==='function'?tilHomeCard():''}`); labels.push(T(L('Hari ini','Today')));
     pages.push(dayPreview(DAYS[0], T(L('HARI PERTAMA','FIRST DAY')))); labels.push(T(L('Hari 1','Day 1')));
   } else if(st.post){
     const ns=Object.keys(S.stamp).length;
     pages.push(`${head(`${wday(p.iso)}, ${fmtDs(p.iso)}`, T(L('SELESAI','COMPLETED')))}${clock()}
      <div class="cdown"><div class="lbl">ALHAMDULILLAH</div><div class="cd-t">${T(L('Semoga umrah anda mabrur.','May your umrah be accepted.'))}</div><div class="small">${T(L(`${ns} tempat dicop dalam Pasport Ziarah.`,`${ns} places stamped in the Ziyarah Passport.`))}</div></div>
-     ${sec(T(L('Imbas kembali','Look back')))}${tripStrip()}`); labels.push('');
+     ${typeof tilHomeCard==='function'?tilHomeCard():''}${sec(T(L('Imbas kembali','Look back')))}${tripStrip()}`); labels.push('');
   } else {
     const d=st.day, city=dayCity(d), w=wxFor(city,d.date); after(()=>wxRefresh([city]));
     const x=nextAct();
     pages.push(`${head(`${T(d.route)} · ${wday(d.date)}, ${fmtDs(d.date)}`, `${T(L('HARI','DAY'))} ${String(d.n).padStart(2,'0')}/12`)}${clock(w)}
      ${x?ticket(x):''}
      <div class="h3">${T(L('Seterusnya hari ini','Later today'))}</div>${compactActs(d,3)}
-     ${prayerRow(d.date, d.pray)}`); labels.push(T(L('Hari ini','Today')));
+     ${prayerRow(d.date, d.pray)}${typeof tilHomeCard==='function'?tilHomeCard():''}`); labels.push(T(L('Hari ini','Today')));
     const tm=DAYS.find(z=>z.n===d.n+1); if(tm){ pages.push(dayPreview(tm, T(L('ESOK','TOMORROW')))); labels.push(T(L('Esok','Tomorrow'))); }
   }
   const hs=Math.min(S.homeIdx||0, pages.length-1);

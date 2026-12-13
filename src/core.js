@@ -1,5 +1,5 @@
 /* ============ JEJAK UMRAH — TERAS: keadaan, bahasa, laluan, ikon, masa ============ */
-const APP_VER = '1.0';
+const APP_VER = '1.1';
 const KEY = 'jejakUmrah.v1';
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
@@ -13,16 +13,16 @@ const DEF = {lang:'bm', theme:'manuskrip', tzMode:'auto',
   depart:'2026-12-27', trip:{order:'mk', dates:{C:'2027-01-01', D:'2027-01-06'}, days:12, dobi:true}, fin:{}, ck:{},
   times:{}, todo:{}, stamp:{}, mission:{}, quiz:{}, kidView:false,
   contacts:{}, myContacts:[], meet:[], lostPhones:'', money:[], rate:1.20, gifts:[], titip:[], hotelNote:{},
-  wx:{}, remind:true, seen:{}};
+  wx:{}, remind:true, seen:{}, til:{p:{}, remote:{}, tab:0}};
 let S = load();
-function load(){ try{ const o=JSON.parse(localStorage.getItem(KEY)||'{}'); const s=Object.assign(structuredClone(DEF), o); s.trip=Object.assign(structuredClone(DEF.trip), o.trip||{}); return s; }catch(e){ return structuredClone(DEF); } }
+function load(){ try{ const o=JSON.parse(localStorage.getItem(KEY)||'{}'); const s=Object.assign(structuredClone(DEF), o); s.trip=Object.assign(structuredClone(DEF.trip), o.trip||{}); s.til=Object.assign(structuredClone(DEF.til), o.til||{}); return s; }catch(e){ return structuredClone(DEF); } }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 
 /* ---------- BAHASA ---------- */
 function L(bm,en){ return {bm, en: en ?? bm}; }
 const T = o => (o && typeof o==='object') ? (o[S.lang] ?? o.bm) : (o ?? '');
 const UI = {
- home:L('Hari Ini','Today'), plan:L('Jadual','Schedule'), places:L('Tempat','Places'), check:L('Senarai','Lists'), kids:L('Anak','Kids'), more:L('Lagi','More'),
+ home:L('Hari Ini','Today'), plan:L('Jadual','Schedule'), places:L('Tempat','Places'), check:L('Senarai','Lists'), tilawah:L('Tilawah','Tilawah'), kids:L('Anak','Kids'), more:L('Lagi','More'),
  settings:L('Tetapan','Settings'), add:L('Tambah','Add'), addItem:L('Tambah item sendiri…','Add your own item…'), reset:L('Kosongkan','Reset'),
  days:L('hari','days'), men:L('Lelaki','Men'), women:L('Wanita','Women'), kidsP:L('Anak','Children'), elder:L('Warga emas','Elderly'),
  profile:L('Tunjuk item untuk:','Show items for:'), next:L('Seterusnya','Next up'), today:L('Hari ini','Today'), tomorrow:L('Esok','Tomorrow'),
@@ -145,8 +145,10 @@ let FORCED=null; // laluan dalaman jika hash tidak boleh ditukar (cth dalam bing
 function route(){ const h=(FORCED || (location.hash||'#home').slice(1)).split('/'); return {v:h[0]||'home', a:decodeURIComponent(h[1]||''), b:decodeURIComponent(h[2]||'')}; }
 function go(h){ FORCED=null; if(location.hash==='#'+h){ render(); return; } try{ location.hash = h; }catch(e){} setTimeout(()=>{ if(location.hash!=='#'+h){ FORCED=h; render(); } },80); }
 const VIEWS = {};
-const TITLES = {home:'home', plan:'plan', day:'plan', places:'places', place:'places', check:'check', kids:'kids', more:'more', settings:'settings', contacts:'more', hotel:'more', money:'more', meet:'more', lost:'more', weather:'more', remind:'more', gifts:'more', titip:'more', atlas:'places', flight:'plan', tu:'more'};
-const ROOTS = ['home','plan','places','check','kids','more'];
+const TITLES = {home:'home', plan:'plan', day:'plan', places:'places', place:'places', check:'check', kids:'kids', more:'more', settings:'settings', contacts:'more', hotel:'more', money:'more', meet:'more', lost:'more', weather:'more', remind:'more', gifts:'more', titip:'more', atlas:'places', flight:'plan', tu:'more', tilawah:'tilawah'};
+const ROOTS = ['home','plan','places','check','tilawah','kids','more'];
+const NAV = [['home','home'],['plan','cal'],['places','pin'],['check','check'],['tilawah','book'],['kids','star'],['more','menu']];
+const navHTML = () => NAV.map(([k,i])=>`<a href="#${k}" data-go="${k}">${ic(i,21)}<span>${u(k)}</span></a>`).join('');
 let afterHooks=[]; const after=f=>afterHooks.push(f);
 function render(){
   const r=route(); const v=VIEWS[r.v] ? r.v : 'home';
@@ -159,7 +161,7 @@ function render(){
   document.documentElement.style.setProperty('--topH', ($('.topbar')?.offsetHeight||57)+'px');
   $('#view').classList.toggle('fit', fit); document.body.classList.toggle('fitmode', fit);
   $('#view').innerHTML = html; window.scrollTo(0, same&&!fit?y:0);
-  const root = ROOTS.includes(v);
+  const root = ROOTS.includes(v) && !(v==='tilawah' && r.a);
   $('#back').classList.toggle('hide', root); $('#ttl').textContent = u(TITLES[v]||'home');
   $('#langBtn').textContent = S.lang==='bm'?'EN':'BM';
   $$('#bnav a').forEach(a=>a.classList.toggle('on', a.dataset.go===(TITLES[v]==='plan'?'plan':TITLES[v]==='places'?'places':TITLES[v]==='more'||v==='settings'?'more':v)));
@@ -186,9 +188,8 @@ window.addEventListener('hashchange', ()=>{ FORCED=null; render(); });
 
 function init(){
   applyPrefs();
-  $('#bnav').innerHTML = [['home','home'],['plan','cal'],['places','pin'],['check','check'],['kids','star'],['more','menu']]
-    .map(([k,i])=>`<a href="#${k}" data-go="${k}">${ic(i,21)}<span>${u(k)}</span></a>`).join('');
-  $('#langBtn').onclick=()=>{ S.lang=S.lang==='bm'?'en':'bm'; save(); $('#bnav').innerHTML=[['home','home'],['plan','cal'],['places','pin'],['check','check'],['kids','star'],['more','menu']].map(([k,i])=>`<a href="#${k}" data-go="${k}">${ic(i,21)}<span>${u(k)}</span></a>`).join(''); render(); };
+  $('#bnav').innerHTML = navHTML();
+  $('#langBtn').onclick=()=>{ S.lang=S.lang==='bm'?'en':'bm'; save(); $('#bnav').innerHTML=navHTML(); render(); };
   $('#back').onclick=()=>history.length>1?history.back():go('home');
   $('#closeSheet').onclick=closeSheet; $('#modal').addEventListener('click',e=>{ if(e.target.id==='modal') closeSheet(); });
   render();

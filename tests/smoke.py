@@ -3,7 +3,7 @@ import asyncio, sys, os, subprocess, time
 from playwright.async_api import async_playwright
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NOW=sys.argv[1] if len(sys.argv)>1 else '2026-12-29T07:12:00+03:00'
-ROUTES=['home','plan','day/1','day/3','day/9','day/12','flight/out','places','place/jiranah','place/mala','place/banizafar','place/kaabah','atlas/3','atlas/8','atlas/5','check','check/pack','check/leg','kids','kids/pasport','more','contacts','hotel','meet','lost','money','weather','remind','gifts','gifts/titip','tu','settings']
+ROUTES=['home','plan','day/1','day/3','day/9','day/12','flight/out','places','place/jiranah','place/mala','place/banizafar','place/kaabah','atlas/3','atlas/8','atlas/5','check','check/pack','check/leg','kids','kids/pasport','more','contacts','hotel','meet','lost','money','weather','remind','gifts','gifts/titip','tu','settings','tilawah','tilawah/rekod','tilawah/sasaran','tilawah/keluarga','tilawah/kad','tilawah/kad/kh','tilawah/kongsi','tilawah/imbas','tilawah/anak']
 async def main():
   srv=subprocess.Popen([sys.executable,'-m','http.server','8123','-d',os.path.join(R,'docs')],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)
   errs=[]

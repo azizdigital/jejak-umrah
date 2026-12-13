@@ -7,8 +7,8 @@ import base64, hashlib, io, json, math, os, re, shutil, sys
 from PIL import Image, ImageDraw, ImageFilter
 R=os.path.dirname(os.path.abspath(__file__)); S=os.path.join(R,'src'); D=os.path.join(R,'docs')
 rd=lambda f: open(os.path.join(S,f),encoding='utf-8').read()
-JS=['core.js','data_ziarah1.js','data_ziarah2.js','data_ziarah3.js','data_places.js','data_trip.js','data_atlas.js','data_check.js','data_kredit.js',
-    'app_wx.js','app_today.js','app_plan.js','app_places.js','app_kids.js','app_more.js','app_settings.js','app_check.js','app_ckmode.js','app_swipe.js','pwa.js']
+JS=['core.js','data_ziarah1.js','data_ziarah2.js','data_ziarah3.js','data_places.js','data_trip.js','data_atlas.js','data_check.js','data_kredit.js','data_quran.js','vendor_qr.js',
+    'app_wx.js','app_today.js','app_plan.js','app_places.js','app_kids.js','app_more.js','app_settings.js','app_check.js','app_ckmode.js','app_tilawah.js','app_swipe.js','pwa.js']
 FONTS=[('Fraunces','normal',500,'fraunces-latin-500-normal.woff2'),('Fraunces','normal',700,'fraunces-latin-700-normal.woff2'),('Fraunces','italic',500,'fraunces-latin-500-italic.woff2'),
        ('Source Sans 3','normal',400,'source-sans-3-latin-400-normal.woff2'),('Source Sans 3','italic',400,'source-sans-3-latin-400-italic.woff2'),('Source Sans 3','normal',600,'source-sans-3-latin-600-normal.woff2'),('Source Sans 3','normal',700,'source-sans-3-latin-700-normal.woff2'),
        ('IBM Plex Mono','normal',500,'ibm-plex-mono-latin-500-normal.woff2'),('IBM Plex Mono','normal',600,'ibm-plex-mono-latin-600-normal.woff2'),
