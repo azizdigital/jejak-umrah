@@ -1,6 +1,6 @@
-/* ============ TRAVELOG UMRAH — DATA TETAP (bukan khusus trip) ============
+/* ============ JEJAK UMRAH — DATA TETAP (bukan khusus trip) ============
    Jadual trip (TRIP, DAYS, CONTACTS) TIDAK ada di sini: ia dimuat semasa app berjalan daripada
-   trip.enc.json (disulitkan dengan kod rombongan) — lihat trip_load.js.
+   trip/trip.json (dibenam dalam index.html) — lihat trip_load.js.
    Fail ini: zon waktu, bandar, iklim, lapangan terbang, jenis aktiviti, koordinat tempat,
    set misi/kuiz anak generik dan jenama lalai. */
 

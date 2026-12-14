@@ -1,5 +1,5 @@
 """Offline test: unlock, register SW, download every photo, cut the network, reload: the app opens from cache
-(no code needed), the group file g/<gid>.json is served from the SW cache, place photos load. Both sites."""
+(no code needed; trip data is inside index.html), place photos load."""
 import asyncio, sys
 from playwright.async_api import async_playwright
 from _tu import SITES, serve, login
@@ -21,12 +21,12 @@ async def run(b, key):
     caches = await pg.evaluate("caches.keys()")
     await ctx.set_offline(True); await pg.reload(); await pg.wait_for_timeout(1500)
     unlocked = await pg.evaluate("!document.body.classList.contains('locked') && DAYS.length>0")
-    enc = await pg.evaluate("groupId(localStorage.getItem('jejakUmrah.code')).then(g=>fetch('g/'+g+'.json')).then(r=>r.ok).catch(()=>false)")
+    enc = await pg.evaluate("DAYS.length===12 && !document.querySelector('#gCode')")
     pid = await pg.evaluate("tripPlaceIds().find(id=>zById(id).f && !zById(id).custom)")
     await pg.evaluate(f"location.hash='#place/{pid}'"); await pg.wait_for_timeout(900)
     w = await pg.evaluate("(()=>{const p=[...document.querySelectorAll('.sw-page')].find(p=>Math.abs(p.getBoundingClientRect().left)<5);const i=p&&p.querySelector('.arch img');return i?i.naturalWidth:0})()")
     ok = st == 0 and unlocked and enc and w > 0 and not errs and all(k.startswith('ju-') for k in caches)
-    print(f'{key}: files left {st} · caches {caches} · offline unlocked {unlocked} · group file offline {enc} · photo {pid} width {w} · errors {errs} → {"LULUS" if ok else "GAGAL"}')
+    print(f'{key}: files left {st} · caches {caches} · offline unlocked {unlocked} · schedule offline {enc} · photo {pid} width {w} · errors {errs} → {"LULUS" if ok else "GAGAL"}')
     await ctx.close(); return ok
   finally: srv.terminate()
 

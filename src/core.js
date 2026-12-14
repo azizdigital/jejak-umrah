@@ -1,5 +1,5 @@
 /* ============ JEJAK UMRAH — TERAS: keadaan, bahasa, laluan, ikon, masa ============ */
-const APP_VER = '2.0';
+const APP_VER = '3.0';
 /* identiti app (satu tempat): kunci simpanan Jejak Umrah dikekalkan supaya data jemaah sedia ada (v1.x) tidak hilang */
 const KEY = 'jejakUmrah.v1', LSP = 'jejakUmrah.', APP_SLUG = 'jejak-umrah', APP_URL = 'https://azizdigital.github.io/jejak-umrah/';
 const $ = (s, r=document) => r.querySelector(s);
@@ -15,6 +15,22 @@ const DEF = {lang:'bm', theme:'manuskrip', tzMode:'auto',
   times:{}, todo:{}, stamp:{}, mission:{}, quiz:{}, kidView:false,
   contacts:{}, myContacts:[], meet:[], lostPhones:'', money:[], rate:1.20, gifts:[], titip:[], hotelNote:{},
   wx:{}, remind:true, seen:{}, sound:false, journal:{}, zikir:{}, til:{p:{}, remote:{}, tab:0}, doa:{m:'', nm:'', it:{}, mk:{}, dl:{}, q:[], at:'', pl:'', tab:'belum'}};
+/* v3.0 (direct, tanpa kod rombongan): telefon yang pernah guna versi lama direset SEKALI — semua data app dipadam
+   kecuali peti Kiriman doa (kunci peti + doa yang sudah masuk), supaya pautan doa yang sudah dikongsi terus berfungsi. */
+const RESET_MARK = LSP+'r3';
+let WAS_RESET = false;
+(function resetOnce(){ try{
+  if(localStorage.getItem(RESET_MARK)) return;
+  const old=Object.keys(localStorage).filter(k=>k.startsWith(LSP));
+  if(old.length){
+    let doa=null; try{ doa=(JSON.parse(localStorage.getItem(KEY)||'{}')||{}).doa||null; }catch(e){}
+    old.forEach(k=>localStorage.removeItem(k));
+    if(doa && doa.m) localStorage.setItem(KEY, JSON.stringify({doa}));
+    try{ if(window.caches) caches.delete('ju-trip'); }catch(e){}
+    WAS_RESET = true;
+  }
+  localStorage.setItem(RESET_MARK,'1');
+}catch(e){} })();
 let S = load();
 function load(){ try{ const o=JSON.parse(localStorage.getItem(KEY)||'{}'); const s=Object.assign(structuredClone(DEF), o); s.trip=Object.assign(structuredClone(DEF.trip), o.trip||{}); s.til=Object.assign(structuredClone(DEF.til), o.til||{}); s.doa=Object.assign(structuredClone(DEF.doa), o.doa||{}); return s; }catch(e){ return structuredClone(DEF); } }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
@@ -151,9 +167,9 @@ function go(h){ FORCED=null; if(location.hash==='#'+h){ render(); return; } try{
 const VIEWS = {};
 const TITLES = {doa:'more', loc:'home', keluarga:'settings', home:'home', plan:'plan', day:'plan', places:'places', place:'places', check:'check', kids:'kids', more:'more', settings:'settings', contacts:'more', hotel:'more', money:'more', meet:'more', lost:'more', weather:'more', remind:'more', gifts:'more', titip:'more', atlas:'places', flight:'plan', tu:'more', tilawah:'tilawah'};
 const ROOTS = ['home','plan','places','check','tilawah','kids','more'];
-/* ciri yang admin boleh on/off setiap rombongan (trip.json "features"); tiada = ON */
+/* versi direct: semua ciri sentiasa ON (Tilawah, peta laluan, kiraan detik, pengajaran, jurnal, tasbih, kad kongsi, QR, animasi, Saya di sini, Kiriman doa) */
 const FEAT_KEYS = ['til','route','cd','lesson','jurnal','tasbih','card','qr','fx','loc','doa'];
-function F(k){ const f=(typeof TRIP_RAW!=='undefined' && TRIP_RAW && TRIP_RAW.features) || {}; return f[k]!==false; }
+function F(k){ return true; }
 let afterHooks=[]; const after=f=>afterHooks.push(f);
 function render(){
   if(typeof TL!=='undefined' && (TL.locked || !TRIP)) return;
@@ -209,6 +225,7 @@ function appStart(){
   $('#bnav').innerHTML = navHTML(); brandBar();
   render();
   if(typeof scheduleNotif==='function') scheduleNotif();
+  if(WAS_RESET) setTimeout(()=>toast(T(L('Jejak Umrah v3: data lama dikosongkan, peti Kiriman doa dikekalkan','Jejak Umrah v3: old data cleared, prayer-request box kept'))), 800);
   setInterval(()=>{ if(TL.locked) return; if(typeof scheduleNotif==='function') scheduleNotif(); const r=route(); if(r.v==='home' && !$('#modal.on') && !document.activeElement?.matches('input,textarea,select')){ const keep=[...document.querySelectorAll('#view .sw-page, #view')].map(el=>[el,el.scrollTop]); const mt=document.scrollingElement?document.scrollingElement.scrollTop:0; render(); requestAnimationFrame(()=>{ const now=[...document.querySelectorAll('#view .sw-page, #view')]; keep.forEach(([,t],i)=>{ if(now[i]) now[i].scrollTop=t; }); if(document.scrollingElement) document.scrollingElement.scrollTop=mt; }); } }, 60000);
 }
 document.addEventListener('DOMContentLoaded', init);

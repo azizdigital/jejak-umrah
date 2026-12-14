@@ -1,7 +1,7 @@
 """Kiriman doa: pelayan tiruan menjalankan tools/doa/Code.gs SEBENAR (tests/doa_server.js).
 Telefon A cipta peti → pengirim isi borang docs/doa.html → kiriman tersulit (pelayan tiada teks biasa) → A tarik & baca,
 rahsia disorok, tanda + tempat, balas WhatsApp → telefon B sambung dengan kod QR, nampak tanda A, Mod baca →
-A nampak tanda B → buang spam → tanda luar talian beratur → suis OFF → tanpa URL pelayan → bahasa EN pada borang."""
+A nampak tanda B → buang spam → tanda luar talian beratur → tanpa URL pelayan → bahasa EN pada borang."""
 import asyncio, json, re, subprocess, sys, urllib.parse, urllib.request, os
 from playwright.async_api import async_playwright
 from _tu import SITES, serve, login
@@ -106,10 +106,6 @@ async def main():
       await pa.reload(); await pa.wait_for_timeout(800)
       check(await pa.evaluate("doaList().length") == 1, 'requests survive app restart (stored on the phone)')
 
-      # suis OFF
-      await pa.evaluate("TRIP_RAW.features=Object.assign({},TRIP_RAW.features,{doa:false}); go('home')"); await pa.wait_for_timeout(200)
-      off_home = await pa.locator('.doahome').count(); await pa.evaluate("go('more')"); await pa.wait_for_timeout(150)
-      check(off_home == 0 and await pa.locator('[data-go=doa]').count() == 0, 'switch OFF: no home card, no tile in Lagi')
       check(not ea and not eb, f'no page errors {ea} {eb}')
       await A.close(); await B.close()
 

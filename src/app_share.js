@@ -103,7 +103,7 @@ VIEWS.kongsi = () => !F('qr') ? VIEWS.more({}) : `${hdr(T(L('Kongsi app','Share 
   <div class="grid2" style="margin-top:12px"><button class="btn ghost sm" id="qrCopy">${ic('copy',16)} ${T(L('Salin pautan','Copy link'))}</button><button class="btn sm" id="qrShare">${ic('share',16)} ${T(L('Kongsi pautan','Share link'))}</button></div>
   ${sec(T(L('Cara pasang','How to install')))}
   <div class="card small"><ol class="story"><li>${T(L('Imbas kod QR dan buka pautan.','Scan the QR code and open the link.'))}</li><li>${T(L('iPhone (Safari): butang Kongsi → "Tambah ke Skrin Utama".','iPhone (Safari): Share button → "Add to Home Screen".'))}</li><li>${T(L('Android (Chrome): menu ⋮ → "Pasang app" / "Tambah ke skrin utama".','Android (Chrome): ⋮ menu → "Install app" / "Add to Home screen".'))}</li><li>${T(L('Buka sekali semasa ada internet supaya foto disimpan untuk guna tanpa talian.','Open it once while online so photos are saved for offline use.'))}</li></ol></div>
-  <div class="small muted" style="margin-top:8px">${T(L(`Jadual hanya boleh dibuka dengan kod rombongan daripada ${esc(AGENCY.name||'agensi')} — kongsi kod hanya dengan ahli rombongan anda. Data setiap orang kekal dalam telefon masing-masing.`,`The schedule opens only with the group code from ${esc(AGENCY.name||'the agency')} — share the code only with members of your group. Everyone's data stays on their own phone.`))}</div>
+  <div class="small muted" style="margin-top:8px">${T(L('Data setiap orang (nama, senarai, jurnal, belanja) kekal dalam telefon masing-masing.','Everyone\'s data (names, lists, journal, spending) stays on their own phone.'))}</div>
   ${footer()}`;
 TITLES.kongsi='more';
 document.addEventListener('click', async e=>{

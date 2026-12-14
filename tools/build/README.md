@@ -1,4 +1,4 @@
-# tools/build — Jejak Umrah build
+# tools/build — Jejak Umrah build (v3 direct: trip/trip.json dibenam dalam index.html; bahagian tentang kumpulan, kod dan penyulitan di bawah hanya sejarah — enjin itu kini dalam repo travelog-umrah)
 
 Builds the PWA into `docs/` (GitHub Pages) from `src/` + the admin's private `admin-data/groups/`.
 Node built-ins + `sharp` only. `sharp` is injected, so Jejak Umrah Admin can load this module and pass its own copy.

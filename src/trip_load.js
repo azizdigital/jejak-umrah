@@ -1,41 +1,11 @@
-/* ============ JEJAK UMRAH — PEMUAT TRIP: kod rombongan, nyahsulit, bina data app ============
-   Banyak rombongan boleh aktif serentak. Setiap rombongan = satu fail g/<gid>.json, gid = SHA-256("jejak-umrah/g\0"+kod)[0:16 hex],
-   jadi app hanya tahu fail mana bila jemaah masukkan kod, dan senarai rombongan/agensi tidak terdedah di laman awam.
-   1. Ambil g/<gid>.json (window.TRIP_ENC_MAP dalam fail tunggal, jika tidak fetch; SW: network-first).
-   2. Nyahsulit dengan kod yang disimpan / dimasukkan (PBKDF2-SHA256 → AES-256-GCM, rujuk tools/build/crypto-ref.js).
-   3. Bina TRIP, DAYS, CONTACTS, AGENCY, ganti tajuk/foto tempat, tempat tambahan, senarai semak, warna agensi.
-   4. Simpan JSON + kod dalam localStorage (jejakUmrah.*) supaya app dibuka serta-merta tanpa internet.
+/* ============ JEJAK UMRAH — PEMUAT TRIP (versi direct): data trip dibenam terus dalam index.html ============
+   Sumber: trip/trip.json dalam repo (tools/build menulis window.TRIP_PLAIN). Tiada kod rombongan, tiada penyulitan, tiada Admin.
    Data peribadi (S) tidak pernah dihantar ke mana-mana. */
 
-/* ---- PASTE START (tools/build/crypto-ref.js) ---- */
 function normCode(code) {
   return String(code == null ? '' : code).normalize('NFKC').toUpperCase().replace(/[\s\-‐-―−]+/g, '');
 }
-function b64ToBytes(s) {
-  const bin = atob(s); const u = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-  return u;
-}
-function bytesToB64(u) {
-  let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
-  return btoa(s);
-}
-async function deriveTripKey(code, salt, iter, usages) {
-  if (!(globalThis.crypto && crypto.subtle)) throw Object.assign(new Error('WebCrypto unavailable (needs HTTPS / secure context)'), { code: 'NO_CRYPTO' });
-  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(normCode(code)), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, base, { name: 'AES-GCM', length: 256 }, false, usages);
-}
-async function decryptTrip(enc, code) {
-  if (!enc || enc.v !== 1 || enc.kdf !== 'PBKDF2-SHA256' || !enc.salt || !enc.iv || !enc.ct)
-    throw Object.assign(new Error('Unknown trip.enc.json format'), { code: 'BAD_FORMAT' });
-  const key = await deriveTripKey(code, b64ToBytes(enc.salt), enc.iter || 150000, ['decrypt']);
-  let plain;
-  try { plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(enc.iv) }, key, b64ToBytes(enc.ct)); }
-  catch (e) { throw Object.assign(new Error('Wrong group code'), { code: 'BAD_CODE' }); }
-  return JSON.parse(new TextDecoder().decode(plain));
-}
-/* ---- PASTE END ---- */
-
+const TRIP_KEY = 'JEJAK';
 /* ---------- keadaan global yang dibina daripada trip ---------- */
 let TRIP = null, DAYS = [], CONTACTS = [], AGENCY = Object.assign({}, DEF_AGENCY), TRIP_ID = '', TRIP_RAW = null;
 const TK = {trip:LSP+'trip', id:LSP+'tripId', code:LSP+'code', agency:LSP+'agency'};
@@ -181,24 +151,6 @@ function applyAgencyLook(color){ const hsl=hexHsl(color)||hexHsl(DEF_AGENCY.colo
   if(typeof CC!=='undefined'){ CC.green=AG_COL.green; CC.green2=AG_COL.green2; } }
 function agencyLogo(){ return AGENCY.logo || ''; }
 
-/* ---------- penyimpanan ---------- */
-function tripStore(j, enc, code){ lsSet(TK.trip, JSON.stringify(j)); lsSet(TK.id, enc&&enc.id||''); lsSet(TK.code, normCode(code));
-  const a=j.agency||{}; lsSet(TK.agency, JSON.stringify({name:a.name||'', short:a.short||'', color:a.color||'', logo:a.logoData||''})); }
-function tripForget(){ lsDel(TK.trip); lsDel(TK.id); lsDel(TK.code); }
-async function groupId(code){
-  if(!(globalThis.crypto && crypto.subtle)) throw Object.assign(new Error('WebCrypto unavailable'), {code:'NO_CRYPTO'});
-  const b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode('jejak-umrah/g\0'+normCode(code)));
-  return [...new Uint8Array(b)].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join(''); }
-/* {enc} = jumpa · {miss:1} = tiada rombongan dengan kod ini · {off:1} = tiada internet & tiada salinan */
-async function tripFetch(code){
-  const gid=await groupId(code), f='g/'+gid+'.json';
-  if(window.TRIP_ENC_MAP) return window.TRIP_ENC_MAP[gid] ? {enc:window.TRIP_ENC_MAP[gid]} : {miss:1};
-  /* simpan juga dari halaman: lawatan pertama berlaku sebelum service worker mengawal halaman (cache 'ju-trip', kunci sama dengan sw.js) */
-  const keep=async(r)=>{ try{ if(!window.caches) return; const u=new URL(f, location.href), c=await caches.open('ju-trip'), k=new Request(u.origin+u.pathname); if(r) await c.put(k,r); else await c.delete(k); }catch(e){} };
-  try{ const r=await fetch(f,{cache:'no-store'}); if(r.ok){ await keep(r.clone()); return {enc:await r.json()}; } if(r.status===404){ await keep(null); return {miss:1}; } }catch(e){}
-  try{ if(window.caches){ const c=await caches.match(f,{ignoreSearch:true}); if(c) return {enc:await c.json()}; } }catch(e){}
-  return {off:1}; }
-
 /* ---------- kumpulan rombongan & data peribadi ---------- */
 const groupKey = code => `${normCode(code)}|${TRIP.start}`;
 function legDefaults(){   /* tarikh "Hari bertolak" (senarai semak) ikut trip */
@@ -222,81 +174,12 @@ function newGroupSheet(){ if(!TRIP) return;
   $('#ngKeep').onclick=closeSheet;
   $('#ngClear').onclick=()=>{ GROUP_KEYS.forEach(k=>{ if(k in DEF) S[k]=structuredClone(DEF[k]); else delete S[k]; }); save(); closeSheet(); render(); toast(T(L('Data rombongan lama dikosongkan','Previous group data cleared'))); }; }
 
-/* ---------- skrin kod rombongan ---------- */
-function gateAgency(){ const a=(TL.enc&&TL.enc.agency) || JSON.parse(lsGet(TK.agency)||'null') || {}; return {name:a.name||'', short:a.short||'', color:a.color||'', logo:a.logo||''}; }
-const GATE_MSG = {
-  BAD_CODE:L('Kod tidak sah. Semak semula kod yang diberi oleh agensi anda.','That code is not valid. Check the code your agency gave you.'),
-  NO_CRYPTO:L('Pelayar ini tidak dapat membuka jadual yang disulitkan. Buka app melalui pautan https (bukan http) atau kemas kini pelayar.','This browser cannot open the encrypted schedule. Open the app from its https link (not http) or update the browser.'),
-  BAD_FORMAT:L('Fail jadual tidak dapat dibaca. Cuba lagi sebentar atau hubungi agensi.','The schedule file could not be read. Try again shortly or contact the agency.'),
-  OFFLINE:L('Tiada internet. Sambung ke internet sekali untuk memuat turun jadual rombongan.','No internet. Connect once to download your group\'s schedule.'),
-  NEWGROUP:L('Jadual telah ditukar kepada rombongan baru. Masukkan kod rombongan anda.','The schedule has changed to a new group. Enter your group code.'),
-  EMPTY:L('Masukkan kod rombongan.','Enter your group code.')
-};
-function lockApp(msgKey){
-  TL.locked=true; document.body.classList.add('locked'); closeSheet && closeSheet();
-  const g=$('#gate'); if(!g) return; g.hidden=false; gateRender(msgKey); }
-function gateRender(msgKey, keep){
-  const g=$('#gate'); const a=gateAgency(); if(a.color) applyAgencyLook(a.color);
-  const val = keep ? ($('#gCode')||{}).value||'' : '';
-  const logo = a.logo || (EMB.logo||'icons/icon-192.png');
-  const msg = msgKey && GATE_MSG[msgKey] ? T(GATE_MSG[msgKey]) : '';
-  const err = msgKey && msgKey!=='NEWGROUP';
-  document.documentElement.lang = S.lang==='en'?'en':'ms';
-  g.innerHTML=`<div class="gate-card">
-    <div class="gate-top"><span class="lbl">${ORN} ${esc(APP_NAME.toUpperCase())}</span><div class="spacer"></div><button class="mini" id="gLang" aria-label="Language">${S.lang==='bm'?'EN':'BM'}</button></div>
-    <div class="gate-arch"><span class="gate-orn">${ORN}</span><img src="${esc(logo)}" alt="" onerror="this.remove()"></div>
-    ${a.name?`<div class="gate-ag sf" id="gateT">${esc(a.name)}</div>`:`<div class="gate-ag sf" id="gateT">${esc(APP_NAME)}</div>`}
-    <div class="small gate-sub">${T(L('Teman perjalanan umrah rombongan anda','Your group\'s umrah travel companion'))}</div>
-    <form class="gate-form" id="gForm" novalidate>
-     <label class="lbl" for="gCode">${T(L('KOD ROMBONGAN','GROUP CODE'))}</label>
-     <input id="gCode" class="gate-in mono ${err?'bad':''}" value="${esc(val)}" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="32" inputmode="text" enterkeyhint="go" placeholder="${T(L('cth AB1234','e.g. AB1234'))}" aria-invalid="${err?'true':'false'}" aria-describedby="gMsg">
-     <button class="btn block" id="gGo" type="submit">${T(L('Masuk','Enter'))} ›</button>
-     <div class="gate-msg ${err?'err':''}" id="gMsg" role="alert">${msg?`${ic(err?'alert':'info',15)} ${esc(msg)}`:''}</div>
-     ${msgKey==='OFFLINE'||msgKey==='BAD_FORMAT'?`<button class="btn ghost sm block" type="button" id="gRetry">${T(L('Cuba lagi','Try again'))}</button>`:''}
-    </form>
-    <div class="small muted gate-help">${T(L('Kod diberi oleh agensi anda. Huruf besar/kecil, jarak dan sengkang tidak penting. Jadual disulitkan — hanya ahli rombongan boleh membukanya. Data peribadi anda kekal dalam telefon ini sahaja.','Your agency gives you the code. Case, spaces and dashes don\'t matter. The schedule is encrypted — only group members can open it. Your personal data stays on this phone.'))}</div>
-   </div>`;
-  $('#gLang').onclick=()=>{ S.lang=S.lang==='bm'?'en':'bm'; save(); gateRender(msgKey, true); };
-  $('#gForm').onsubmit=e=>{ e.preventDefault(); gateSubmit(); };
-  const r=$('#gRetry'); if(r) r.onclick=()=>{ TL.enc=null; gateSubmit(); };
-  const inp=$('#gCode'); inp.addEventListener('input',()=>{ inp.classList.remove('bad'); inp.setAttribute('aria-invalid','false'); });
-  setTimeout(()=>{ try{ if(!('ontouchstart' in window)) inp.focus(); }catch(x){} }, 50); }
-async function gateSubmit(){
-  const inp=$('#gCode'), btn=$('#gGo'), msg=$('#gMsg'); const code=normCode(inp.value);
-  if(!code){ inp.classList.add('bad'); msg.className='gate-msg err'; msg.innerHTML=`${ic('alert',15)} ${esc(T(GATE_MSG.EMPTY))}`; inp.focus(); return; }
-  btn.disabled=true; btn.innerHTML=`<span class="gate-spin"></span> ${T(L('Membuka…','Opening…'))}`; msg.innerHTML='';
-  let res; try{ res=await tripFetch(code); }catch(e){ gateRender(e&&e.code==='NO_CRYPTO'?'NO_CRYPTO':'BAD_FORMAT', true); return; }
-  if(res.off){ gateRender('OFFLINE', true); return; }
-  if(res.miss){ gateRender('BAD_CODE', true); vib([40,40,40]); const i=$('#gCode'); if(i){ i.focus(); i.select&&i.select(); } return; }
-  TL.enc=res.enc;
-  try{ const j=await decryptTrip(TL.enc, code); applyTrip(j); tripStore(j, TL.enc, code); TRIP_ID=TL.enc.id||''; unlockApp(code); vib(20); }
-  catch(e){ console.warn('gate', e); const k=e&&e.code||'BAD_FORMAT'; gateRender(GATE_MSG[k]?k:'BAD_FORMAT', true); vib([40,40,40]); const i=$('#gCode'); if(i){ i.focus(); i.select&&i.select(); } } }
-function unlockApp(code){
-  TL.locked=false; document.body.classList.remove('locked'); const g=$('#gate'); if(g){ g.hidden=true; g.innerHTML=''; }
-  groupCheck(code);
-  if(!TL.started){ TL.started=true; appStart(); } else { $('#bnav').innerHTML=navHTML(); brandBar(); render(); } }
-
-/* ---------- but: data simpanan dahulu (serta-merta, luar talian), kemudian semak versi ---------- */
-async function tripBoot(){
-  const code=lsGet(TK.code), cached=lsGet(TK.trip);
-  if(TL.locked && code && cached){
-    try{ applyTrip(JSON.parse(cached)); TRIP_ID=lsGet(TK.id)||''; unlockApp(code); }catch(e){ console.warn('cache', e); tripForget(); }
-  }
-  if(TL.locked){ $('#gate').hidden=false; gateRender(); return; }
-  tripCheck();
-}
-/* versi baru trip.enc.json? nyahsulit senyap dengan kod tersimpan; gagal = rombongan baru → skrin kod */
-async function tripCheck(){
-  if(TL.checking || TL.locked) return; TL.checking=true;
-  try{ const code=lsGet(TK.code); if(!code){ lockApp(); return; }
-    let res; try{ res=await tripFetch(code); }catch(e){ return; }
-    if(!res.enc) return;            // tiada internet, atau rombongan sudah diarkib: kekalkan jadual tersimpan
-    const enc=res.enc; TL.enc=enc;
-    if(enc.id && enc.id===lsGet(TK.id)) return;
-    let j; try{ j=await decryptTrip(enc, code); }catch(e){ return; }
-    applyTrip(j); tripStore(j, enc, code); TRIP_ID=enc.id||''; groupCheck(code); render(); toast(T(L('Jadual rombongan dikemas kini','Group schedule updated')));
-  } finally { TL.checking=false; } }
-function tripLogout(){ if(!confirm(T(L('Keluar daripada rombongan ini? Jadual akan dikunci sehingga kod dimasukkan semula. Data peribadi anda (senarai, cop, jurnal) kekal dalam telefon.','Leave this group? The schedule locks until a code is entered again. Your personal data (lists, stamps, journal) stays on the phone.')))) return;
-  tripForget(); TRIP=null; lockApp(); }
-document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && TL.started) tripCheck(); });
-window.addEventListener('online',()=>{ if(TL.started) tripCheck(); });
+/* ---------- but ---------- */
+function tripBoot(){
+  try{ applyTrip(window.TRIP_PLAIN); }
+  catch(e){ console.error('trip', e); $('#view').innerHTML='<div class="card" style="margin:20px">Data jadual tidak dapat dibaca. / The schedule data could not be read.</div>'; return; }
+  TRIP_ID = window.APP_BUILD || '';
+  TL.locked=false; document.body.classList.remove('locked');
+  groupCheck(TRIP_KEY);
+  TL.started=true; appStart(); }
+function tripCheck(){}

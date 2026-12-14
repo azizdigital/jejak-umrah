@@ -30,8 +30,7 @@ VIEWS.settings = () => {
    ${F('qr')?'':'<!--'}<div class="card row qrrow" data-go="kongsi"><span class="ti">${ic('qr',22)}</span><div style="flex:1"><b>${T(L('Kod QR untuk jemaah lain','QR code for other pilgrims'))}</b><div class="small muted">${T(L(`Imbas untuk buka & pasang ${APP_NAME}`,`Scan to open & install ${APP_NAME}`))}</div></div>${ic('chev',18)}</div>${F('qr')?'':'-->'}
    ${sec(T(L('Rombongan','Group')))}
    <div class="card"><div class="row"><div style="flex:1"><b>${esc(T(TRIP.title))}</b><div class="small muted">${fmtD(TRIP.start,false)} – ${fmtD(TRIP.end,false)} · ${DAYS.length} ${u('days')}${AGENCY.name?` · ${esc(AGENCY.name)}`:''}</div></div></div>
-    <button class="btn ghost sm block" id="tripOut" style="margin-top:10px">${ic('users',16)} ${T(L('Tukar rombongan / Log keluar','Change group / Log out'))}</button>
-    <div class="small muted" style="margin-top:6px">${T(L('Jadual dikunci semula sehingga kod rombongan dimasukkan. Data peribadi anda kekal.','The schedule locks again until a group code is entered. Your personal data is kept.'))}</div></div>
+    </div>
    ${sec(T(L('Data','Data')))}
    <div class="card"><div class="grid2"><button class="btn ghost sm" id="expBtn">${ic('dl',16)} ${T(L('Eksport data','Export data'))}</button><label class="btn ghost sm">${ic('up',16)} ${T(L('Import data','Import data'))}<input type="file" id="impF" accept="application/json,.json" hidden></label></div>
     <div class="small muted" style="margin-top:6px">${T(L('Simpan salinan (JSON) sebelum tukar telefon atau padam pelayar.','Keep a copy (JSON) before changing phones or clearing the browser.'))}</div></div>
@@ -48,11 +47,10 @@ VIEWS.settings = () => {
 
 document.addEventListener('click', e=>{
   const s=e.target.closest('[data-set]'); if(s){ const [k,v]=s.dataset.set.split('|'); S[k]=v; save(); applyPrefs(); if(k==='lang') $('#bnav').innerHTML=[['home','home'],['plan','cal'],['places','pin'],['check','check'],['kids','star'],['more','menu']].map(([a,i])=>`<a href="#${a}" data-go="${a}">${ic(i,21)}<span>${u(a)}</span></a>`).join(''); render(); return; }
-  if(e.target.closest('#tripOut')){ tripLogout(); return; }
   if(e.target.closest('#famAdd')){ S.family.push({n:'',g:'m',kid:false}); ckApplyProfile(); save(); render(); return; }
   const fd=e.target.closest('[data-fdel]'); if(fd){ const i=+fd.dataset.fdel; S.family.splice(i,1); if(S.me>=S.family.length) S.me=0; ckApplyProfile(); save(); render(); return; }
   if(e.target.closest('#expBtn')){ const o=Object.assign({}, S, {wx:{}}); dl(`${APP_SLUG}-data-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify({app:APP_SLUG, v:1, data:o}, null, 1), 'application/json'); return; }
-  if(e.target.closest('#wipeBtn')){ if(confirm(T(L('Padam SEMUA data app dalam telefon ini? Tindakan ini tidak boleh dibatalkan.','Erase ALL app data on this phone? This cannot be undone.')))){ localStorage.removeItem(KEY); S=load(); ckApplyProfile(); S.tripId=groupKey(lsGet(TK.code)||''); legDefaults(); save(); go('home'); toast(T(L('Data dipadam','Data erased'))); } return; }
+  if(e.target.closest('#wipeBtn')){ if(confirm(T(L('Padam SEMUA data app dalam telefon ini? Tindakan ini tidak boleh dibatalkan.','Erase ALL app data on this phone? This cannot be undone.')))){ localStorage.removeItem(KEY); S=load(); ckApplyProfile(); S.tripId=groupKey(TRIP_KEY); legDefaults(); save(); go('home'); toast(T(L('Data dipadam','Data erased'))); } return; }
   if(e.target.closest('#credBtn')){ const used=new Set(ZIARAH.map(z=>z.f).concat(Object.values(ATLAS).map(a=>a.img)));
     openSheet(`<div class="h2" style="margin-top:0">${T(L('Kredit foto','Photo credits'))}</div><div class="small credits">${(typeof FOTO_CREDIT!=='undefined'?FOTO_CREDIT:[]).filter(c=>used.has(c[0])).map(c=>`<div class="crd"><b>${esc(c[0])}</b> — ${esc(c[1])} · ${esc(c[2])} · ${c[4]?`<a href="${esc(c[4])}" target="_blank" rel="noopener">${esc(c[3])}</a>`:esc(c[3])}</div>`).join('')}</div>`); return; }
 });

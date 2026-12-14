@@ -1,4 +1,4 @@
-/* ============ TILAWAH: tracker bacaan Al-Quran (Jejak Umrah; admin boleh on/off: features.til) ============
+/* ============ TILAWAH: tracker bacaan Al-Quran (Jejak Umrah) ============
    Kedudukan bacaan disimpan sebagai nombor ayat global (0 = belum mula, 6236 = khatam) — lihat data_quran.js.
    Unit paparan (muka surat / juz / surah & ayat) hanya cara tunjuk & rekod; progres khatam sentiasa sama.
    Data setiap profil disimpan dalam S.til.p[idProfil]; progres dari telefon lain (kod WhatsApp / QR) dalam S.til.remote. */

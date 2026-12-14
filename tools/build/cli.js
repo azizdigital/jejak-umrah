@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 'use strict';
-/* Jejak Umrah build CLI
-     node tools/build/cli.js [--single] [--out dir] [--random] [-v]   build every active group in admin-data/groups/
-     node tools/build/cli.js --check                                   validate every group only
-   Each group: admin-data/groups/<slug>/trip.json + secret.json {"code":"..."} + media/.  */
+/* Jejak Umrah build CLI (direct)
+     node tools/build/cli.js [--single] [--out dir] [-v]   build docs/ from src/ + trip/trip.json
+     node tools/build/cli.js --check                       validate trip/trip.json only
+   Trip: trip/trip.json + trip/media/ (agency logo, custom place photos).  */
 const path = require('path');
 const { build, validate, loadGroups } = require('./index');
 
@@ -26,5 +26,5 @@ const opt = k => { const i = a.indexOf('--' + k); return i >= 0 ? a[i + 1] : und
   try { sharp = require('sharp'); } catch (e) { console.error('sharp is not installed — run `npm install` in ' + REPO); process.exit(1); }
   const r = await build(REPO, { sharp, single: a.includes('--single'), out: opt('out'), random: a.includes('--random'), log: a.includes('-v') ? console.log : undefined });
   console.log(r.message);
-  for (const g of r.groups || []) console.log(`  · ${g.slug}: ${g.title} (${g.start}) → g/${g.gid}.json`);
+  for (const g of r.groups || []) console.log(`  · ${g.title} (${g.start}) — dibenam dalam index.html`);
 })().catch(e => { console.error(e.message || e); process.exit(1); });

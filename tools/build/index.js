@@ -1,5 +1,9 @@
 'use strict';
-/* Jejak Umrah — canonical build. Node built-ins + an INJECTED `sharp` only, so Jejak Umrah Admin can
+/* Jejak Umrah v3 (DIRECT): the trip comes from trip/trip.json (+ trip/media/) in this repo and is embedded in plain
+   in index.html as window.TRIP_PLAIN — no group codes, no encryption, no Admin. The multi-group/encrypted engine
+   with the Admin lives on in the travelog-umrah repository.
+   (Original notes below.)
+   Jejak Umrah — canonical build. Node built-ins + an INJECTED `sharp` only, so Jejak Umrah Admin can
      const { build } = require(path.join(repoDir, 'tools/build/index.js'));
      await build(repoDir, { sharp, single, log });
    MANY GROUPS can be live at once. Source: <repo>/admin-data/groups/<slug>/  trip.json · secret.json {"code"} · media/
@@ -96,7 +100,9 @@ function listGroups(repoDir) {
 function readJSON(f) { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); }
 /* [{slug, trip, code, media, active}] — admin-data/groups/*; an old single admin-data/trip.json counts as group "default" */
 function loadGroups(repoDir) {
-  const { A, M } = paths(repoDir);
+  const { A, M, R } = paths(repoDir);
+  const DT = path.join(R, 'trip', 'trip.json');
+  if (fs.existsSync(DT)) return [{ slug: 'jejak', trip: readJSON(DT), code: 'DIRECT', media: path.join(R, 'trip', 'media'), active: true }];
   const out = listGroups(repoDir).map(slug => { const P = groupPaths(repoDir, slug); const trip = readJSON(P.trip);
     return { slug, trip, code: fs.existsSync(P.secret) ? readJSON(P.secret).code || null : null, media: P.media, active: trip.status !== 'archived' }; });
   if (!out.length && fs.existsSync(path.join(A, 'trip.json'))) {
@@ -231,15 +237,18 @@ async function build(repoDir, opts = {}) {
   const fontCss = prefix => FONTS.map(([f, s, w, fn]) => `@font-face{font-family:'${f}';font-style:${s};font-weight:${w};src:url(${prefix(fn)}) format('woff2');font-display:swap${f === 'Amiri' ? AMIRI_RANGE : ''}}`).join('');
   const setTheme = html => html.replace(/(<meta name="theme-color" content=")[^"]*(")/, `$1${color}$2`);
   /* encrypt each group; agency logo → small PNG data URL inside the encrypted trip */
-  const encs = [];
+  const encs = []; let tripPlain = null;
   for (const g of groups) {
     const t = JSON.parse(JSON.stringify(g.trip)); const ag = t.agency || (t.agency = {});
     const lf = ag.logo && fs.existsSync(path.join(g.media, ag.logo)) ? path.join(g.media, ag.logo) : null;
     if (lf) ag.logoData = 'data:image/png;base64,' + (await sharp(lf).ensureAlpha().resize(192, 192, { ...LZ, fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png({ compressionLevel: 9 }).toBuffer()).toString('base64');
-    const enc = encryptTrip(t, g.code, { random: !!opts.random });
+    tripPlain = t;
+    const enc = { id: crypto.createHash('sha256').update(JSON.stringify(t)).digest('hex').slice(0, 12) };
     encs.push({ slug: g.slug, gid: groupId(g.code), enc, title: (g.trip.trip && g.trip.trip.title && g.trip.trip.title.bm) || g.slug, start: g.trip.trip && g.trip.trip.start, agency: ag.short || ag.name || '' });
   }
-  const needles = [...new Set(groups.flatMap(g => secretNeedles(g.trip)))];
+  if (groups.length !== 1) throw new Error('Jejak Umrah (direct) needs exactly one trip: trip/trip.json');
+  const plainJs = 'window.TRIP_PLAIN=' + JSON.stringify(tripPlain).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029') + ';';
+  const needles = [];   // direct: trip data is public by design (no leak guard)
   const leakCheck = (label, text) => {
     const l = findLeaks(text, needles);
     if (l.length && !opts.allowLeak) throw new Error(`Plain trip data found in ${label}: ${l.map(s => JSON.stringify(s)).join(', ')} — remove it from src/ (trip data must come only from trip.enc.json)`);
@@ -260,9 +269,8 @@ async function build(repoDir, opts = {}) {
       if (!f.startsWith('peta-')) emb.thumb[f] = b64(await thumb(src));
       log('foto ' + f);
     }
-    const encMap = Object.fromEntries(encs.map(x => [x.gid, x.enc]));
     const css = all(rd('style.css'), '/*__FONTFACE__*/', fontCss(fn => 'data:font/woff2;base64,' + fs.readFileSync(path.join(R, 'media/font', fn)).toString('base64')));
-    const html = setTheme(all(all(all(rd('index.html'), '/*__CSS__*/', css), '/*__EMBED__*/', 'window.NO_PWA=1;window.EMBED=' + pyDumps(emb) + ';window.TRIP_ENC_MAP=' + JSON.stringify(encMap) + ';'), '/*__JS__*/', js));
+    const html = setTheme(all(all(all(rd('index.html'), '/*__CSS__*/', css), '/*__EMBED__*/', 'window.NO_PWA=1;window.EMBED=' + pyDumps(emb) + ';' + plainJs), '/*__JS__*/', js));
     leaks.push(...leakCheck('dist html', html));
     const outDir = opts.out ? path.resolve(opts.out) : path.join(R, 'dist'); fs.mkdirSync(outDir, { recursive: true });
     const out = path.join(outDir, 'Jejak_Umrah.html'); fs.writeFileSync(out, html, 'utf8');
@@ -275,7 +283,7 @@ async function build(repoDir, opts = {}) {
   const D = opts.out ? path.resolve(opts.out) : path.join(R, 'docs');
   if (!opts.out && path.basename(D) !== 'docs') throw new Error('Refusing to clear ' + D);
   if (fs.existsSync(D)) fs.rmSync(D, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-  for (const d of ['foto', 'foto/t', 'icons', 'fonts', 'g']) fs.mkdirSync(path.join(D, d), { recursive: true });
+  for (const d of ['foto', 'foto/t', 'icons', 'fonts']) fs.mkdirSync(path.join(D, d), { recursive: true });
   const assets = [];
   const add = (rel, data) => { fs.writeFileSync(path.join(D, rel), data); assets.push({ p: rel, s: data.length, h: h8(data) }); };
   const missing = [];
@@ -289,12 +297,12 @@ async function build(repoDir, opts = {}) {
   for (const [name, sz, mk] of ICONS) fs.writeFileSync(path.join(D, 'icons', name), await iconFile(name, sz, mk));
   for (const f of FONTS.map(x => x[3]).concat(['OFL.txt'])) fs.copyFileSync(path.join(R, 'media/font', f), path.join(D, 'fonts', f));
 
-  const encTexts = encs.map(x => { const t = JSON.stringify(x.enc); fs.writeFileSync(path.join(D, 'g', x.gid + '.json'), t, 'utf8'); return ['docs/g/' + x.gid + '.json', t]; });
+  const encTexts = [];
 
   const css = all(rd('style.css'), '/*__FONTFACE__*/', fontCss(fn => 'fonts/' + fn));
   const tmp = setTheme(all(all(rd('index.html'), '/*__CSS__*/', css), '/*__JS__*/', js));
   /* BUILD changes with the app code, the icon source and the trip (so phones pick up new photos/icons via the SW update). */
-  const BUILD = `${APP_VER}.${h8(Buffer.concat([Buffer.from(tmp, 'utf8'), logoBytes, Buffer.from(fotos.map(x => x.f).join('|'))])).slice(0, 6)}`;   // trip edits reach phones via g/*.json, not a new build
+  const BUILD = `${APP_VER}.${h8(Buffer.concat([Buffer.from(tmp, 'utf8'), Buffer.from(plainJs, 'utf8'), logoBytes, Buffer.from(fotos.map(x => x.f).join('|'))])).slice(0, 6)}`;   // trip edits reach phones via g/*.json, not a new build
   const head = `<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -303,7 +311,7 @@ async function build(repoDir, opts = {}) {
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="${APP_NAME}">
 </head>`;
-  const html = first(all(tmp, '/*__EMBED__*/', `window.APP_BUILD="${BUILD}";`), '</head>', head);
+  const html = first(all(tmp, '/*__EMBED__*/', `window.APP_BUILD="${BUILD}";` + plainJs), '</head>', head);
   fs.writeFileSync(path.join(D, 'index.html'), html, 'utf8');
   const man = { name: APP_NAME, short_name: APP_NAME, description: 'Teman perjalanan umrah — jadual, tempat ziarah, senarai semak & mod anak. Boleh digunakan tanpa internet.',
     lang: 'ms', start_url: './', scope: './', id: './', display: 'standalone', orientation: 'portrait', background_color: '#F4ECDD', theme_color: color,

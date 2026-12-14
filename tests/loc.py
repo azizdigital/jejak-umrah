@@ -1,6 +1,6 @@
 """Saya di sini (feature "loc"): home card during the trip, #loc gets GPS and builds the WhatsApp/SMS message
 (name, Maps link, Saudi time, accuracy, nearest place, meeting point), family names & numbers (#keluarga),
-Mod Anak big button, Titik berkumpul button, switch OFF hides everything, permission denied shows help."""
+Mod Anak big button, Titik berkumpul button, permission denied shows help."""
 import asyncio, sys, urllib.parse
 from playwright.async_api import async_playwright
 from _tu import SITES, serve, login
@@ -58,12 +58,6 @@ async def main():
       check("I'm here" in await pg.inner_text('.locmsg') and 'Saudi time' in await pg.inner_text('.locmsg'), 'EN message')
       await pg.evaluate("S.lang='bm'; save()")
       await pg.screenshot(path='/tmp/jejak-shots/loc.png', full_page=True)
-      await pg.evaluate("TRIP_RAW.features=Object.assign({},TRIP_RAW.features,{loc:false}); go('home')"); await pg.wait_for_timeout(250)
-      check(await pg.locator('.lochome').count() == 0, 'switch OFF: no home card')
-      await pg.evaluate("go('kids')"); await pg.wait_for_timeout(150); k0 = await pg.locator('.kidlocbtn').count()
-      await pg.evaluate("go('meet')"); await pg.wait_for_timeout(150); m0 = await pg.locator('#view button[data-go=loc]').count()
-      await pg.evaluate("go('loc')"); await pg.wait_for_timeout(150)
-      check(k0 == 0 and m0 == 0 and await pg.locator('.locpos').count() == 0, 'switch OFF: no kids/meet buttons, #loc falls back')
       check(not errs, f'no page errors {errs}'); await ctx.close()
       ctx, pg, errs = await open_(pre)
       check(await pg.locator('.lochome').count() == 0, 'a week before departure: no home card')
