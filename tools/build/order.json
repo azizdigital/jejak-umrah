@@ -28,6 +28,9 @@
     "app_share.js",
     "app_tilawah.js",
     "app_loc.js",
+    "data_doa_cfg.js",
+    "doa_crypto.js",
+    "app_doa.js",
     "trip_load.js",
     "pwa.js"
   ]

@@ -14,9 +14,9 @@ const DEF = {lang:'bm', theme:'manuskrip', tzMode:'auto',
   depart:'', trip:{order:'mk', dates:{}, days:null, dobi:true}, fin:{}, ck:{}, tripId:'',
   times:{}, todo:{}, stamp:{}, mission:{}, quiz:{}, kidView:false,
   contacts:{}, myContacts:[], meet:[], lostPhones:'', money:[], rate:1.20, gifts:[], titip:[], hotelNote:{},
-  wx:{}, remind:true, seen:{}, sound:false, journal:{}, zikir:{}, til:{p:{}, remote:{}, tab:0}};
+  wx:{}, remind:true, seen:{}, sound:false, journal:{}, zikir:{}, til:{p:{}, remote:{}, tab:0}, doa:{m:'', nm:'', it:{}, mk:{}, dl:{}, q:[], at:'', pl:'', tab:'belum'}};
 let S = load();
-function load(){ try{ const o=JSON.parse(localStorage.getItem(KEY)||'{}'); const s=Object.assign(structuredClone(DEF), o); s.trip=Object.assign(structuredClone(DEF.trip), o.trip||{}); s.til=Object.assign(structuredClone(DEF.til), o.til||{}); return s; }catch(e){ return structuredClone(DEF); } }
+function load(){ try{ const o=JSON.parse(localStorage.getItem(KEY)||'{}'); const s=Object.assign(structuredClone(DEF), o); s.trip=Object.assign(structuredClone(DEF.trip), o.trip||{}); s.til=Object.assign(structuredClone(DEF.til), o.til||{}); s.doa=Object.assign(structuredClone(DEF.doa), o.doa||{}); return s; }catch(e){ return structuredClone(DEF); } }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 
 /* ---------- BAHASA ---------- */
@@ -124,7 +124,7 @@ const IC = {
  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>', plus:'<path d="M12 5v14M5 12h14"/>',
  hotel:'<path d="M4 21V4h12v17M16 9h4v12M8 8h4M8 12h4M8 16h4"/>', target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>', compass:'<circle cx="12" cy="12" r="9"/><path d="M15 9l-2 5-4 1 2-5z"/>',
  trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/>', quiz:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 1-1 1.7M12 16.5v.5"/>',
- copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>', ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>', trash:'<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>',
+ refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>', lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', qr:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 14h2M14 18v2M18 18h2v2"/>', hands:'<path d="M12 20c-3 0-6-2.5-6-6.5V7.5a1.5 1.5 0 0 1 3 0V11M9 9.5V5.5a1.5 1.5 0 0 1 3 0V12M12 20c3 0 6-2.5 6-6.5V7.5a1.5 1.5 0 0 0-3 0V11M15 9.5V5.5a1.5 1.5 0 0 0-3 0"/>', copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>', ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>', trash:'<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>',
  food:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1-3 4-3 7h3v11"/>',
  star8:'<path d="M12 1l3 5.2 5.8-1.6-1.6 5.8L24 13l-5.2 3 1.6 5.8-5.8-1.6L12 25l-3-5.2-5.8 1.6 1.6-5.8L0 13l5.2-3L3.6 4.6l5.8 1.6z" transform="scale(.92) translate(1 -0.5)"/>'
 };
@@ -149,10 +149,10 @@ let FORCED=null; // laluan dalaman jika hash tidak boleh ditukar (cth dalam bing
 function route(){ const h=(FORCED || (location.hash||'#home').slice(1)).split('/'); return {v:h[0]||'home', a:decodeURIComponent(h[1]||''), b:decodeURIComponent(h[2]||'')}; }
 function go(h){ FORCED=null; if(location.hash==='#'+h){ render(); return; } try{ location.hash = h; }catch(e){} setTimeout(()=>{ if(location.hash!=='#'+h){ FORCED=h; render(); } },80); }
 const VIEWS = {};
-const TITLES = {loc:'home', keluarga:'settings', home:'home', plan:'plan', day:'plan', places:'places', place:'places', check:'check', kids:'kids', more:'more', settings:'settings', contacts:'more', hotel:'more', money:'more', meet:'more', lost:'more', weather:'more', remind:'more', gifts:'more', titip:'more', atlas:'places', flight:'plan', tu:'more', tilawah:'tilawah'};
+const TITLES = {doa:'more', loc:'home', keluarga:'settings', home:'home', plan:'plan', day:'plan', places:'places', place:'places', check:'check', kids:'kids', more:'more', settings:'settings', contacts:'more', hotel:'more', money:'more', meet:'more', lost:'more', weather:'more', remind:'more', gifts:'more', titip:'more', atlas:'places', flight:'plan', tu:'more', tilawah:'tilawah'};
 const ROOTS = ['home','plan','places','check','tilawah','kids','more'];
 /* ciri yang admin boleh on/off setiap rombongan (trip.json "features"); tiada = ON */
-const FEAT_KEYS = ['til','route','cd','lesson','jurnal','tasbih','card','qr','fx','loc'];
+const FEAT_KEYS = ['til','route','cd','lesson','jurnal','tasbih','card','qr','fx','loc','doa'];
 function F(k){ const f=(typeof TRIP_RAW!=='undefined' && TRIP_RAW && TRIP_RAW.features) || {}; return f[k]!==false; }
 let afterHooks=[]; const after=f=>afterHooks.push(f);
 function render(){

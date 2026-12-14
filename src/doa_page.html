@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Kirim hajat doa · Jejak Umrah</title>
+<meta property="og:title" content="Kirim hajat doa">
+<meta property="og:description" content="Tulis hajat doa anda untuk dibacakan di Tanah Suci. Disulitkan — hanya jemaah ini yang boleh membacanya.">
+<meta property="og:image" content="icons/icon-512.png">
+<meta name="theme-color" content="#1F4D3A">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<style>
+@font-face{font-family:'Fraunces';font-weight:700;src:url(fonts/fraunces-latin-700-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Fraunces';font-style:italic;font-weight:500;src:url(fonts/fraunces-latin-500-italic.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Source Sans 3';font-weight:400;src:url(fonts/source-sans-3-latin-400-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Source Sans 3';font-weight:600;src:url(fonts/source-sans-3-latin-600-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Amiri';font-weight:400;src:url(fonts/amiri-arabic-400-normal.woff2) format('woff2');font-display:swap}
+:root{--g:#1F4D3A;--g2:#2C6A51;--gold:#B8893B;--paper:#F4ECDD;--card:#FFFBF2;--ink:#22261F;--mut:#6B6A5E;--line:#E3D7BF;--red:#B2452E}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:17px/1.5 'Source Sans 3',system-ui,sans-serif;color:var(--ink);background:var(--paper);min-height:100vh;-webkit-text-size-adjust:100%}
+.top{background:var(--g);color:#F4ECDD;padding:calc(18px + env(safe-area-inset-top)) 20px 64px;position:relative;overflow:hidden}
+.top:after{content:"";position:absolute;inset:auto -40px -60px auto;width:220px;height:220px;border:1px solid rgba(232,203,140,.25);border-radius:50%}
+.kick{font:600 12px/1 'Source Sans 3',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#E8CB8C;display:flex;justify-content:space-between;align-items:center}
+.lang{background:none;border:1px solid rgba(232,203,140,.5);color:#E8CB8C;border-radius:99px;padding:5px 12px;font:600 12px 'Source Sans 3',sans-serif;cursor:pointer}
+.ar{font:400 26px/1.6 'Amiri',serif;margin:18px 0 0;direction:rtl;text-align:right;color:#E8CB8C}
+h1{font:700 30px/1.15 'Fraunces',Georgia,serif;margin:6px 0 6px;letter-spacing:-.01em}
+.sub{opacity:.85;margin:0;font-size:16px}
+main{max-width:560px;margin:-44px auto 0;padding:0 14px calc(28px + env(safe-area-inset-bottom));position:relative}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 6px 24px rgba(31,77,58,.08)}
+label{display:block;font-weight:600;margin:14px 0 6px}label:first-child{margin-top:0}
+label small{font-weight:400;color:var(--mut)}
+input[type=text],input[type=tel],textarea{width:100%;font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;outline:none}
+input:focus,textarea:focus{border-color:var(--g2);box-shadow:0 0 0 3px rgba(44,106,81,.15)}
+textarea{min-height:150px;resize:vertical}
+.cnt{text-align:right;font-size:13px;color:var(--mut);margin-top:4px}
+.chk{display:flex;gap:12px;align-items:flex-start;margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;font-weight:400}
+.chk input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--g);flex:0 0 auto}
+.chk b{display:block}.chk span{font-size:14px;color:var(--mut)}
+.btn{display:flex;width:100%;justify-content:center;align-items:center;gap:8px;margin-top:18px;background:var(--g);color:#fff;border:0;border-radius:14px;padding:15px;font:600 18px 'Source Sans 3',sans-serif;cursor:pointer}
+.btn:disabled{opacity:.55}.btn.ghost{background:none;color:var(--g);border:1px solid var(--g)}
+.note{display:flex;gap:10px;font-size:14px;color:var(--mut);margin:14px 4px 0}
+.note svg{flex:0 0 auto;margin-top:2px}
+.err{background:#FBEAE5;color:var(--red);border-radius:12px;padding:10px 14px;margin-top:14px;font-size:15px}
+.done{text-align:center;padding:26px 10px}.done h2{font:700 26px/1.2 'Fraunces',Georgia,serif;margin:12px 0 6px;color:var(--g)}
+.done .ar{text-align:center;color:var(--gold);margin:10px 0 0}
+.tick{width:72px;height:72px;border-radius:50%;background:var(--g);color:#fff;display:inline-flex;align-items:center;justify-content:center}
+.foot{text-align:center;font-size:13px;color:var(--mut);margin-top:18px}.foot a{color:var(--g)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="kick"><span>Jejak Umrah</span><button class="lang" id="lang" type="button">EN</button></div>
+  <div class="ar">رَبَّنَا تَقَبَّلْ مِنَّا</div>
+  <h1 id="h1">Kirim hajat doa</h1>
+  <p class="sub" id="sub"></p>
+</div>
+<main>
+  <div class="card" id="bad" hidden><b data-t="badT"></b><p data-t="badP" style="margin:6px 0 0"></p></div>
+  <form class="card" id="f" autocomplete="on" hidden>
+    <label for="n"><span data-t="lN"></span></label>
+    <input type="text" id="n" name="name" maxlength="80" required autocomplete="name">
+    <label for="h"><span data-t="lH"></span></label>
+    <textarea id="h" maxlength="1500" required></textarea>
+    <div class="cnt"><span id="hc">0</span>/1500</div>
+    <label for="w"><span data-t="lW"></span> <small data-t="opt"></small></label>
+    <input type="tel" id="w" name="tel" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="012-345 6789">
+    <label class="chk"><input type="checkbox" id="p"><div><b data-t="lP"></b><span data-t="lPd"></span></div></label>
+    <div class="err" id="err" hidden></div>
+    <button class="btn" id="go" type="submit"><span data-t="send"></span></button>
+    <div class="note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span id="priv"></span></div>
+  </form>
+  <div class="card done" id="ok" hidden>
+    <div class="tick"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2 data-t="okT"></h2><p id="okP" style="margin:0"></p>
+    <div class="ar">جَزَاكَ اللّٰهُ خَيْرًا</div>
+    <button class="btn ghost" id="again" type="button"><span data-t="again"></span></button>
+  </div>
+  <div class="foot"><a href="./">Jejak Umrah</a> · <span data-t="foot"></span></div>
+</main>
+<script>
+/*__DOA_CRYPTO__*/
+const DOA_API = (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new URLSearchParams(location.search).get('doaapi')) || '__DOA_API__';
+const TX = {
+  bm:{ h1:'Kirim hajat doa', sub:n=>`${n} akan ke Tanah Suci. Tulis hajat anda — ia akan dibaca dan didoakan di sana, insya-Allah.`,
+    lN:'Nama anda', lH:'Hajat doa', lW:'No. WhatsApp', opt:'(pilihan — untuk dimaklumkan bila sudah didoakan)', lP:'Rahsia',
+    lPd:n=>`Dalam senarai ${n}, hanya nama anda dipaparkan sehingga dibuka.`, send:'Hantar doa', sending:'Menghantar…',
+    priv:n=>`Doa anda disulitkan dalam telefon ini sebelum dihantar. Hanya ${n} (dan telefon keluarganya) boleh membacanya.`,
+    okT:'Doa anda telah dihantar', okP:n=>`${n} akan menerimanya bila membuka app Jejak Umrah.`, again:'Hantar doa lain',
+    badT:'Pautan tidak lengkap', badP:'Minta jemaah hantar semula pautan penuh dari app Jejak Umrah.',
+    eNet:'Tidak dapat menghantar. Semak internet anda, kemudian cuba lagi. Tulisan anda masih ada.', eFull:'Peti doa ini sudah penuh.', eEmpty:'Sila isi nama dan hajat doa.',
+    eCrypto:'Pelayar ini terlalu lama untuk menyulitkan doa. Cuba Chrome atau Safari terkini.', foot:'peti doa tersulit', who:'jemaah ini' },
+  en:{ h1:'Send a prayer request', sub:n=>`${n} is going to the Holy Land. Write your request — it will be read and prayed for there, insha'Allah.`,
+    lN:'Your name', lH:'Prayer request', lW:'WhatsApp number', opt:'(optional — to be told when it has been prayed for)', lP:'Private',
+    lPd:n=>`In ${n}'s list only your name is shown until it is opened.`, send:'Send prayer', sending:'Sending…',
+    priv:n=>`Your request is encrypted on this phone before it is sent. Only ${n} (and their family's phones) can read it.`,
+    okT:'Your request has been sent', okP:n=>`${n} will receive it when they open the Jejak Umrah app.`, again:'Send another',
+    badT:'Incomplete link', badP:'Ask the pilgrim to send the full link again from the Jejak Umrah app.',
+    eNet:'Could not send. Check your internet and try again. Your text is still here.', eFull:'This prayer box is full.', eEmpty:'Please fill in your name and request.',
+    eCrypto:'This browser is too old to encrypt the request. Try an up-to-date Chrome or Safari.', foot:'encrypted prayer box', who:'this pilgrim' } };
+const P = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+const OK = /^[A-Za-z0-9_-]{22}$/.test(P.b||'') && /^[A-Za-z0-9_-]{43}$/.test(P.s||'');
+let lang = /^en/i.test(navigator.language||'') && !/^ms|^id/i.test(navigator.language||'') ? 'en' : 'bm';
+const $ = s => document.querySelector(s), who = () => (P.n||'').trim().slice(0,60) || TX[lang].who;
+function paint(){ const t=TX[lang]; document.documentElement.lang = lang==='en'?'en':'ms'; $('#lang').textContent = lang==='en'?'BM':'EN';
+  document.querySelectorAll('[data-t]').forEach(e=>{ const v=t[e.dataset.t]; e.textContent = typeof v==='function'?v(who()):v; });
+  $('#h1').textContent=t.h1; $('#sub').textContent=t.sub(who()); $('#priv').textContent=t.priv(who()); $('#okP').textContent=t.okP(who());
+  const b=$('#go span'); if(!$('#go').disabled) b.textContent=t.send; }
+$('#lang').onclick=()=>{ lang = lang==='en'?'bm':'en'; paint(); };
+$('#h').oninput=()=>{ $('#hc').textContent=$('#h').value.length; };
+function err(k){ const e=$('#err'); if(!k){ e.hidden=true; return; } e.textContent=TX[lang][k]; e.hidden=false; }
+$('#f').onsubmit = async ev => { ev.preventDefault(); err(); const n=$('#n').value.trim(), h=$('#h').value.trim(), w=$('#w').value.replace(/[^\d+]/g,'').slice(0,16), p=$('#p').checked;
+  if(!n||!h){ err('eEmpty'); return; }
+  if(!(window.crypto&&crypto.subtle)){ err('eCrypto'); return; }
+  const btn=$('#go'); btn.disabled=true; btn.querySelector('span').textContent=TX[lang].sending;
+  try{ const key=await doaAesKey(doaUnb64(P.s)); const ct=await doaEnc(key, {v:1, n:n.slice(0,80), h:h.slice(0,1500), w, p, t:new Date().toISOString(), l:lang}, P.b);
+    await doaPost(DOA_API, {a:'add', b:P.b, ct});
+    $('#f').hidden=true; $('#ok').hidden=false; window.scrollTo(0,0);
+  }catch(e){ err(/full/.test(e.message)?'eFull':'eNet'); }
+  finally{ btn.disabled=false; btn.querySelector('span').textContent=TX[lang].send; } };
+$('#again').onclick=()=>{ $('#h').value=''; $('#hc').textContent='0'; $('#p').checked=false; $('#ok').hidden=true; $('#f').hidden=false; $('#h').focus(); };
+if(OK){ $('#f').hidden=false; } else { $('#bad').hidden=false; }
+paint();
+</script>
+</body>
+</html>

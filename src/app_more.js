@@ -13,11 +13,12 @@ VIEWS.more = () => { const tiles=[
   ['weather','cloud',L(`Cuaca ${DAYS.length} hari`,`${DAYS.length}-day weather`),L('& pakaian sesuai','& what to wear')],
   ['remind','bell',L('Peringatan & kalendar','Reminders & calendar'),L('Masukkan jadual ke kalendar telefon','Add the schedule to your phone calendar')],
   ['gifts','gift',L('Ole-ole & doa titipan','Souvenirs & prayer requests'),L('Siapa nak apa, siapa minta didoakan','Who wants what, who asked for prayers')],
+  ['doa','hands',L('Kiriman doa','Prayer requests'),L('Hajat doa dari saudara-mara','Requests from family & friends')],
   ['jurnal','pen',L('Jurnal & tasbih','Journal & tasbih'),L('Catatan, syukur, zikir & rumusan','Notes, gratitude, dhikr & summary')],
   ['kongsi','qr',L('Kongsi app','Share the app'),L('Kod QR untuk jemaah lain','QR code for other pilgrims')],
   ['tu','book',L('Panduan umrah & doa','Umrah guide & duas'),L('Buka Teman Umrah','Opens Teman Umrah')],
   ['settings','gear',L('Tetapan','Settings'),L('Keluarga, mod senarai, data','Family, list mode, data')]];
-  const tl=tiles.filter(([k])=>k==='jurnal'?F('jurnal'):k==='kongsi'?F('qr'):true);
+  const tl=tiles.filter(([k])=>k==='doa'?F('doa'):k==='jurnal'?F('jurnal'):k==='kongsi'?F('qr'):true);
   return `${hdr(T(L('Lagi','More')))}<div class="tiles">${tl.map(([k,i,t,s])=>`<a class="tile" href="#${k}" data-go="${k}"><span class="ti">${ic(i,22)}</span><b>${esc(T(t))}</b><small>${esc(T(s))}</small></a>`).join('')}</div>${footer()}`; };
 
 /* ---------- HUBUNGAN ---------- */

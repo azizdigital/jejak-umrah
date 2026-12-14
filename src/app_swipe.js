@@ -48,7 +48,7 @@ VIEWS.home = () => {
     pages.push(`${head(`${wday(p.iso)}, ${fmtDs(p.iso)}`, T(L('SEBELUM BERTOLAK','BEFORE DEPARTURE')))}${clock()}
      ${typeof cdownLive==='function'&&F('cd')?cdownLive():`<div class="cdown"><div class="lbl">${T(L('MENUJU TANAH SUCI','COUNTDOWN TO THE HOLY LAND'))}</div><div class="cd-n"><b>${dd}</b><span>${T(L('hari','days'))}</span><b>${hh}</b><span>${T(L('jam','hrs'))}</span></div>
       <div class="small">${esc(T(d1.a.title))} · ${fmtD(d1.d.date)} · ${fmtT(d1.at,TZNAME.KL)}</div></div>`}
-     ${typeof locHomeCard==='function'?locHomeCard():''}${typeof famPromptCard==='function'?famPromptCard():''}${typeof chkHomeCards==='function'?chkHomeCards():''}${typeof tilHomeCard==='function'?tilHomeCard():''}`); labels.push(T(L('Hari ini','Today')));
+     ${typeof locHomeCard==='function'?locHomeCard():''}${typeof doaHomeCard==='function'?doaHomeCard():''}${typeof famPromptCard==='function'?famPromptCard():''}${typeof chkHomeCards==='function'?chkHomeCards():''}${typeof tilHomeCard==='function'?tilHomeCard():''}`); labels.push(T(L('Hari ini','Today')));
     pages.push(dayPreview(DAYS[0], T(L('HARI PERTAMA','FIRST DAY')))); labels.push(T(L('Hari 1','Day 1')));
   } else if(st.post){
     const ns=Object.keys(S.stamp).length;
@@ -61,7 +61,7 @@ VIEWS.home = () => {
     pages.push(`${head(`${T(d.route)} · ${wday(d.date)}, ${fmtDs(d.date)}`, `${T(L('HARI','DAY'))} ${dayOf(d.n)}`)}${clock(w)}
      ${x?ticket(x):''}
      <div class="h3">${T(L('Seterusnya hari ini','Later today'))}</div>${compactActs(d,3)}
-     ${typeof locHomeCard==='function'?locHomeCard():''}${prayerRow(d.date, d.pray)}${typeof tilHomeCard==='function'?tilHomeCard():''}${typeof famPromptCard==='function'?famPromptCard():''}`); labels.push(T(L('Hari ini','Today')));
+     ${typeof locHomeCard==='function'?locHomeCard():''}${prayerRow(d.date, d.pray)}${typeof tilHomeCard==='function'?tilHomeCard():''}${typeof doaHomeCard==='function'?doaHomeCard():''}${typeof famPromptCard==='function'?famPromptCard():''}`); labels.push(T(L('Hari ini','Today')));
     const tm=DAYS.find(z=>z.n===d.n+1); if(tm){ pages.push(dayPreview(tm, T(L('ESOK','TOMORROW')))); labels.push(T(L('Esok','Tomorrow'))); }
   }
   const jp = typeof jejakPage==='function' ? jejakPage() : '';

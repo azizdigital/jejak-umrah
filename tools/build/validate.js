@@ -28,7 +28,7 @@ function staticLists(repoDir) {
 let { TZ, CITIES, PRAY, ACT_KINDS } = staticLists();
 const CONTACT_KINDS = ['agency', 'emb', 'emerg', 'other'];
 /* app features the admin can switch per group (src/core.js FEAT_KEYS must match) */
-const FEAT_KEYS = ['til', 'route', 'cd', 'lesson', 'jurnal', 'tasbih', 'card', 'qr', 'fx', 'loc'];
+const FEAT_KEYS = ['til', 'route', 'cd', 'lesson', 'jurnal', 'tasbih', 'card', 'qr', 'fx', 'loc', 'doa'];
 const LIB_FILES = ['data_ziarah1.js', 'data_ziarah2.js', 'data_ziarah3.js', 'data_places.js'];
 
 const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
