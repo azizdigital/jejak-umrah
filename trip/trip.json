@@ -49,8 +49,8 @@
     "cls": "G",
     "pnr": "HK48",
     "note": {
-     "bm": "",
-     "en": ""
+     "bm": "KLIA Terminal 1. Bagasi Saudia: ekonomi 23 kg × 2 beg + kabin maks. 10 kg (bisnes 32 kg × 2 + kabin 15 kg). Kaunter daftar masuk tutup 1 jam, pintu boarding tutup 20 minit sebelum berlepas.",
+     "en": "KLIA Terminal 1. Saudia baggage: economy 23 kg × 2 bags + cabin max 10 kg (business 32 kg × 2 + cabin 15 kg). Check-in closes 1 hour and the boarding gate 20 minutes before departure."
     }
    },
    {
@@ -75,8 +75,8 @@
     "cls": "G",
     "pnr": "HK48",
     "note": {
-     "bm": "",
-     "en": ""
+     "bm": "Bagasi Saudia: ekonomi 23 kg × 2 beg + kabin maks. 10 kg (bisnes 32 kg × 2 + kabin 15 kg). Kaunter daftar masuk tutup 1 jam, pintu boarding tutup 20 minit sebelum berlepas. Air Zam Zam diurus semasa daftar masuk bagasi.",
+     "en": "Saudia baggage: economy 23 kg × 2 bags + cabin max 10 kg (business 32 kg × 2 + cabin 15 kg). Check-in closes 1 hour and the boarding gate 20 minutes before departure. Zamzam water is handled at baggage check-in."
     }
    }
   ],
@@ -84,26 +84,23 @@
    {
     "id": "mk",
     "city": "makkah",
-    "name": "Retaj Al Bayt Suites",
-    "ar": "أجنحة رتاج البيت",
+    "name": "Sawaed Al Khair",
+    "ar": "فندق سواعد الخير",
     "area": {
-     "bm": "Ajyad — King Abdul Aziz Complex, berhampiran Menara Jam",
-     "en": "Ajyad — King Abdul Aziz Complex, by the Clock Tower"
+     "bm": "Makkah — \"@ setaraf\" (boleh diganti hotel setaraf); sahkan alamat dengan agensi · makan fullboard",
+     "en": "Makkah — \"or equivalent\" (may be swapped for a similar hotel); confirm the address with the agency · full board"
     },
     "dist": {
-     "bm": "±400 m ke Masjidil Haram; dekat pintu masuk Menara Jam, bertentangan Pintu King Abdul Aziz",
-     "en": "~400 m to Masjid al-Haram; by the Clock Tower entrance, opposite King Abdul Aziz Gate"
+     "bm": "Jarak ke Masjidil Haram belum disahkan — tanya agensi",
+     "en": "Distance to Masjid al-Haram not yet confirmed — ask the agency"
     },
-    "ll": [
-     39.8255,
-     21.4189
-    ],
+    "ll": null,
     "phone": "",
     "in": "2026-12-27",
     "out": "2027-01-01",
-    "taxiAr": "من فضلك خذني إلى: أجنحة رتاج البيت — مجمع الملك عبدالعزيز، أجياد، بجوار برج الساعة، مكة المكرمة",
-    "q": "Retaj Al Bayt Suites Makkah",
-    "semak": false
+    "taxiAr": "من فضلك خذني إلى: فندق سواعد الخير — مكة المكرمة",
+    "q": "Sawaed Al Khair Hotel Makkah",
+    "semak": true
    },
    {
     "id": "md",
@@ -111,8 +108,8 @@
     "name": "Sanabel Al Madinah",
     "ar": "فندق سنابل المدينة",
     "area": {
-     "bm": "Pusat bandar Madinah (sahkan alamat dengan agensi)",
-     "en": "Central Madinah (confirm address with the agency)"
+     "bm": "Madinah — \"@ setaraf\"; sahkan alamat dengan agensi · makan fullboard",
+     "en": "Madinah — \"or equivalent\"; confirm the address with the agency · full board"
     },
     "dist": {
      "bm": "±10 minit berjalan kaki ke Masjid Nabawi (anggaran — sahkan)",
@@ -234,8 +231,8 @@
     "en": "KLIA → Jeddah → Makkah"
    },
    "note": {
-    "bm": "Tentatif tidak menyebut ihram. Penerbangan dari KL melintasi miqat di udara — dengar taklimat: biasanya lelaki memakai ihram di KLIA atau dalam pesawat, dan semua berniat sebelum pesawat melintasi miqat.",
-    "en": "The tentative does not mention ihram. Flights from KL cross the miqat in the air — follow the briefing: men usually wear ihram at KLIA or on board, and everyone makes intention before the miqat."
+    "bm": "Disarankan memakai kain ihram separuh kerana terus masuk ke Makkah. Niat ihram umrah sebelum melepasi miqat (dalam penerbangan ke Jeddah). Jadual tertakluk keadaan semasa dan boleh berubah tanpa makluman (taklimat agensi).",
+    "en": "Wear the ihram cloth (half-dressed) as you go straight to Makkah. Make the umrah intention before passing the miqat (on the flight to Jeddah). Schedule subject to conditions on the day and may change without notice (agency briefing)."
    },
    "acts": [
     {
@@ -248,8 +245,8 @@
       "en": "Meet at KLIA"
      },
      "note": {
-      "bm": "4 jam sebelum penerbangan — bagasi, tiket & taklimat. Sahkan terminal & kaunter dengan agensi.",
-      "en": "4 hours before the flight — bags, tickets & briefing. Confirm terminal & counter with the agency."
+      "bm": "KLIA Terminal 1, 4 jam sebelum berlepas. Daftar masuk & berkumpul untuk taklimat ringkas. Daftar masuk sekali dalam kumpulan jika mahu duduk berdekatan.",
+      "en": "KLIA Terminal 1, 4 hours before departure. Check in & gather for a short briefing. Check in together if you want to sit close to each other."
      }
     },
     {
@@ -277,8 +274,8 @@
       "en": "Arrive in Jeddah"
      },
      "note": {
-      "bm": "Imigresen, ambil bagasi, berkumpul dengan kumpulan.",
-      "en": "Immigration, baggage, regroup."
+      "bm": "Imigresen & ambil bagasi (beg hilang: lapor di balai ketibaan). Dijemput mutawwif Muqmeen.",
+      "en": "Immigration & baggage (missing bag: report at the arrival hall). Met by the Muqmeen mutawwif."
      }
     },
     {
@@ -292,24 +289,24 @@
       "en": "Coach to Makkah"
      },
      "note": {
-      "bm": "±1–1.5 jam. Teruskan talbiah.",
-      "en": "~1–1.5 h. Keep reciting the talbiyah."
+      "bm": "±2 jam ke Makkah. Teruskan talbiah.",
+      "en": "~2 hours to Makkah. Keep reciting the talbiyah."
      }
     },
     {
      "id": "d1e",
-     "t": "01:00",
+     "t": "01:30",
      "tz": "KSA",
      "d": "2026-12-28",
      "ap": 1,
      "k": "hotel",
      "title": {
-      "bm": "Daftar masuk Retaj Al Bayt",
-      "en": "Check in at Retaj Al Bayt"
+      "bm": "Daftar masuk Sawaed Al Khair",
+      "en": "Check in at Sawaed Al Khair"
      },
      "note": {
-      "bm": "Simpan beg, rehat sebentar, berkumpul di lobi.",
-      "en": "Drop bags, rest briefly, meet in the lobby."
+      "bm": "Daftar masuk & rehat sebentar untuk refresh, kemudian berkumpul di lobi.",
+      "en": "Check in, freshen up briefly, then gather in the lobby."
      }
     },
     {
@@ -324,8 +321,8 @@
       "en": "First Umrah"
      },
      "note": {
-      "bm": "Tawaf, saie & tahallul bersama ustaz.",
-      "en": "Tawaf, sa'i & tahallul with the ustaz."
+      "bm": "Dijangka bermula ±2 pagi dan selesai ±6 pagi. Tawaf, saie & tahallul bersama ustaz.",
+      "en": "Expected to start ~2 am and finish ~6 am. Tawaf, sa'i & tahallul with the ustaz."
      },
      "places": [
       "haram",
@@ -342,12 +339,24 @@
       "en": "Passport, visa, ticket & itinerary in your carry-on"
      },
      {
-      "bm": "Lelaki: kain ihram dalam beg kabin (atau sudah dipakai)",
-      "en": "Men: ihram cloths in cabin bag (or already worn)"
+      "bm": "Lelaki: pakai kain ihram separuh dari KLIA (disarankan agensi)",
+      "en": "Men: wear the ihram cloth (half-dressed) from KLIA (agency advice)"
      },
      {
       "bm": "Makan sebelum ke airport; caj telefon & powerbank (powerbank dalam beg kabin)",
       "en": "Eat before the airport; charge phone & powerbank (powerbank in cabin bag)"
+     },
+     {
+      "bm": "Power bank ≤100 Wh (±27,000 mAh) seunit, dalam beg kabin sahaja (>160 Wh dilarang)",
+      "en": "Power bank ≤100 Wh (~27,000 mAh) each, cabin bag only (>160 Wh banned)"
+     },
+     {
+      "bm": "Tag beg Muqmeen pada semua beg; lebihan berat ditanggung sendiri",
+      "en": "Muqmeen bag tag on every bag; excess weight is at your own cost"
+     },
+     {
+      "bm": "Kedua-dua beg besar masuk kargo; bawa satu beg kecil kabin untuk ihram & persalinan",
+      "en": "Both big bags go in the hold; carry a small cabin bag for ihram & a change of clothes"
      }
     ],
     "d": [
@@ -467,8 +476,8 @@
    "city": "makkah",
    "pray": "makkah",
    "t": {
-    "bm": "Ziarah Dalaman Makkah",
-    "en": "Inner Makkah Ziyarah"
+    "bm": "Umrah Pertama & Ziarah Dalaman Makkah",
+    "en": "First Umrah & Inner Makkah Ziyarah"
    },
    "route": {
     "bm": "Makkah",
@@ -480,18 +489,33 @@
    },
    "acts": [
     {
-     "id": "d2a",
-     "t": "04:45",
+     "id": "x2rest",
+     "t": "06:00",
      "tz": "KSA",
-     "ap": 1,
-     "k": "ibadah",
+     "k": "hotel",
      "title": {
-      "bm": "Ke Masjidil Haram — Subuh & iktikaf",
-      "en": "To the Haram — Fajr & i'tikaf"
+      "bm": "Kembali ke hotel & berehat",
+      "en": "Back to the hotel to rest"
      },
+     "ap": 1,
      "note": {
-      "bm": "Solat Dhuha & tasbih berjemaah selepas Syuruk.",
-      "en": "Dhuha prayer & tasbih together after sunrise."
+      "bm": "Selepas umrah pertama selesai (±6 pagi).",
+      "en": "After the first umrah ends (~6 am)."
+     }
+    },
+    {
+     "id": "x2zir",
+     "t": "20:00",
+     "tz": "KSA",
+     "k": "ziarah",
+     "title": {
+      "bm": "Ziarah Dalaman Masjidil Haram",
+      "en": "Inside Masjid al-Haram ziyarah"
+     },
+     "ap": 1,
+     "note": {
+      "bm": "Selepas Isyak bersama mutawwif.",
+      "en": "After Isha with the mutawwif."
      },
      "places": [
       "haram",
@@ -500,7 +524,7 @@
     },
     {
      "id": "d2b",
-     "t": "16:00",
+     "t": null,
      "tz": "KSA",
      "ap": 1,
      "k": "ziarah",
@@ -509,8 +533,8 @@
       "en": "Ziyarah around the Haram"
      },
      "note": {
-      "bm": "Sesi petang bersama ustaz.",
-      "en": "Afternoon session with the ustaz."
+      "bm": "Pilihan · tiada dalam taklimat agensi (sahkan dengan mutawwif). Sesi petang bersama ustaz",
+      "en": "Optional · not in the agency briefing (confirm with the mutawwif). Afternoon session with the ustaz"
      },
      "places": [
       "rumah-lahir",
@@ -519,11 +543,12 @@
       "masjid-jin",
       "rayah",
       "abi-qubais"
-     ]
+     ],
+     "opt": 1
     },
     {
      "id": "d2c",
-     "t": "20:30",
+     "t": null,
      "tz": "KSA",
      "ap": 1,
      "opt": 1,
@@ -533,8 +558,8 @@
       "en": "Umrah — miqat at Tan'im"
      },
      "note": {
-      "bm": "Pilihan.",
-      "en": "Optional."
+      "bm": "Pilihan · tiada dalam taklimat agensi (sahkan dengan mutawwif)",
+      "en": "Optional · not in the agency briefing (confirm with the mutawwif)"
      },
      "places": [
       "tanim",
@@ -545,12 +570,12 @@
    "todo": {
     "b": [
      {
-      "bm": "Bangun ±4:15 pagi; bawa beg kasut & botol air",
-      "en": "Wake ~4:15 am; take a shoe bag & water bottle"
+      "bm": "Tidur selepas umrah — ziarah selepas Isyak",
+      "en": "Sleep after the umrah — ziyarah after Isha"
      },
      {
-      "bm": "Topi/payung untuk ziarah petang",
-      "en": "Hat/umbrella for the afternoon tour"
+      "bm": "Beg kasut & botol air untuk ke Masjidil Haram",
+      "en": "Shoe bag & water bottle for the Haram"
      }
     ],
     "d": [
@@ -565,12 +590,8 @@
     ],
     "a": [
      {
-      "bm": "Jika ke Tan'im: pakai ihram dari hotel, niat di Tan'im",
-      "en": "If going to Tan'im: wear ihram from the hotel, intend at Tan'im"
-     },
-     {
-      "bm": "Tidur awal — esok ziarah luar bermula pagi",
-      "en": "Sleep early — tomorrow's tour starts in the morning"
+      "bm": "Tidur awal — esok berkumpul 7 pagi selepas sarapan",
+      "en": "Sleep early — tomorrow gather at 7 am after breakfast"
      }
     ]
    },
@@ -675,51 +696,28 @@
    },
    "acts": [
     {
-     "id": "d3a",
-     "t": "08:00",
+     "id": "x3g",
+     "t": "07:00",
      "tz": "KSA",
-     "ap": 1,
-     "k": "ziarah",
+     "k": "gather",
      "title": {
-      "bm": "Ziarah Kota Makkah (1)",
-      "en": "Makkah city tour (1)"
+      "bm": "Berkumpul selepas sarapan",
+      "en": "Gather after breakfast"
      },
      "note": {
-      "bm": "Selepas sarapan, bas dari hotel.",
-      "en": "After breakfast, coach from the hotel."
-     },
-     "places": [
-      "thur",
-      "jabal-rahmah",
-      "arafah",
-      "mina",
-      "muzdalifah",
-      "jamrah"
-     ]
-    },
-    {
-     "id": "d3b",
-     "t": "10:30",
-     "tz": "KSA",
-     "ap": 1,
-     "k": "ziarah",
-     "title": {
-      "bm": "Muzium Wahyu",
-      "en": "Revelation Exhibition"
-     },
-     "places": [
-      "wahyu"
-     ]
+      "bm": "Lobi hotel.",
+      "en": "Hotel lobby."
+     }
     },
     {
      "id": "d3c",
-     "t": "11:30",
+     "t": "08:00",
      "tz": "KSA",
      "ap": 1,
      "k": "miqat",
      "title": {
-      "bm": "Masjid Ja'ranah — niat ihram",
-      "en": "Ji'ranah Mosque — ihram intention"
+      "bm": "Ziarah Masjid Ja'ranah — niat ihram (bagi yang umrah)",
+      "en": "Ji'ranah Mosque — ihram intention (for those doing umrah)"
      },
      "places": [
       "jiranah"
@@ -739,7 +737,55 @@
       "haram",
       "kaabah",
       "safa-marwah"
-     ]
+     ],
+     "opt": 1,
+     "note": {
+      "bm": "Bagi yang ingin umrah — bawa kain ihram. Yang tidak: free & easy; disarankan meluangkan masa di Masjidil Haram.",
+      "en": "For those doing umrah — bring the ihram. Others: free & easy; spend time in Masjid al-Haram."
+     }
+    },
+    {
+     "id": "d3a",
+     "t": null,
+     "tz": "KSA",
+     "ap": 1,
+     "k": "ziarah",
+     "title": {
+      "bm": "Ziarah Kota Makkah (1)",
+      "en": "Makkah city tour (1)"
+     },
+     "note": {
+      "bm": "Pilihan · tiada dalam taklimat agensi (sahkan dengan mutawwif). Selepas sarapan, bas dari hotel",
+      "en": "Optional · not in the agency briefing (confirm with the mutawwif). After breakfast, coach from the hotel"
+     },
+     "places": [
+      "thur",
+      "jabal-rahmah",
+      "arafah",
+      "mina",
+      "muzdalifah",
+      "jamrah"
+     ],
+     "opt": 1
+    },
+    {
+     "id": "d3b",
+     "t": null,
+     "tz": "KSA",
+     "ap": 1,
+     "k": "ziarah",
+     "title": {
+      "bm": "Muzium Wahyu",
+      "en": "Revelation Exhibition"
+     },
+     "places": [
+      "wahyu"
+     ],
+     "opt": 1,
+     "note": {
+      "bm": "Pilihan · tiada dalam taklimat agensi (sahkan dengan mutawwif)",
+      "en": "Optional · not in the agency briefing (confirm with the mutawwif)"
+     }
     },
     {
      "id": "d3e",
@@ -752,8 +798,8 @@
       "en": "Climb to the Cave of Hira'"
      },
      "note": {
-      "bm": "Pilihan — masa diumumkan ustaz.",
-      "en": "Optional — time announced by the ustaz."
+      "bm": "Pilihan · tiada dalam taklimat agensi (sahkan dengan mutawwif). masa diumumkan ustaz",
+      "en": "Optional · not in the agency briefing (confirm with the mutawwif). time announced by the ustaz"
      },
      "places": [
       "hira"
@@ -893,29 +939,28 @@
    },
    "acts": [
     {
-     "id": "d4a",
-     "t": "08:00",
+     "id": "x4g",
+     "t": "07:00",
      "tz": "KSA",
-     "ap": 1,
-     "k": "ziarah",
+     "k": "gather",
      "title": {
-      "bm": "Ziarah Kota Makkah (2) — muzium",
-      "en": "Makkah city tour (2) — museums"
+      "bm": "Berkumpul selepas sarapan",
+      "en": "Gather after breakfast"
      },
-     "places": [
-      "amoudi",
-      "muzium-makkah"
-     ]
+     "note": {
+      "bm": "Lobi hotel.",
+      "en": "Hotel lobby."
+     }
     },
     {
      "id": "d4b",
-     "t": "11:00",
+     "t": "08:00",
      "tz": "KSA",
      "ap": 1,
      "k": "miqat",
      "title": {
-      "bm": "Masjid Hudaibiyah — miqat & niat",
-      "en": "Hudaybiyah Mosque — miqat & intention"
+      "bm": "Ziarah Hudaibiyah — miqat & niat (bagi yang umrah)",
+      "en": "Hudaybiyah — miqat & intention (for those doing umrah)"
      },
      "places": [
       "hudaibiah"
@@ -935,7 +980,32 @@
       "haram",
       "kaabah",
       "safa-marwah"
-     ]
+     ],
+     "opt": 1,
+     "note": {
+      "bm": "Bagi yang ingin umrah — bawa kain ihram. Yang tidak: free & easy; disarankan meluangkan masa di Masjidil Haram.",
+      "en": "For those doing umrah — bring the ihram. Others: free & easy; spend time in Masjid al-Haram."
+     }
+    },
+    {
+     "id": "d4a",
+     "t": null,
+     "tz": "KSA",
+     "ap": 1,
+     "k": "ziarah",
+     "title": {
+      "bm": "Ziarah Kota Makkah (2) — muzium",
+      "en": "Makkah city tour (2) — museums"
+     },
+     "places": [
+      "amoudi",
+      "muzium-makkah"
+     ],
+     "opt": 1,
+     "note": {
+      "bm": "Pilihan · tiada dalam taklimat agensi (sahkan dengan mutawwif)",
+      "en": "Optional · not in the agency briefing (confirm with the mutawwif)"
+     }
     },
     {
      "id": "d4d",
@@ -949,8 +1019,8 @@
       "en": "Tahlil gathering at Jabal Khandamah"
      },
      "note": {
-      "bm": "Pilihan.",
-      "en": "Optional."
+      "bm": "Pilihan · tiada dalam taklimat agensi (sahkan dengan mutawwif)",
+      "en": "Optional · not in the agency briefing (confirm with the mutawwif)"
      },
      "places": [
       "khandamah"
@@ -958,7 +1028,7 @@
     },
     {
      "id": "d4e",
-     "t": "21:30",
+     "t": null,
      "tz": "KSA",
      "ap": 1,
      "opt": 1,
@@ -968,8 +1038,8 @@
       "en": "Umrah — miqat at Tan'im"
      },
      "note": {
-      "bm": "Pilihan.",
-      "en": "Optional."
+      "bm": "Pilihan · tiada dalam taklimat agensi (sahkan dengan mutawwif)",
+      "en": "Optional · not in the agency briefing (confirm with the mutawwif)"
      },
      "places": [
       "tanim"
@@ -999,8 +1069,8 @@
       "en": "Khandamah (optional): bring a light jacket"
      },
      {
-      "bm": "Rehat cukup — esok perjalanan ke Taif",
-      "en": "Rest well — Taif tomorrow"
+      "bm": "Esok Free & Easy — Taif pilihan (berbayar)",
+      "en": "Tomorrow is free & easy — Taif is optional (paid)"
      }
     ]
    },
@@ -1093,32 +1163,47 @@
    "pray": "makkah",
    "wx": "taif",
    "t": {
-    "bm": "Ziarah Taif & Umrah Keempat",
-    "en": "Taif Ziyarah & Fourth Umrah"
+    "bm": "Bebas & Ziarah Taif (pilihan)",
+    "en": "Free Day & Taif (optional)"
    },
    "route": {
     "bm": "Makkah → Taif → Makkah",
     "en": "Makkah → Taif → Makkah"
    },
    "note": {
-    "bm": "",
-    "en": ""
+    "bm": "Free & Easy — disarankan meluangkan masa di Masjidil Haram. Lawatan Taif tambahan: ±SR150–200 seorang (ikut bilangan peserta), bertolak ±7 pagi selepas sarapan. Daftar dengan mutawwif.",
+    "en": "Free & easy — spend time in Masjid al-Haram. Extra Taif trip: ~SR150–200 per person (depends on numbers), leaving ~7 am after breakfast. Register with the mutawwif."
    },
    "acts": [
     {
+     "id": "x5free",
+     "t": null,
+     "tz": "KSA",
+     "k": "free",
+     "title": {
+      "bm": "Free & Easy di Masjidil Haram",
+      "en": "Free & easy at Masjid al-Haram"
+     },
+     "note": {
+      "bm": "Untuk yang tidak ke Taif.",
+      "en": "For those not going to Taif."
+     }
+    },
+    {
      "id": "d5a",
-     "t": "07:30",
+     "t": "07:00",
      "tz": "KSA",
      "ap": 1,
      "k": "bus",
      "title": {
-      "bm": "Bertolak ke Taif",
-      "en": "Depart for Taif"
+      "bm": "Bertolak ke Taif (pilihan, berbayar)",
+      "en": "Leave for Taif (optional, paid)"
      },
      "note": {
-      "bm": "±1.5–2 jam melalui jalan gunung al-Hada.",
-      "en": "~1.5–2 h via the al-Hada mountain road."
-     }
+      "bm": "±SR150–200 seorang. ±1.5–2 jam melalui jalan gunung al-Hada.",
+      "en": "~SR150–200 per person. ~1.5–2 h via the al-Hada mountain road."
+     },
+     "opt": 1
     },
     {
      "id": "d5b",
@@ -1131,8 +1216,8 @@
       "en": "Taif tour"
      },
      "note": {
-      "bm": "Tempat sebenar ikut program agensi.",
-      "en": "Exact stops follow the agency program."
+      "bm": "Pilihan, berbayar. Tempat sebenar ikut program agensi.",
+      "en": "Optional, paid. Actual stops follow the agency programme."
      },
      "places": [
       "taif-intro",
@@ -1141,11 +1226,12 @@
       "pasar-hada",
       "kereta-kabel",
       "ros-taif"
-     ]
+     ],
+     "opt": 1
     },
     {
      "id": "d5c",
-     "t": "15:00",
+     "t": null,
      "tz": "KSA",
      "ap": 1,
      "k": "miqat",
@@ -1154,16 +1240,17 @@
       "en": "Miqat at Qarn al-Manazil"
      },
      "note": {
-      "bm": "Tentatif tandakan \"pilihan\".",
-      "en": "Marked \"optional\" in the tentative."
+      "bm": "Pilihan · tiada dalam taklimat agensi (sahkan dengan mutawwif). Tentatif tandakan \"pilihan\"",
+      "en": "Optional · not in the agency briefing (confirm with the mutawwif). Marked \"optional\" in the tentative"
      },
      "places": [
       "qarnul-manazil"
-     ]
+     ],
+     "opt": 1
     },
     {
      "id": "d5d",
-     "t": "18:30",
+     "t": null,
      "tz": "KSA",
      "ap": 1,
      "k": "umrah",
@@ -1175,38 +1262,47 @@
       "haram",
       "kaabah",
       "safa-marwah"
-     ]
+     ],
+     "opt": 1,
+     "note": {
+      "bm": "Pilihan · tiada dalam taklimat agensi (sahkan dengan mutawwif)",
+      "en": "Optional · not in the agency briefing (confirm with the mutawwif)"
+     }
     }
    ],
    "todo": {
     "b": [
      {
-      "bm": "Baju sejuk — Taif lebih sejuk (tanah tinggi)",
-      "en": "A jacket — Taif is cooler (highlands)"
+      "bm": "Jika ikut Taif: sedia ±SR150–200 & daftar dengan mutawwif",
+      "en": "If joining Taif: have ~SR150–200 ready & register with the mutawwif"
      },
      {
-      "bm": "Ubat loya perjalanan — jalan gunung berliku",
-      "en": "Travel-sickness pills — winding road"
+      "bm": "Jika ke Taif: baju sejuk — Taif lebih sejuk (tanah tinggi)",
+      "en": "If going to Taif: a jacket — Taif is cooler (highlands)"
      },
      {
-      "bm": "Bawa ihram — niat di Qarnul Manazil",
-      "en": "Bring ihram — intend at Qarn al-Manazil"
+      "bm": "Jika ke Taif: ubat loya perjalanan — jalan gunung berliku",
+      "en": "If going to Taif: travel-sickness pills — winding road"
      },
      {
-      "bm": "Duit untuk buah, madu atau minyak mawar",
-      "en": "Cash for fruit, honey or rose oil"
+      "bm": "Jika ke Taif: bawa ihram — niat di Qarnul Manazil",
+      "en": "If going to Taif: bring ihram — intend at Qarn al-Manazil"
+     },
+     {
+      "bm": "Jika ke Taif: duit untuk buah, madu atau minyak mawar",
+      "en": "If going to Taif: cash for fruit, honey or rose oil"
      }
     ],
     "d": [
      {
-      "bm": "Kereta kabel: ikut had berat & arahan petugas",
-      "en": "Cable car: follow staff instructions"
+      "bm": "Jika ke Taif: kereta kabel: ikut had berat & arahan petugas",
+      "en": "If going to Taif: cable car: follow staff instructions"
      }
     ],
     "a": [
      {
-      "bm": "Umrah malam — tidur sebentar dalam bas jika boleh",
-      "en": "Night umrah — nap on the coach if you can"
+      "bm": "Rehat cukup — esok Tawaf Wada' & ke Madinah",
+      "en": "Rest well — tomorrow Farewell Tawaf & on to Madinah"
      }
     ]
    },
@@ -1306,8 +1402,8 @@
     "en": "Makkah → Madinah"
    },
    "note": {
-    "bm": "Hari Jumaat — tanya ustaz sama ada bas bertolak selepas solat Jumaat.",
-    "en": "It is Friday — ask the ustaz whether the coach leaves after Jumu'ah."
+    "bm": "Hari Jumaat — dua kemungkinan ikut keadaan semasa, dibincang & diputuskan di Makkah. Pilihan A: Tawaf Wada' ±8 pagi dan bertolak sebelum solat Jumaat. Pilihan B: solat Jumaat dahulu, kemudian Tawaf Wada' dan terus bertolak. Taklimat: dijangka tiba di Madinah ±5 petang.",
+    "en": "Friday — two possibilities depending on the day, to be discussed & decided in Makkah. Option A: Farewell Tawaf ~8 am and leave before Jumu'ah. Option B: pray Jumu'ah first, then Farewell Tawaf and leave straight away. Briefing: expected in Madinah ~5 pm."
    },
    "acts": [
     {
@@ -1330,14 +1426,49 @@
      ]
     },
     {
+     "id": "x6a1",
+     "t": "08:00",
+     "tz": "KSA",
+     "k": "umrah",
+     "title": {
+      "bm": "Pilihan A: Tawaf Wada' (±8 pagi)",
+      "en": "Option A: Farewell Tawaf (~8 am)"
+     },
+     "ap": 1,
+     "opt": 1,
+     "note": {
+      "bm": "Jika keadaan tidak mengizinkan Jumaat di Makkah. Urusan terakhir di Makkah.",
+      "en": "If Jumu'ah in Makkah is not possible. Your last act in Makkah."
+     },
+     "places": [
+      "kaabah"
+     ]
+    },
+    {
+     "id": "x6a2",
+     "t": "09:30",
+     "tz": "KSA",
+     "k": "bus",
+     "title": {
+      "bm": "Pilihan A: Bas ke Madinah (sebelum Jumaat)",
+      "en": "Option A: Coach to Madinah (before Jumu'ah)"
+     },
+     "ap": 1,
+     "opt": 1,
+     "note": {
+      "bm": "±450 km, ±5–6 jam. Solat dalam perjalanan ikut ustaz.",
+      "en": "~450 km, ~5–6 h. Prayers on the way as the ustaz advises."
+     }
+    },
+    {
      "id": "d6b",
      "t": "12:30",
      "tz": "KSA",
      "ap": 1,
      "k": "ibadah",
      "title": {
-      "bm": "Solat Jumaat",
-      "en": "Jumu'ah prayer"
+      "bm": "Pilihan B: Solat Jumaat di Masjidil Haram",
+      "en": "Option B: Jumu'ah at Masjid al-Haram"
      },
      "note": {
       "bm": "Ikut arahan ustaz.",
@@ -1345,7 +1476,8 @@
      },
      "places": [
       "haram"
-     ]
+     ],
+     "opt": 1
     },
     {
      "id": "d6c",
@@ -1354,8 +1486,8 @@
      "ap": 1,
      "k": "umrah",
      "title": {
-      "bm": "Tawaf Wada'",
-      "en": "Farewell Tawaf"
+      "bm": "Pilihan B: Tawaf Wada' selepas Jumaat",
+      "en": "Option B: Farewell Tawaf after Jumu'ah"
      },
      "note": {
       "bm": "Urusan terakhir di Makkah.",
@@ -1363,7 +1495,8 @@
      },
      "places": [
       "kaabah"
-     ]
+     ],
+     "opt": 1
     },
     {
      "id": "d6d",
@@ -1372,17 +1505,18 @@
      "ap": 1,
      "k": "bus",
      "title": {
-      "bm": "Bas persiaran ke Madinah",
-      "en": "Coach to Madinah"
+      "bm": "Pilihan B: Bas ke Madinah",
+      "en": "Option B: Coach to Madinah"
      },
      "note": {
       "bm": "±450 km, ±5–6 jam.",
       "en": "~450 km, ~5–6 h."
-     }
+     },
+     "opt": 1
     },
     {
      "id": "d6e",
-     "t": "21:30",
+     "t": "17:00",
      "tz": "KSA",
      "ap": 1,
      "k": "hotel",
@@ -1391,8 +1525,8 @@
       "en": "Check in at Sanabel Al Madinah"
      },
      "note": {
-      "bm": "Rehat.",
-      "en": "Rest."
+      "bm": "Taklimat: dijangka tiba ±5 petang (lebih lewat jika Pilihan B). Rehat.",
+      "en": "Briefing: expected ~5 pm (later with option B). Rest."
      }
     }
    ],
@@ -1427,8 +1561,8 @@
       "en": "Prayer on entering Madinah"
      },
      {
-      "bm": "Tidur awal — esok Raudhah ikut slot",
-      "en": "Sleep early — Rawdah tomorrow by slot"
+      "bm": "Tidur awal — esok berkumpul di lobi 7 pagi",
+      "en": "Sleep early — tomorrow gather in the lobby at 7 am"
      }
     ]
    },
@@ -1520,8 +1654,8 @@
    "city": "madinah",
    "pray": "madinah",
    "t": {
-    "bm": "Raudhah & Ziarah Dalaman Madinah",
-    "en": "Rawdah & Inner Madinah Ziyarah"
+    "bm": "Ziarah Dalaman Madinah",
+    "en": "Inner Madinah Ziyarah"
    },
    "route": {
     "bm": "Madinah",
@@ -1533,66 +1667,55 @@
    },
    "acts": [
     {
-     "id": "d7a",
-     "t": null,
+     "id": "x7g",
+     "t": "07:00",
      "tz": "KSA",
-     "k": "ibadah",
+     "k": "gather",
      "title": {
-      "bm": "Ziarah & solat di Raudhah",
-      "en": "Visit & pray in the Rawdah"
-     },
-     "note": {
-      "bm": "Ikut slot yang ditetapkan muassasah/Nusuk — masukkan masa slot di sini.",
-      "en": "By the slot set by the muassasah/Nusuk — enter your slot time here."
-     },
-     "places": [
-      "nabawi",
-      "raudhah"
-     ]
+      "bm": "Berkumpul di lobi selepas sarapan",
+      "en": "Gather in the lobby after breakfast"
+     }
     },
     {
      "id": "d7b",
-     "t": "16:00",
+     "t": "07:15",
      "tz": "KSA",
      "ap": 1,
      "k": "ziarah",
      "title": {
-      "bm": "Ziarah sekitar Masjid Nabawi",
-      "en": "Ziyarah around the Prophet's Mosque"
+      "bm": "Ziarah Dalaman Madinah",
+      "en": "Inner Madinah Ziyarah"
      },
      "note": {
-      "bm": "Selepas solat Asar. Bermula di Bab al-Salam.",
-      "en": "After Asr. Starts at Bab as-Salam."
+      "bm": "Bani Saqifah, Masjid Ghamamah, perkarangan Masjid Nabawi, Perkuburan Baqi' (dari luar sahaja — masuk biasanya dibuka selepas Asar & terhad).",
+      "en": "Saqifah of Banu Sa'idah, Ghamamah Mosque, the Prophet's Mosque courtyard, Baqi' (from outside only — entry is usually after Asr & limited)."
      },
      "places": [
-      "makam",
-      "baqi",
+      "saqifah",
       "ghamamah",
+      "nabawi",
+      "baqi",
+      "makam",
       "m-abubakar",
-      "m-ali",
-      "saqifah"
+      "m-ali"
      ]
     }
    ],
    "todo": {
     "b": [
      {
-      "bm": "Semak slot Raudhah (Nusuk) — lelaki & wanita slot berasingan",
-      "en": "Check the Rawdah slot (Nusuk) — men & women have separate slots"
+      "bm": "Mohon permit Raudhah sendiri dalam app Nusuk (slot esok) — tanya mutawwif cara memohon",
+      "en": "Apply for your Rawdah permit in the Nusuk app (for tomorrow) — ask the mutawwif how"
      },
      {
       "bm": "Pakaian kemas & bersih; wuduk dari hotel",
-      "en": "Neat clothes; wudu from the hotel"
+      "en": "Neat, clean clothes; wudu at the hotel"
      }
     ],
     "d": [
      {
-      "bm": "Raudhah: tenang, jangan bertolak-tolak; masa terhad",
-      "en": "Rawdah: be calm, no pushing; time is limited"
-     },
-     {
-      "bm": "Salam kepada Rasulullah ﷺ dengan suara perlahan",
-      "en": "Send salam to the Prophet ﷺ softly"
+      "bm": "Baqi': lawat dari luar; masuk biasanya selepas Asar & terhad",
+      "en": "Baqi': visit from outside; entry is usually after Asr & limited"
      }
     ],
     "a": [
@@ -1690,8 +1813,8 @@
    "city": "madinah",
    "pray": "madinah",
    "t": {
-    "bm": "Ziarah Luar Madinah",
-    "en": "Outer Madinah Ziyarah"
+    "bm": "Bebas & Ziarah Raudhah",
+    "en": "Free Day & Rawdah"
    },
    "route": {
     "bm": "Madinah",
@@ -1703,55 +1826,63 @@
    },
    "acts": [
     {
-     "id": "d8a",
-     "t": "08:00",
+     "id": "d7a",
+     "t": null,
      "tz": "KSA",
-     "ap": 1,
-     "k": "ziarah",
+     "k": "ibadah",
      "title": {
-      "bm": "Ziarah sekitar Kota Madinah",
-      "en": "Madinah city tour"
+      "bm": "Ziarah & solat di Raudhah",
+      "en": "Visit & pray in the Rawdah"
      },
      "note": {
-      "bm": "Berwuduk dari hotel untuk solat di Quba'.",
-      "en": "Take wudu at the hotel for the prayer at Quba'."
+      "bm": "Ikut slot Nusuk masing-masing. Permit Raudhah dimohon sendiri dalam app Nusuk; pengurusan hanya bantu tunjuk cara. Masukkan masa slot di sini.",
+      "en": "Follow your own Nusuk slot. Apply for the Rawdah permit yourself in the Nusuk app; the agency only shows you how. Enter your slot time here."
      },
      "places": [
-      "quba",
-      "azaq",
-      "kurma",
-      "qiblatain",
-      "khandak",
-      "jabal-fath",
-      "uhud"
+      "nabawi",
+      "raudhah"
      ]
+    },
+    {
+     "id": "x8free",
+     "t": null,
+     "tz": "KSA",
+     "k": "free",
+     "title": {
+      "bm": "Free & Easy di Masjid Nabawi",
+      "en": "Free & easy at the Prophet's Mosque"
+     },
+     "note": {
+      "bm": "Disarankan meluangkan banyak masa di Masjid Nabawi.",
+      "en": "Spend as much time as you can at the Prophet's Mosque."
+     }
     }
    ],
    "todo": {
     "b": [
      {
-      "bm": "Berwuduk di hotel — solat 2 rakaat di Quba' (pahala seperti umrah)",
-      "en": "Make wudu at the hotel — pray 2 rak'ahs at Quba' (reward like an umrah)"
+      "bm": "Semak slot Raudhah (Nusuk) — lelaki & wanita slot berasingan",
+      "en": "Check the Rawdah slot (Nusuk) — men & women have separate slots"
      },
      {
-      "bm": "Air, topi & duit untuk kurma",
-      "en": "Water, hat & cash for dates"
+      "bm": "Semak slot Raudhah dalam Nusuk sebelum keluar hotel",
+      "en": "Check your Rawdah slot in Nusuk before leaving the hotel"
      }
     ],
     "d": [
      {
-      "bm": "Uhud: doa & salam kepada syuhada Uhud",
-      "en": "Uhud: pray for and greet the martyrs of Uhud"
+      "bm": "Raudhah: tenang, jangan bertolak-tolak; masa terhad",
+      "en": "Rawdah: be calm, no pushing; time is limited"
      },
      {
-      "bm": "Ladang kurma: rasa dahulu sebelum beli",
-      "en": "Date farm: taste before you buy"
+      "bm": "Salam kepada Rasulullah ﷺ dengan suara perlahan",
+      "en": "Send salam to the Prophet ﷺ softly"
      }
     ],
     "a": [
      {
-      "bm": "Simpan kurma dalam beg berasingan (had berat bagasi)",
-      "en": "Pack dates separately (baggage limits)"
+      "bm": "Tidur awal — esok ziarah luar 7 pagi, wuduk dari hotel",
+      "en": "Sleep early — tomorrow outer ziyarah at 7 am, wudu at the hotel"
      }
     ]
    },
@@ -1843,39 +1974,72 @@
    "city": "madinah",
    "pray": "madinah",
    "t": {
-    "bm": "Bebas & Ziarah Badar (pilihan)",
-    "en": "Free day & Badr (optional)"
+    "bm": "Ziarah Luar Madinah",
+    "en": "Outer Madinah Ziyarah"
    },
    "route": {
     "bm": "Madinah · Badar (pilihan)",
     "en": "Madinah · Badr (optional)"
    },
    "note": {
-    "bm": "Tentatif menyebut \"solat Jumaat\" pada hari ini, tetapi 4 Jan 2027 ialah hari Isnin — kemungkinan tersalin. Sahkan dengan agensi.",
-    "en": "The tentative mentions \"Jumu'ah\" today, but 4 Jan 2027 is a Monday — likely a copy error. Confirm with the agency."
+    "bm": "",
+    "en": ""
    },
    "acts": [
     {
-     "id": "d9a",
-     "t": "04:45",
+     "id": "x9g",
+     "t": "07:00",
+     "tz": "KSA",
+     "k": "gather",
+     "title": {
+      "bm": "Berkumpul di lobi selepas sarapan",
+      "en": "Gather in the lobby after breakfast"
+     }
+    },
+    {
+     "id": "d8a",
+     "t": "07:15",
      "tz": "KSA",
      "ap": 1,
-     "k": "ibadah",
+     "k": "ziarah",
      "title": {
-      "bm": "Ibadah di Masjid Nabawi",
-      "en": "Worship at the Prophet's Mosque"
+      "bm": "Ziarah Luar Madinah",
+      "en": "Outer Madinah Ziyarah"
      },
      "note": {
-      "bm": "Dhuha, tasbih & tadarus Surah al-Kahfi.",
-      "en": "Dhuha, tasbih & group reading of Surah al-Kahf."
+      "bm": "Masjid Quba', Masjid 7 (Khandak), Kebun Kurma. Wajib berwuduk dari hotel; solat sunat 2 rakaat di Quba' (fadhilat pahala umrah).",
+      "en": "Quba' Mosque, the Seven Mosques (Khandaq), date farm. Do wudu at the hotel (required); pray 2 sunnah rak'ahs at Quba' (reward like an umrah)."
      },
      "places": [
-      "nabawi"
+      "quba",
+      "khandak",
+      "jabal-fath",
+      "kurma"
      ]
     },
     {
+     "id": "x9more",
+     "t": null,
+     "tz": "KSA",
+     "k": "ziarah",
+     "title": {
+      "bm": "Qiblatain, 'Azaq & Uhud",
+      "en": "Qiblatain, 'Azaq & Uhud"
+     },
+     "places": [
+      "qiblatain",
+      "azaq",
+      "uhud"
+     ],
+     "opt": 1,
+     "note": {
+      "bm": "Pilihan · tiada dalam taklimat agensi (sahkan dengan mutawwif)",
+      "en": "Optional · not in the agency briefing (confirm with the mutawwif)"
+     }
+    },
+    {
      "id": "d9b",
-     "t": "08:00",
+     "t": null,
      "tz": "KSA",
      "ap": 1,
      "opt": 1,
@@ -1885,46 +2049,40 @@
       "en": "Badr & Jabal al-Mala'ikah"
      },
      "note": {
-      "bm": "Pilihan · ±2–2.5 jam sehala.",
-      "en": "Optional · ~2–2.5 h each way."
+      "bm": "Pilihan · tiada dalam taklimat agensi (sahkan dengan mutawwif). Pilihan · ±2–2.5 jam sehala",
+      "en": "Optional · not in the agency briefing (confirm with the mutawwif). Optional · ~2–2.5 h each way"
      },
      "places": [
       "badar",
       "malaikat"
      ]
-    },
-    {
-     "id": "d9c",
-     "t": null,
-     "tz": "KSA",
-     "k": "free",
-     "title": {
-      "bm": "Aktiviti bebas",
-      "en": "Free time"
-     },
-     "note": {
-      "bm": "Belanja, rehat atau ibadah.",
-      "en": "Shopping, rest or worship."
-     }
     }
    ],
    "todo": {
     "b": [
      {
-      "bm": "Badar: perjalanan jauh — bekal makanan & air",
-      "en": "Badr: long trip — pack food & water"
+      "bm": "Berwuduk di hotel — solat 2 rakaat di Quba' (pahala seperti umrah)",
+      "en": "Make wudu at the hotel — pray 2 rak'ahs at Quba' (reward like an umrah)"
+     },
+     {
+      "bm": "Air, topi & duit untuk kurma",
+      "en": "Water, hat & cash for dates"
      }
     ],
     "d": [
      {
-      "bm": "Doa untuk syuhada Badar",
-      "en": "Pray for the martyrs of Badr"
+      "bm": "Uhud: doa & salam kepada syuhada Uhud",
+      "en": "Uhud: pray for and greet the martyrs of Uhud"
+     },
+     {
+      "bm": "Ladang kurma: rasa dahulu sebelum beli",
+      "en": "Date farm: taste before you buy"
      }
     ],
     "a": [
      {
-      "bm": "Mula senaraikan ole-ole yang belum dibeli",
-      "en": "List the souvenirs still to buy"
+      "bm": "Simpan kurma dalam beg berasingan (had berat bagasi)",
+      "en": "Pack dates separately (baggage limits)"
      }
     ]
    },
@@ -2016,8 +2174,8 @@
    "city": "madinah",
    "pray": "madinah",
    "t": {
-    "bm": "Ziarah Quba' Kedua (pilihan)",
-    "en": "Second Quba' Visit (optional)"
+    "bm": "Bebas di Madinah",
+    "en": "Free Day in Madinah"
    },
    "route": {
     "bm": "Madinah · Quba' (pilihan)",
@@ -2047,8 +2205,22 @@
      ]
     },
     {
+     "id": "x10free",
+     "t": null,
+     "tz": "KSA",
+     "k": "free",
+     "title": {
+      "bm": "Free & Easy di Masjid Nabawi",
+      "en": "Free & easy at the Prophet's Mosque"
+     },
+     "note": {
+      "bm": "Disarankan meluangkan banyak masa di Masjid Nabawi.",
+      "en": "Spend as much time as you can at the Prophet's Mosque."
+     }
+    },
+    {
      "id": "d10b",
-     "t": "08:00",
+     "t": null,
      "tz": "KSA",
      "ap": 1,
      "opt": 1,
@@ -2058,8 +2230,8 @@
       "en": "Quba' & nearby"
      },
      "note": {
-      "bm": "Pilihan.",
-      "en": "Optional."
+      "bm": "Pilihan · tiada dalam taklimat agensi (sahkan dengan mutawwif)",
+      "en": "Optional · not in the agency briefing (confirm with the mutawwif)"
      },
      "places": [
       "quba",
@@ -2084,8 +2256,12 @@
     ],
     "a": [
      {
-      "bm": "Timbang beg — semak had bagasi Saudia",
-      "en": "Weigh bags — check Saudia baggage limits"
+      "bm": "Mula senaraikan ole-ole yang belum dibeli",
+      "en": "List the souvenirs still to buy"
+     },
+     {
+      "bm": "Timbang beg — Saudia ekonomi 23 kg × 2, kabin 10 kg",
+      "en": "Weigh your bags — Saudia economy 23 kg × 2, cabin 10 kg"
      }
     ]
    },
@@ -2208,14 +2384,29 @@
      ]
     },
     {
+     "id": "d11c",
+     "t": "12:00",
+     "tz": "KSA",
+     "ap": 1,
+     "k": "hotel",
+     "title": {
+      "bm": "Daftar keluar hotel",
+      "en": "Hotel check-out"
+     },
+     "note": {
+      "bm": "Ikut masa yang diumumkan agensi.",
+      "en": "At the time the agency announces."
+     }
+    },
+    {
      "id": "d11b",
-     "t": "10:00",
+     "t": "15:45",
      "tz": "KSA",
      "ap": 1,
      "k": "ibadah",
      "title": {
-      "bm": "Ziarah Wada'",
-      "en": "Farewell visit"
+      "bm": "Ziarah Wada' (selepas Asar)",
+      "en": "Farewell visit (after Asr)"
      },
      "note": {
       "bm": "Salam terakhir kepada Rasulullah ﷺ.",
@@ -2226,19 +2417,33 @@
      ]
     },
     {
-     "id": "d11c",
-     "t": "12:00",
+     "id": "x11bus",
+     "t": "16:30",
      "tz": "KSA",
-     "ap": 1,
-     "k": "hotel",
+     "k": "bus",
      "title": {
-      "bm": "Daftar keluar hotel",
-      "en": "Hotel check-out"
+      "bm": "Berkumpul di lobi & bertolak ke lapangan terbang",
+      "en": "Gather in the lobby & leave for the airport"
+     },
+     "ap": 1
+    },
+    {
+     "id": "x11corn",
+     "t": null,
+     "tz": "KSA",
+     "k": "ziarah",
+     "title": {
+      "bm": "Singgah sebentar di Corniche Madinah",
+      "en": "Short stop at the Madinah Corniche"
+     },
+     "note": {
+      "bm": "Dalam perjalanan ke lapangan terbang.",
+      "en": "On the way to the airport."
      }
     },
     {
      "id": "d11d",
-     "t": "16:00",
+     "t": null,
      "tz": "KSA",
      "ap": 1,
      "k": "ziarah",
@@ -2248,21 +2453,26 @@
      },
      "places": [
       "magnet"
-     ]
+     ],
+     "opt": 1,
+     "note": {
+      "bm": "Pilihan · tiada dalam taklimat agensi (sahkan dengan mutawwif)",
+      "en": "Optional · not in the agency briefing (confirm with the mutawwif)"
+     }
     },
     {
-     "id": "d11e",
-     "t": "21:30",
+     "id": "x11apt",
+     "t": "23:25",
      "tz": "KSA",
-     "ap": 1,
-     "k": "bus",
+     "k": "other",
      "title": {
-      "bm": "Bertolak ke Lapangan Terbang Madinah",
-      "en": "Depart for Madinah Airport"
+      "bm": "Tiba di Lapangan Terbang Madinah",
+      "en": "Arrive at Madinah Airport"
      },
+     "ap": 1,
      "note": {
-      "bm": "Sampai ±3 jam sebelum penerbangan.",
-      "en": "Arrive ~3 h before the flight."
+      "bm": "Urusan daftar masuk bagasi & Air Zam Zam.",
+      "en": "Baggage check-in & Zamzam water."
      }
     }
    ],
@@ -2273,8 +2483,8 @@
       "en": "Pack the night before"
      },
      {
-      "bm": "Zamzam: ikut peraturan syarikat penerbangan/agensi",
-      "en": "Zamzam: follow airline/agency rules"
+      "bm": "Air Zam Zam diurus semasa daftar masuk di lapangan terbang",
+      "en": "Zamzam water is handled at airport check-in"
      },
      {
       "bm": "Semak pasport & dokumen dalam beg galas",
@@ -2287,8 +2497,8 @@
       "en": "Farewell visit — calm, salam & prayers"
      },
      {
-      "bm": "Makan malam sebelum ke airport",
-      "en": "Have dinner before the airport"
+      "bm": "Makan sebelum bertolak ke lapangan terbang",
+      "en": "Eat before leaving for the airport"
      }
     ],
     "a": [
@@ -2443,8 +2653,8 @@
     ],
     "a": [
      {
-      "bm": "Tuntut bagasi & zamzam",
-      "en": "Collect bags & zamzam"
+      "bm": "Pastikan semua barang ada; jika tiada, maklumkan pegawai bertugas",
+      "en": "Check all your belongings; if anything is missing, tell the staff on duty"
      },
      {
       "bm": "Hubungi keluarga yang menjemput",
