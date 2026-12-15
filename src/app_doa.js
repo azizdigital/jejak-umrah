@@ -17,38 +17,18 @@ function doaWhen(iso){ if(!iso) return ''; const k=parts(new Date(iso), TZNAME.K
 function doaOwner(){ return (S.doa.nm||'').trim() || famName(S.me) || ''; }
 function doaLink(){ if(!DOA_K) return ''; const base = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'') : APP_URL;
   const q=new URLSearchParams({b:DOA_K.b, s:DOA_K.s}); const n=doaOwner(); if(n) q.set('n', n.slice(0,60));
-  return `${base}doa.html${/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&DOA_API!==DOA_API_URL?'?doaapi='+encodeURIComponent(DOA_API):''}#${q.toString()}`; }
+  // kunci dalam ?query (bukan #): sesetengah telefon/pelayar (cth. Android yang memasang app) membuang bahagian # semasa membuka pautan
+  if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&DOA_API!==DOA_API_URL) q.set('doaapi', DOA_API);
+  return `${base}doa.html?${q.toString()}`; }
 /* mesej jemputan: templat (boleh diubah dalam Tetapan) — {nama} {tarikh} {pautan} diisi sendiri */
-const DOA_TPL_DEF = L(`Assalamualaikum w.b.t.
+const DOA_TPL_DEF = L(`Assalamualaikum w.b.t. Insya-Allah, saya dan keluarga akan berangkat ke Tanah Suci untuk menunaikan Umrah. Saya mohon ampun dan maaf atas segala salah dan silap, dan halalkan makan minum. Mohon doakan perjalanan kami dipermudahkan dan Umrah kami mabrur.
 
-Insya-Allah, saya dan keluarga akan berangkat ke Tanah Suci bagi menunaikan ibadah Umrah.
+Jika ada hajat yang ingin didoakan di Tanah Suci, tulislah di pautan ini (hanya kami yang dapat membacanya):
+{pautan}`,
+`Assalamualaikum. Insha'Allah, my family and I will be travelling to the Holy Land to perform Umrah. Please forgive us for any wrong we have done, and forgive anything of yours we have eaten or drunk. Please pray that our journey is easy and our Umrah accepted.
 
-Sebelum berangkat, saya ingin memohon ampun dan maaf atas segala salah dan silap, sama ada melalui tutur kata, perbuatan atau apa-apa yang mungkin mengguris hati sepanjang perkenalan kita. Halalkan juga segala makan dan minum.
-
-Sekiranya ada hajat atau doa yang ingin dititipkan, bolehlah tulis di pautan ini (hanya kami yang dapat membacanya). Insya-Allah, saya akan doakan ketika berada di Tanah Suci nanti:
-{pautan}
-
-Mohon doakan agar perjalanan kami dipermudahkan, diberi kesihatan yang baik, dilindungi sepanjang berada di sana dan dikurniakan Umrah yang mabrur.
-
-Semoga Allah SWT turut menjemput kita semua menjadi tetamu-Nya di Tanah Suci.
-
-Terima kasih dan mohon maaf sekali lagi.
-Salam kasih daripada kami sekeluarga.`,
-`Assalamualaikum.
-
-Insha'Allah, my family and I will be travelling to the Holy Land to perform Umrah.
-
-Before we leave, I would like to ask your forgiveness for any wrong I have done, whether in word, in deed or in anything that may have hurt you during our acquaintance. Please also forgive anything we have eaten or drunk of yours.
-
-If you have a prayer or wish you would like us to carry, please write it at this link (only we can read it). Insha'Allah, I will pray for it in the Holy Land:
-{pautan}
-
-Please pray that our journey is made easy, that we stay healthy and protected while there, and that we are granted an accepted (mabrur) Umrah.
-
-May Allah SWT also invite all of us to be His guests in the Holy Land.
-
-Thank you, and once again please forgive us.
-With love from our family.`);
+If you have a prayer you would like us to make in the Holy Land, write it at this link (only we can read it):
+{pautan}`);
 function doaTplRaw(){ return (S.doaTpl && S.doaTpl.trim()) ? S.doaTpl : T(DOA_TPL_DEF); }
 function doaInvite(){ const n=doaOwner(), d=TRIP.start?fmtD(TRIP.start,false):'', link=doaLink();
   const nama = n || T(L('saya sekeluarga','my family and I'));

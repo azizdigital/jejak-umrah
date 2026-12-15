@@ -125,7 +125,9 @@ const TX = {
     badT:'Incomplete link', badP:'Ask the pilgrim to send the full link again from the Jejak Umrah app.',
     eNet:'Could not send. Check your internet and try again. Your text is still here.', eFull:'This prayer box is full.', eEmpty:'Please fill in your name and request.',
     eCrypto:'This browser is too old to encrypt the request. Try an up-to-date Chrome or Safari.', foot:'encrypted prayer box', who:'this pilgrim' } };
-const P = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+// kunci peti: ?b=&s=&n= (pautan baru) atau #b=&s=&n= (pautan lama); selepas dibaca, dibuang dari bar alamat
+const P = Object.assign({}, Object.fromEntries(new URLSearchParams(location.search)), Object.fromEntries(new URLSearchParams(location.hash.slice(1))));
+try{ if(P.b && P.s) history.replaceState(null, '', location.pathname + (P.doaapi?'?doaapi='+encodeURIComponent(P.doaapi):'')); }catch(e){}
 const OK = /^[A-Za-z0-9_-]{22}$/.test(P.b||'') && /^[A-Za-z0-9_-]{43}$/.test(P.s||'');
 let lang = /^en/i.test(navigator.language||'') && !/^ms|^id/i.test(navigator.language||'') ? 'en' : 'bm';
 const $ = s => document.querySelector(s), who = () => (P.n||'').trim().slice(0,60) || TX[lang].who;

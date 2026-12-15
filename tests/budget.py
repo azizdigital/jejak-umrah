@@ -33,7 +33,7 @@ async def main():
       t2=await pg.evaluate("document.querySelector('.arow .t2')?.textContent||''"); check(t2.startswith('MY '), f'pilih Saudi → masa kecil Malaysia ({t2})')
       await pg.click('.tzt button[data-set="tzMode|KL"]'); await pg.wait_for_timeout(300)
       t2=await pg.evaluate("document.querySelector('.arow .t2')?.textContent||''"); check(t2.startswith('KSA '), f'pilih Malaysia → masa kecil Saudi ({t2})')
-      m=await pg.evaluate("S.doa.nm='Aziz & keluarga'; doaInvite()"); check(m.startswith('Assalamualaikum w.b.t.') and 'memohon ampun dan maaf' in m and 'Salam kasih daripada kami sekeluarga.' in m and m.index('memohon ampun')<m.index('pautan ini'), 'templat doa baru: salam, mohon maaf, kemudian pautan')
+      m=await pg.evaluate("S.doa.nm='Aziz & keluarga'; doaInvite()"); check(m.startswith('Assalamualaikum w.b.t.') and 'mohon ampun dan maaf' in m and m.count('\n\n')==1 and m.index('mohon ampun')<m.index('pautan ini'), 'templat doa ringkas (2 perenggan): salam, mohon maaf, kemudian pautan')
       m2=await pg.evaluate("S.doaTpl='Salam {nama}, maaf ya. {pautan} ok'; doaInvite()"); check(m2.startswith('Salam Aziz & keluarga, maaf ya.'), 'templat sendiri digunakan')
       check('MUQMEEN' not in (await pg.inner_text('.topbar')).upper() and 'MUQMEEN' not in (await pg.evaluate("footer()")).upper(), 'bar atas & kaki halaman tanpa Muqmeen')
       check(not errs, 'tiada ralat JS '+'; '.join(errs[:3]))
