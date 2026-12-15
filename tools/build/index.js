@@ -351,6 +351,8 @@ self.addEventListener('fetch',e=>{
     e.respondWith((async()=>{ const c=await caches.open(MEDIA_CACHE); const hit=await c.match(req,{ignoreSearch:true,ignoreVary:true}); if(hit) return hit;
       try{ const r=await fetch(req); if(r.ok && r.status===200) c.put(new Request(url.pathname),r.clone()); return r; }catch(x){ return new Response('',{status:504}); } })()); return;
   }
+  // borang Kiriman doa (doa.html) ialah halaman lain — JANGAN ganti dengan app (dulu pautan doa terbuka sebagai app di telefon yang pernah buka Jejak Umrah)
+  if(req.mode==='navigate' && /\\/doa\\.html$/.test(url.pathname)){ e.respondWith(fetch(req).catch(()=>caches.match(req,{ignoreSearch:true}).then(r=>r||new Response('<meta charset=utf-8><p style="font:16px sans-serif;padding:24px">Tiada internet — borang doa perlukan internet. / No internet — the prayer form needs a connection.</p>',{headers:{'Content-Type':'text/html; charset=utf-8'}})))); return; }
   if(req.mode==='navigate'){ e.respondWith(caches.match('index.html',{cacheName:CORE_CACHE}).then(r=>r||fetch(req)).catch(()=>caches.match('./'))); return; }
   e.respondWith(caches.match(req,{ignoreSearch:true}).then(r=>r||fetch(req)));
 });
