@@ -1,5 +1,5 @@
 /* ============ JEJAK UMRAH — TERAS: keadaan, bahasa, laluan, ikon, masa ============ */
-const APP_VER = '3.0';
+const APP_VER = '3.1';
 /* identiti app (satu tempat): kunci simpanan Jejak Umrah dikekalkan supaya data jemaah sedia ada (v1.x) tidak hilang */
 const KEY = 'jejakUmrah.v1', LSP = 'jejakUmrah.', APP_SLUG = 'jejak-umrah', APP_URL = 'https://azizdigital.github.io/jejak-umrah/';
 const $ = (s, r=document) => r.querySelector(s);
@@ -13,7 +13,7 @@ const DEF = {lang:'bm', theme:'manuskrip', tzMode:'auto',
   check:{}, custom:[], profile:{m:true,f:false,k:false,o:false},
   depart:'', trip:{order:'mk', dates:{}, days:null, dobi:true}, fin:{}, ck:{}, tripId:'',
   times:{}, todo:{}, stamp:{}, mission:{}, quiz:{}, kidView:false,
-  contacts:{}, myContacts:[], meet:[], lostPhones:'', money:[], rate:1.20, gifts:[], titip:[], hotelNote:{},
+  contacts:{}, myContacts:[], meet:[], lostPhones:'', money:[], rate:1.10, doaTpl:'', budget:{tier:'mid', ad:null, kd:null, ov:{}}, gifts:[], titip:[], hotelNote:{},
   wx:{}, remind:true, seen:{}, sound:false, journal:{}, zikir:{}, til:{p:{}, remote:{}, tab:0}, doa:{m:'', nm:'', it:{}, mk:{}, dl:{}, q:[], at:'', pl:'', tab:'belum'}};
 /* v3.0 (direct, tanpa kod rombongan): telefon yang pernah guna versi lama direset SEKALI — semua data app dipadam
    kecuali peti Kiriman doa (kunci peti + doa yang sudah masuk), supaya pautan doa yang sudah dikongsi terus berfungsi. */
@@ -65,6 +65,12 @@ function hm12(h,mi){ const hh=((h+11)%12)+1, mm=String(mi).padStart(2,'0');
   if(S.lang==='en') return `${hh}:${mm} ${h<12?'AM':'PM'}`;
   const sfx = h<12 ? 'pg' : h<14 ? 'tgh' : h<19 ? 'ptg' : 'mlm'; return `${hh}:${mm} ${sfx}`; }
 function fmtT(dt, tzName){ const p=parts(dt, tzName||viewTZ()); return hm12(p.h,p.mi); }
+/* waktu kedua (kecil): Saudi ⇄ Malaysia */
+function altTZ(){ return viewTZ()===TZNAME.KL ? TZNAME.KSA : TZNAME.KL; }
+function tzShort(tz){ return tz===TZNAME.KL ? 'MY' : tz===TZNAME.KSA ? 'KSA' : tz.split('/').pop().replace('_',' '); }
+function t2(at){ return at ? `<small class="t2">${tzShort(altTZ())} ${fmtT(at,altTZ())}</small>` : ''; }
+function tzToggle(){ const v=viewTZ();
+  return `<div class="tzrow"><span>${ic('clock',14)} ${T(L('Waktu','Time'))}</span><div class="tzt" role="group" aria-label="${T(L('Pilih waktu','Choose time zone'))}"><button class="${v===TZNAME.KSA?'on':''}" data-set="tzMode|KSA" aria-pressed="${v===TZNAME.KSA}">${T(L('Saudi','Saudi'))}</button><button class="${v===TZNAME.KL?'on':''}" data-set="tzMode|KL" aria-pressed="${v===TZNAME.KL}">Malaysia</button></div></div>`; }
 function tzLabel(tzName){ return tzName===TZNAME.KSA ? T(L('Saudi','Saudi')) : tzName===TZNAME.KL ? T(L('Malaysia','Malaysia')) : tzName.split('/').pop().replace('_',' '); }
 const MON = {bm:['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'], en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};
 const WD = {bm:['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'], en:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']};
@@ -165,7 +171,7 @@ let FORCED=null; // laluan dalaman jika hash tidak boleh ditukar (cth dalam bing
 function route(){ const h=(FORCED || (location.hash||'#home').slice(1)).split('/'); return {v:h[0]||'home', a:decodeURIComponent(h[1]||''), b:decodeURIComponent(h[2]||'')}; }
 function go(h){ FORCED=null; if(location.hash==='#'+h){ render(); return; } try{ location.hash = h; }catch(e){} setTimeout(()=>{ if(location.hash!=='#'+h){ FORCED=h; render(); } },80); }
 const VIEWS = {};
-const TITLES = {doa:'more', loc:'home', keluarga:'settings', home:'home', plan:'plan', day:'plan', places:'places', place:'places', check:'check', kids:'kids', more:'more', settings:'settings', contacts:'more', hotel:'more', money:'more', meet:'more', lost:'more', weather:'more', remind:'more', gifts:'more', titip:'more', atlas:'places', flight:'plan', tu:'more', tilawah:'tilawah'};
+const TITLES = {budget:'more', doa:'more', loc:'home', keluarga:'settings', home:'home', plan:'plan', day:'plan', places:'places', place:'places', check:'check', kids:'kids', more:'more', settings:'settings', contacts:'more', hotel:'more', money:'more', meet:'more', lost:'more', weather:'more', remind:'more', gifts:'more', titip:'more', atlas:'places', flight:'plan', tu:'more', tilawah:'tilawah'};
 const ROOTS = ['home','plan','places','check','tilawah','kids','more'];
 /* versi direct: semua ciri sentiasa ON (Tilawah, peta laluan, kiraan detik, pengajaran, jurnal, tasbih, kad kongsi, QR, animasi, Saya di sini, Kiriman doa) */
 const FEAT_KEYS = ['til','route','cd','lesson','jurnal','tasbih','card','qr','fx','loc','doa'];
@@ -195,7 +201,7 @@ function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on
 function vib(p){ try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} }
 function openSheet(html, o={}){ $('#sheetBody').innerHTML=html; const m=$('#modal'); m.classList.toggle('center', !!o.center); m.classList.add('on'); const sh=m.querySelector('.sheet'); if(sh) sh.scrollTop=0; }
 function closeSheet(){ $('#modal').classList.remove('on','center'); }
-function footer(){ return `<div class="footer"><b>${APP_NAME}</b> v${APP_VER}${AGENCY.name?` · ${esc(AGENCY.name)}`:''}<br>Works offline · Your data stays on this device<br><a href="${TU_URL}" target="_blank" rel="noopener">Teman Umrah</a> — umrah guide &amp; duas</div>`; }
+function footer(){ return `<div class="footer"><b>${APP_NAME}</b> v${APP_VER}<br>Works offline · Your data stays on this device<br><a href="${TU_URL}" target="_blank" rel="noopener">Teman Umrah</a> — umrah guide &amp; duas</div>`; }
 const hdr = (t, sub='') => `<div class="h1">${t}</div>${sub?`<div class="sub1">${sub}</div>`:''}`;
 const sec = (t, extra='') => `<div class="h2">${ORN}<span>${t}</span>${extra?`<span class="h2x">${extra}</span>`:''}</div>`;
 
@@ -211,8 +217,8 @@ window.addEventListener('hashchange', ()=>{ FORCED=null; render(); });
 
 const navHTML = () => [['home','home'],['plan','cal'],['places','pin'],['check','check'],...(F('til')?[['tilawah','book']]:[]),['kids','star'],['more','menu']].map(([k,i])=>`<a href="#${k}" data-go="${k}">${ic(i,21)}<span>${u(k)}</span></a>`).join('');
 /* jenama dalam bar atas: logo agensi + nama app */
-function brandBar(){ const b=$('.topbar .brand'); if(b) b.textContent = AGENCY.short && AGENCY.short!==APP_NAME ? `${APP_NAME} · ${AGENCY.short}` : APP_NAME;
-  const l=$('#agLogo'); if(l){ const src=agencyLogo(); if(src){ if(l.getAttribute('src')!==src) l.src=src; l.hidden=false; } else l.hidden=true; } }
+function brandBar(){ const b=$('.topbar .brand'); if(b) b.textContent = APP_NAME;   // app ini milik Jejak Umrah; agensi hanya dipaparkan sebagai agensi
+  const l=$('#agLogo'); if(l){ const src=(typeof EMB!=='undefined'&&EMB.logo)||'icons/icon-192.png'; if(l.getAttribute('src')!==src) l.src=src; l.hidden=false; } }
 function init(){
   applyPrefs();
   $('#langBtn').onclick=()=>{ S.lang=S.lang==='bm'?'en':'bm'; save(); $('#bnav').innerHTML=navHTML(); render(); };

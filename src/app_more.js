@@ -10,6 +10,7 @@ VIEWS.more = () => { const tiles=[
   ['meet','target',L('Titik berkumpul','Meeting points'),L('& pelan jika terpisah','& if we get separated')],
   ['lost','alert',L('Kad "Saya sesat"','"I\'m lost" card'),L('Untuk anak — tunjuk kepada petugas','For children — show to staff')],
   ['money','wallet',L('Belanja & riyal','Spending & riyal'),L('Rekod & penukar RM/SAR','Log & RM/SAR converter')],
+  ['budget','wallet',L('Budget Makkah & Madinah','Makkah & Madinah budget'),L('Cadangan wang saku & banding belanja','Suggested pocket money vs spending')],
   ['weather','cloud',L(`Cuaca ${DAYS.length} hari`,`${DAYS.length}-day weather`),L('& pakaian sesuai','& what to wear')],
   ['remind','bell',L('Peringatan & kalendar','Reminders & calendar'),L('Masukkan jadual ke kalendar telefon','Add the schedule to your phone calendar')],
   ['gifts','gift',L('Ole-ole & doa titipan','Souvenirs & prayer requests'),L('Siapa nak apa, siapa minta didoakan','Who wants what, who asked for prayers')],
@@ -97,6 +98,7 @@ VIEWS.money = () => { const r=+S.rate||1.2; const toRM=m=>m.cur==='RM'?m.amt:m.a
   return `${hdr(T(L('Belanja & riyal','Spending & riyal')))}
    <div class="card"><div class="row"><b>${T(L('Kadar','Rate'))}: 1 SAR =</b><input id="rate" class="num" inputmode="decimal" value="${r}"><b>RM</b></div><div class="small muted">${T(L('Ubah ikut kadar pengurup wang semasa.','Change to the current money-changer rate.'))}</div>
     <div class="conv"><input id="cvS" inputmode="decimal" placeholder="SAR"><span>⇄</span><input id="cvR" inputmode="decimal" placeholder="RM"></div></div>
+   <div class="card row qrrow" data-go="budget"><span class="ti">${ic('wallet',20)}</span><div style="flex:1"><b>${T(L('Budget Makkah & Madinah','Makkah & Madinah budget'))}</b><div class="small muted">${T(L('Banding belanja dengan cadangan budget','Compare spending with the suggested budget'))}</div></div>${ic('chev',18)}</div>
    ${sec(T(L('Tambah belanja','Add spending')))}
    <div class="card"><div class="addrow"><input id="mA" inputmode="decimal" placeholder="${T(L('Jumlah','Amount'))}"><select id="mC"><option>SAR</option><option>RM</option></select></div>
     <div class="addrow"><select id="mK">${MCAT.map(([k,l])=>`<option value="${k}">${esc(T(l))}</option>`).join('')}</select><select id="mW">${S.family.map((f,i)=>`<option value="${i}" ${i===S.me?'selected':''}>${esc(famName(i))}</option>`).join('')}</select></div>

@@ -18,9 +18,36 @@ function doaOwner(){ return (S.doa.nm||'').trim() || famName(S.me) || ''; }
 function doaLink(){ if(!DOA_K) return ''; const base = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'') : APP_URL;
   const q=new URLSearchParams({b:DOA_K.b, s:DOA_K.s}); const n=doaOwner(); if(n) q.set('n', n.slice(0,60));
   return `${base}doa.html${/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&DOA_API!==DOA_API_URL?'?doaapi='+encodeURIComponent(DOA_API):''}#${q.toString()}`; }
-function doaInvite(){ const n=doaOwner(), d=TRIP.start?fmtDs(TRIP.start):'';
-  return T(L(`Assalamualaikum. ${n?n+' ':'Saya '}akan ke Tanah Suci${d?' pada '+d:''}, insya-Allah. Jika ada hajat doa, tulislah di sini — ia disulitkan dan hanya kami yang boleh membacanya:\n${doaLink()}`,
-    `Assalamualaikum. ${n?n+' is':'I am'} going to the Holy Land${d?' on '+d:''}, insha'Allah. If you have a prayer request, write it here — it is encrypted and only we can read it:\n${doaLink()}`)); }
+/* mesej jemputan: templat (boleh diubah dalam Tetapan) — {nama} {tarikh} {pautan} diisi sendiri */
+const DOA_TPL_DEF = L(`Assalamualaikum warahmatullah.
+
+Insya-Allah, {nama} akan berangkat menunaikan umrah pada {tarikh}.
+
+Sebelum berangkat, kami memohon ampun dan maaf atas segala salah dan silap, yang disengajakan mahupun tidak, sama ada melalui kata-kata atau perbuatan. Halalkan makan minum dan segala yang terhutang.
+
+Jika ada hajat untuk didoakan di Tanah Suci, tulislah di pautan ini. Hanya kami yang dapat membacanya:
+{pautan}
+
+Mohon doakan perjalanan kami selamat dan umrah kami diterima. Jazakumullahu khairan.`,
+`Assalamualaikum warahmatullah.
+
+Insha'Allah, {nama} will be leaving to perform umrah on {tarikh}.
+
+Before we go, we sincerely ask your forgiveness for any wrong we have done, intended or not, in word or in deed. Please forgive anything we owe you.
+
+If you have a prayer request for the Holy Land, write it at this link. Only we can read it:
+{pautan}
+
+Please pray for a safe journey and that our umrah is accepted. Jazakumullahu khairan.`);
+function doaTplRaw(){ return (S.doaTpl && S.doaTpl.trim()) ? S.doaTpl : T(DOA_TPL_DEF); }
+function doaInvite(){ const n=doaOwner(), d=TRIP.start?fmtD(TRIP.start,false):'', link=doaLink();
+  const nama = n || T(L('saya sekeluarga','my family and I'));
+  let s=doaTplRaw().replace(/\{(nama|name)\}/gi, nama).replace(/\{(tarikh|date)\}/gi, d);
+  return /\{(pautan|link)\}/i.test(s) ? s.replace(/\{(pautan|link)\}/gi, link) : s.trim()+'\n\n'+link; }
+function doaTplCard(){ const custom=!!(S.doaTpl && S.doaTpl.trim());
+  return `<div class="card doatpl" id="doatpl"><textarea id="doaTpl" rows="11" aria-label="${T(L('Templat mesej Kiriman doa','Prayer-request message template'))}">${esc(doaTplRaw())}</textarea>
+   <div class="small muted">${T(L('App isi sendiri: {nama} = nama pada borang, {tarikh} = tarikh berangkat, {pautan} = pautan doa. Jika {pautan} dibuang, pautan diletak di hujung.','Filled in automatically: {nama} = name on the form, {tarikh} = departure date, {pautan} = prayer link. If {pautan} is removed, the link goes at the end.'))}</div>
+   <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" id="doaTplSave">${ic('check',15)} ${T(L('Simpan','Save'))}</button>${custom?`<button class="btn ghost sm" id="doaTplReset">${ic('refresh',15)} ${T(L('Guna templat asal','Use the original'))}</button>`:''}<button class="btn ghost sm" id="doaTplView">${T(L('Lihat mesej','Preview'))}</button></div></div>`; }
 
 /* ---------- penyelarasan ---------- */
 async function doaSync(force){
@@ -75,6 +102,7 @@ VIEWS.doa = (r) => {
    ${sec(T(L('Kongsi pautan','Share the link')))}
    <div class="card doashare"><div class="small muted">${T(L('Nama pada borang','Name on the form'))}</div><input id="doaNm" value="${esc(S.doa.nm||'')}" placeholder="${esc(famName(S.me)||T(L('contoh: Aziz & keluarga','e.g. Aziz & family')))}" maxlength="60">
     <div class="doalink" id="doaLinkTxt">${esc(doaLink())}</div>
+    <details class="doamsg"><summary>${T(L('Lihat mesej yang akan dihantar','See the message that will be sent'))}</summary><div class="doamsgtx">${esc(doaInvite())}</div><button class="mini" data-go="settings" data-doatpl="1">${ic('edit',13)} ${T(L('Ubah templat dalam Tetapan','Edit the template in Settings'))}</button></details>
     <a class="btn block" id="doaWa" href="https://wa.me/?text=${encodeURIComponent(doaInvite())}" target="_blank" rel="noopener">${ic('chat',17)} ${T(L('Kongsi di WhatsApp','Share on WhatsApp'))}</a>
     <div class="row doamore"><button class="btn ghost sm" id="doaCopy">${ic('copy',15)} ${T(L('Salin pautan','Copy link'))}</button><button class="btn ghost sm" id="doaQr">${ic('qr',15)} QR</button></div></div>
    ${sec(T(L('Telefon keluarga','Family phones')))}
@@ -157,6 +185,12 @@ document.addEventListener('click', async e=>{ const t=e.target;
   if(t.closest('#doaReadSkip')){ DOA_READ.i++; render(); window.scrollTo(0,0); return; }
   if(t.closest('#doaReadPrev')){ DOA_READ.i=Math.max(0,DOA_READ.i-1); render(); return; }
   if(t.closest('#doaReadEnd')){ DOA_READ=null; go('doa'); return; }
+});
+document.addEventListener('click', e=>{
+  if(e.target.closest('#doaTplSave')){ const v=$('#doaTpl').value; S.doaTpl = v.trim()===T(DOA_TPL_DEF).trim() ? '' : v; save(); toast(T(L('Templat disimpan','Template saved'))); render(); return; }
+  if(e.target.closest('#doaTplReset')){ S.doaTpl=''; save(); toast(T(L('Templat asal digunakan','Original template restored'))); render(); return; }
+  if(e.target.closest('#doaTplView')){ const keep=S.doaTpl; S.doaTpl=$('#doaTpl').value; const m=doaInvite(); S.doaTpl=keep; openSheet(`<div class="h2" style="margin-top:0">${T(L('Contoh mesej','Message preview'))}</div><div class="doamsgtx">${esc(m)}</div>`); return; }
+  if(e.target.closest('[data-doatpl]')){ setTimeout(()=>{ const c=$('#doatpl'); if(c) c.scrollIntoView({block:'center'}); }, 250); }
 });
 document.addEventListener('change', e=>{ if(e.target.id==='doaNm'){ S.doa.nm=e.target.value.trim().slice(0,60); save(); render(); } });
 window.addEventListener('hashchange', ()=>{ if(route().v!=='doa' || route().a!=='baca') DOA_READ=null; if(route().a!=='sambung') doaStopCam(); });

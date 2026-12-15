@@ -1,5 +1,5 @@
 /* ============ KONGSI: kad imej hari ini (kanvas) & kod QR app ============ */
-const logoSrc = () => agencyLogo() || EMB.logo || 'icons/icon-512.png';
+const logoSrc = () => EMB.logo || 'icons/icon-512.png';   // logo Jejak Umrah sahaja
 function loadImg(src){ return new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=src; }); }
 
 /* ---------- KAD KONGSI (1080×1350) ---------- */
@@ -24,7 +24,7 @@ async function renderShareCard(m){
   g.textAlign='center'; g.textBaseline='alphabetic';
   // logo + jenama
   if(logo){ g.save(); g.beginPath(); g.roundRect ? g.roundRect(W/2-46,74,92,92,22) : g.rect(W/2-46,74,92,92); g.clip(); g.drawImage(logo,W/2-46,74,92,92); g.restore(); } else cvStar(g,W/2,120,44,CC.gold);
-  g.fillStyle=CC.gold; g.font='600 24px "IBM Plex Mono"'; cvSpaced(g,(AGENCY.short&&AGENCY.short!==APP_NAME?`${APP_NAME} · ${AGENCY.short}`:APP_NAME).toUpperCase(),W/2,202,AGENCY.short&&AGENCY.short.length>12?3:6);
+  g.fillStyle=CC.gold; g.font='600 24px "IBM Plex Mono"'; cvSpaced(g,APP_NAME.toUpperCase(),W/2,202,6);
   // gerbang hijau
   const ax=280, aw=520, ar=aw/2, atop=232, abot=566;
   g.save(); g.beginPath(); g.moveTo(ax,abot); g.lineTo(ax,atop+ar); g.arc(W/2,atop+ar,ar,Math.PI,0); g.lineTo(ax+aw,abot); g.closePath();

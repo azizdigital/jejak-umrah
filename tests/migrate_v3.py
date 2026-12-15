@@ -26,7 +26,7 @@ async def main():
       st = await pg.evaluate("JSON.parse(localStorage.getItem('jejakUmrah.v1')||'{}')")
       keys = await pg.evaluate("Object.keys(localStorage)")
       check(not await pg.evaluate("!!document.querySelector('#gCode')"), 'tiada skrin kod rombongan')
-      check(await pg.evaluate("DAYS.length") == 12 and 'MUQMEEN' in (await pg.inner_text('.topbar')).upper(), 'jadual 12 hari Muqmeen terus dibuka')
+      tb=(await pg.inner_text('.topbar')).upper(); check(await pg.evaluate("DAYS.length") == 12 and 'JEJAK UMRAH' in tb and 'MUQMEEN' not in tb, 'jadual 12 hari terus dibuka, bar atas jenama Jejak Umrah sahaja')
       check(st.get('doa', {}).get('m') == 'peti-ujian-123' and 'k1' in st['doa'].get('it', {}), 'peti doa + kiriman lama dikekalkan')
       check(st.get('family', [{}])[0].get('n', '') == '' and not st.get('journal') and '1' not in (st.get('til', {}).get('p') or {}), 'nama, jurnal & Tilawah lama dikosongkan')
       check(not any(k in keys for k in ('jejakUmrah.code', 'jejakUmrah.trip', 'jejakUmrah.tripId')), 'kunci kod/trip v2 dibuang')

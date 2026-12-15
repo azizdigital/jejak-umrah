@@ -22,7 +22,7 @@ function ticket(x, opts={}){
     <div class="row"><span class="lbl">${opts.label||T(L('SETERUSNYA','NEXT UP'))}</span><div class="spacer"></div><span class="pill">${ms>0?T(L('DALAM ','IN ')).toUpperCase()+countdown(ms).toUpperCase():T(L('SEKARANG','NOW'))}</span></div>
     ${top}
     <div class="tk-grid">
-     <div><div class="lbl">${T(L('MASA','TIME'))}</div><div class="v">${fmtT(at)}${a.ap?'<sup>±</sup>':''}</div></div>
+     <div><div class="lbl">${T(L('MASA','TIME'))}</div><div class="v">${fmtT(at)}${a.ap?'<sup>±</sup>':''}</div><div class="small t2b">${tzShort(altTZ())} ${fmtT(at,altTZ())}</div></div>
      <div><div class="lbl">${T(L('HARI','DAY'))}</div><div class="v">${dayOf(d.n)}</div></div>
      <div><div class="lbl">${fl?T(L('PENERBANGAN','FLIGHT')):T(L('TARIKH','DATE'))}</div><div class="v">${fl?fl.no:fmtDs(parts(at,TZNAME.KSA).iso).toUpperCase()}</div></div>
     </div>
@@ -42,7 +42,7 @@ function prayerRow(iso, city){ const p=prayerTimes(iso, city); const n=now(); co
 
 function dayActList(d, compact){ const n=now(); const nx=nextAct();
   return `<div class="alist">${d.acts.map(a=>{ const at=actTime(a,d); const past=at&&at<n; const isN=nx&&nx.a.id===a.id;
-    return `<div class="arow ${past?'past':''} ${isN?'next':''}" data-go="day/${d.n}"><span class="t mono">${at?fmtT(at):'—'}${a.ap&&at?'<sup>±</sup>':''}</span><span class="d">${esc(T(a.title))}${a.opt?` <span class="tag opt">${u('optional')}</span>`:''}</span></div>`; }).join('')}</div>`; }
+    return `<div class="arow ${past?'past':''} ${isN?'next':''}" data-go="day/${d.n}"><span class="t mono">${at?fmtT(at):'—'}${a.ap&&at?'<sup>±</sup>':''}${t2(at)}</span><span class="d">${esc(T(a.title))}${a.opt?` <span class="tag opt">${u('optional')}</span>`:''}</span></div>`; }).join('')}</div>`; }
 
 function remindBanner(){ const x=nextAct(); if(!x||!S.remind) return ''; const ms=x.at-now(); if(ms>3600e3) return '';
   return `<div class="bell">${ic('bell',18)}<div><b>${esc(T(x.a.title))}</b> — ${T(L('dalam','in'))} ${countdown(ms)}</div></div>`; }

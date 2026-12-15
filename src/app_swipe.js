@@ -33,7 +33,7 @@ function plLinks(a){ const ps=(a.places||[]).filter(id=>zById(id)); if(!ps.lengt
   return `<span class="plinks">${ps.map(id=>`<a href="#place/${id}" data-go="place/${id}">${S.stamp[id]?ic('stamp',11):ic('pin',11)}${esc(T(zById(id).t).replace(/\s*\(.*\)$/,''))}</a>`).join('')}</span>`; }
 function compactActs(d, max, noLinks){ const n=now(), nx=nextAct(); const acts=max?d.acts.filter(a=>{ const at=actTime(a,d); return !at||at>n; }).slice(0,max):d.acts;
   return `<div class="alist">${acts.map(a=>{ const at=actTime(a,d), past=at&&at<n, isN=nx&&nx.a.id===a.id;
-    return `<div class="arow ${past?'past':''} ${isN?'next':''}" data-go="day/${d.n}"><span class="t mono">${at?fmtT(at):'—'}${a.ap&&at?'<sup>±</sup>':''}</span><span class="d">${esc(T(a.title))}${a.opt?` <span class="tag opt">${u('optional')}</span>`:''}${max||noLinks?'':plLinks(a)}</span></div>`; }).join('')||`<div class="empty small">${T(L('Tiada aktiviti bermasa lagi hari ini','No more timed activities today'))}</div>`}</div>`; }
+    return `<div class="arow ${past?'past':''} ${isN?'next':''}" data-go="day/${d.n}"><span class="t mono">${at?fmtT(at):'—'}${a.ap&&at?'<sup>±</sup>':''}${t2(at)}</span><span class="d">${esc(T(a.title))}${a.opt?` <span class="tag opt">${u('optional')}</span>`:''}${max||noLinks?'':plLinks(a)}</span></div>`; }).join('')||`<div class="empty small">${T(L('Tiada aktiviti bermasa lagi hari ini','No more timed activities today'))}</div>`}</div>`; }
 
 /* ================= HARI INI ================= */
 VIEWS.home = () => {
@@ -69,7 +69,7 @@ VIEWS.home = () => {
   pages.forEach((x,i)=>pages[i]=x.replace(/home\|JIDX/g,'home|'+(pages.length-1)));
   const hs=Math.min(window.__homeIdx||0, pages.length-1);
   SW.home={on:(i)=>{ window.__homeIdx=i; setDots('home',pages.length,i); const l=$('#lbl-home'); if(l) l.textContent=labels[i]||''; }};
-  return swiper('home', pages, hs) + (pages.length>1?swNav('home', labels[hs]):'');
+  return tzToggle() + swiper('home', pages, hs) + (pages.length>1?swNav('home', labels[hs]):'');
 };
 function dayPreview(d, tag){ const city=dayCity(d), w=wxFor(city,d.date);
   return `<div class="dayhead"><div class="row"><span class="lbl">${tag} · ${T(L('HARI','DAY'))} ${d.n}</span><div class="spacer"></div><span class="lbl">${fmtDs(d.date).toUpperCase()}</span></div><div class="dh-t sf">${esc(T(d.t))}</div><div class="small">${esc(T(d.route))}</div></div>
@@ -91,7 +91,7 @@ VIEWS.plan = (r) => {
   SW.plan={on:(i)=>{ S.planIdx=i; save(); const day=i?Math.ceil(i/3):0, sub=i?(i-1)%3:-1;
     setDots('plan', day?3:1, day?sub:0); const l=$('#lbl-plan'); if(l) l.textContent = day? `${T(L('Hari','Day'))} ${day} · ${T(DAY_SUB[sub])}` : T(L('Gambaran trip','Trip overview'));
     $$('.dstrip .dsc').forEach(c=>c.classList.toggle('on', +c.dataset.d===day)); stripChip($(`.dstrip .dsc[data-d="${day}"]`)); }};
-  return `<div class="dstrip">${[0,...DAYS.map(d=>d.n)].map(n=>`<button class="dsc ${n===st.n&&n?'today':''}" data-d="${n}" data-swgo="plan|${n?planIndexForDay(n):0}">${n?`<b class="mono">${n}</b><span>${fmtDs(DAYS[n-1].date)}</span>`:`${ic('plane',16)}<span>Trip</span>`}</button>`).join('')}</div>
+  return `${tzToggle()}<div class="dstrip">${[0,...DAYS.map(d=>d.n)].map(n=>`<button class="dsc ${n===st.n&&n?'today':''}" data-d="${n}" data-swgo="plan|${n?planIndexForDay(n):0}">${n?`<b class="mono">${n}</b><span>${fmtDs(DAYS[n-1].date)}</span>`:`${ic('plane',16)}<span>Trip</span>`}</button>`).join('')}</div>
    ${swiper('plan', pages, start)}${swNav('plan')}`;
 };
 VIEWS.day = (r) => VIEWS.plan(r);

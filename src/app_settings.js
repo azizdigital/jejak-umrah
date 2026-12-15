@@ -26,6 +26,7 @@ VIEWS.settings = () => {
    ${sec(T(L('Bunyi & animasi','Sound & motion')))}
    <div class="card"><label class="swrow"><span>${T(L('Bunyi kesan kecil (kuiz, cop, lencana, tasbih)','Small sound effects (quiz, stamps, badges, tasbih)'))}<br><span class="small muted">${T(L('Mati secara lalai. Tiada fail audio — dijana dalam telefon.','Off by default. No audio files — generated on the phone.'))}</span></span><input type="checkbox" id="sndOn" ${S.sound?'checked':''}></label>
     <div class="small muted" style="margin-top:6px">${T(L('Animasi mengikut tetapan telefon: jika "Kurangkan gerakan" dihidupkan, animasi & konfeti dimatikan.','Animations follow your phone: with "Reduce motion" on, animations & confetti are switched off.'))}</div></div>
+   ${F('doa')?`${sec(T(L('Mesej Kiriman doa','Prayer-request message')))}${doaTplCard()}`:''}
    ${sec(T(L('Kongsi app','Share the app')))}
    ${F('qr')?'':'<!--'}<div class="card row qrrow" data-go="kongsi"><span class="ti">${ic('qr',22)}</span><div style="flex:1"><b>${T(L('Kod QR untuk jemaah lain','QR code for other pilgrims'))}</b><div class="small muted">${T(L(`Imbas untuk buka & pasang ${APP_NAME}`,`Scan to open & install ${APP_NAME}`))}</div></div>${ic('chev',18)}</div>${F('qr')?'':'-->'}
    ${sec(T(L('Rombongan','Group')))}
@@ -42,7 +43,7 @@ VIEWS.settings = () => {
     <p>${T(L('Fon: Fraunces, Source Sans 3, IBM Plex Mono, Amiri — SIL Open Font License 1.1.','Fonts: Fraunces, Source Sans 3, IBM Plex Mono, Amiri — SIL Open Font License 1.1.'))}</p>
     <p>${T(L('Penjana kod QR: qrcode-generator oleh Kazuhiko Arase — MIT License. "QR Code" ialah tanda dagangan berdaftar DENSO WAVE INCORPORATED.','QR code generator: qrcode-generator by Kazuhiko Arase — MIT License. "QR Code" is a registered trademark of DENSO WAVE INCORPORATED.'))}</p>
     <p>${T(L('Cuaca: Open-Meteo.com (CC BY 4.0). Waktu solat dikira dalam app (Umm al-Qura / JAKIM, anggaran).','Weather: Open-Meteo.com (CC BY 4.0). Prayer times calculated in-app (Umm al-Qura / JAKIM, approximate).'))}</p>
-    <p>${T(L(`Jadual rombongan disediakan oleh ${esc(AGENCY.name||'agensi anda')}. Kandungan agama ialah ringkasan, bukan fatwa — rujuk ustaz/mutawwif.`,`Group schedule provided by ${esc(AGENCY.name||'your agency')}. Religious content is a summary, not a fatwa — ask your ustaz/mutawwif.`))}</p></div>
+    <p>${T(L(`Jadual berdasarkan maklumat agensi pelancongan${AGENCY.name?` (${esc(AGENCY.name)})`:''}. Kandungan agama ialah ringkasan, bukan fatwa — rujuk ustaz/mutawwif.`,`Schedule based on information from the travel agency${AGENCY.name?` (${esc(AGENCY.name)})`:''}. Religious content is a summary, not a fatwa — ask your ustaz/mutawwif.`))}</p></div>
    ${footer()}`; };
 
 document.addEventListener('click', e=>{
