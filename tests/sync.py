@@ -36,7 +36,7 @@ async def main():
       await A.evaluate("""S.family[0].n='Aziz'; S.family[1].n='Siti'; S.family[2].n='Umar'; S.check={c1:true,c2:true}; S.money.push({amt:50,cur:'SAR',cat:'food',who:0,note:'kurma',at:'2026-12-28T05:00:00.000Z'});
         S.gifts.push({w:'Mak',i:'Sejadah',ok:false}); S.doa.m='BOXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'; S.doa.at='2026-12-10T00:00:00.000Z'; S.doa.it={d1:{t:'doakan saya',n:'Ali'}}; save();""")
       # dokumen di iPhone
-      await A.evaluate("location.hash='#vault'"); await A.wait_for_selector('#vtPinNew'); await A.fill('#vtPinNew','111111'); await A.fill('#vtPinNew2','111111'); await A.click('#vtCreate'); await A.wait_for_selector('.vtbar')
+      await A.evaluate("location.hash='#vault'"); await A.wait_for_selector('#vtPinNew'); await A.wait_for_timeout(600); await A.fill('#vtPinNew','111111'); await A.fill('#vtPinNew2','111111'); await A.click('#vtCreate'); await A.wait_for_selector('.vtbar')
       await A.click('[data-vtadd="0"]'); await A.click('[data-vttype="passport"]'); await A.fill('#vtExp','2031-01-01'); await A.set_input_files('[data-vtfile="img"]', f'{FX}/passport.jpg'); await A.wait_for_function("VT.add.pages.length==1"); await A.click('#vtSave'); await A.wait_for_function("VT.idx.docs.length==1")
       f1=await send(A); check(open(f1,'rb').read().startswith(b'JEJAKSYNC1\n') and b'kurma' not in open(f1,'rb').read(), 'fail sync tersulit')
       check(await A.evaluate("SY.pass")==PW, 'kata laluan keluarga diingat di iPhone')

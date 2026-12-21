@@ -77,7 +77,9 @@ async def main():
       await pg.fill('#vtPinIn','123456'); await pg.wait_for_selector('.vtbar'); check(await pg.evaluate("VT.idx.docs.length")==3, 'PIN betul buka semula 3 dokumen')
       # auto kunci bila app ke latar belakang
       await pg.evaluate("VT.hiddenAt=Date.now()-120000; Object.defineProperty(document,'hidden',{value:false,configurable:true}); document.dispatchEvent(new Event('visibilitychange'))")
-      check(await pg.evaluate("!VT.key") and await pg.query_selector('#vtPinIn') is not None, 'terkunci sendiri selepas app di latar belakang')
+      try: await pg.wait_for_function("!VT.key && !!document.querySelector('#vtPinIn')", timeout=8000); locked=True
+      except Exception: locked=False; print('   state:', await pg.evaluate("({key:!!VT.key, hash:location.hash, pin:!!document.querySelector('#vtPinIn')})"))
+      check(locked, 'terkunci sendiri selepas app di latar belakang')
       # telefon isteri: terima
       ctx2,pg2,errs2=await newpage(b)
       await pg2.evaluate("S.family[0].n='Aziz'; S.family[1].n='Siti'; S.family[2].n='Umar'; save(); render()")
