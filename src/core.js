@@ -1,5 +1,5 @@
 /* ============ JEJAK UMRAH — TERAS: keadaan, bahasa, laluan, ikon, masa ============ */
-const APP_VER = '3.1.2';
+const APP_VER = '3.2';
 /* identiti app (satu tempat): kunci simpanan Jejak Umrah dikekalkan supaya data jemaah sedia ada (v1.x) tidak hilang */
 const KEY = 'jejakUmrah.v1', LSP = 'jejakUmrah.', APP_SLUG = 'jejak-umrah', APP_URL = 'https://azizdigital.github.io/jejak-umrah/';
 const $ = (s, r=document) => r.querySelector(s);
@@ -13,7 +13,7 @@ const DEF = {lang:'bm', theme:'manuskrip', tzMode:'auto',
   check:{}, custom:[], profile:{m:true,f:false,k:false,o:false},
   depart:'', trip:{order:'mk', dates:{}, days:null, dobi:true}, fin:{}, ck:{}, tripId:'',
   times:{}, todo:{}, stamp:{}, mission:{}, quiz:{}, kidView:false,
-  contacts:{}, myContacts:[], meet:[], lostPhones:'', money:[], rate:1.10, doaTpl:'', budget:{tier:'mid', ad:null, kd:null, ov:{}}, gifts:[], titip:[], hotelNote:{},
+  contacts:{}, myContacts:[], meet:[], lostPhones:'', money:[], rate:1.10, doaTpl:'', budget:{tier:'mid', ad:null, kd:null, ov:{}}, vaultExp:[], gifts:[], titip:[], hotelNote:{},
   wx:{}, remind:true, seen:{}, sound:false, journal:{}, zikir:{}, til:{p:{}, remote:{}, tab:0}, doa:{m:'', nm:'', it:{}, mk:{}, dl:{}, q:[], at:'', pl:'', tab:'belum'}};
 /* v3.0 (direct, tanpa kod rombongan): telefon yang pernah guna versi lama direset SEKALI — semua data app dipadam
    kecuali peti Kiriman doa (kunci peti + doa yang sudah masuk), supaya pautan doa yang sudah dikongsi terus berfungsi. */
@@ -171,7 +171,7 @@ let FORCED=null; // laluan dalaman jika hash tidak boleh ditukar (cth dalam bing
 function route(){ const h=(FORCED || (location.hash||'#home').slice(1)).split('/'); return {v:h[0]||'home', a:decodeURIComponent(h[1]||''), b:decodeURIComponent(h[2]||'')}; }
 function go(h){ FORCED=null; if(location.hash==='#'+h){ render(); return; } try{ location.hash = h; }catch(e){} setTimeout(()=>{ if(location.hash!=='#'+h){ FORCED=h; render(); } },80); }
 const VIEWS = {};
-const TITLES = {budget:'more', doa:'more', loc:'home', keluarga:'settings', home:'home', plan:'plan', day:'plan', places:'places', place:'places', check:'check', kids:'kids', more:'more', settings:'settings', contacts:'more', hotel:'more', money:'more', meet:'more', lost:'more', weather:'more', remind:'more', gifts:'more', titip:'more', atlas:'places', flight:'plan', tu:'more', tilawah:'tilawah'};
+const TITLES = {vault:'more', budget:'more', doa:'more', loc:'home', keluarga:'settings', home:'home', plan:'plan', day:'plan', places:'places', place:'places', check:'check', kids:'kids', more:'more', settings:'settings', contacts:'more', hotel:'more', money:'more', meet:'more', lost:'more', weather:'more', remind:'more', gifts:'more', titip:'more', atlas:'places', flight:'plan', tu:'more', tilawah:'tilawah'};
 const ROOTS = ['home','plan','places','check','tilawah','kids','more'];
 /* versi direct: semua ciri sentiasa ON (Tilawah, peta laluan, kiraan detik, pengajaran, jurnal, tasbih, kad kongsi, QR, animasi, Saya di sini, Kiriman doa) */
 const FEAT_KEYS = ['til','route','cd','lesson','jurnal','tasbih','card','qr','fx','loc','doa'];

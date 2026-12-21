@@ -888,3 +888,43 @@ main:not(.fit) .til-who{margin-bottom:6px}
 .bedit input[inputmode]{font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx)}
 .bedit .swrow,.bedit .small,.bedit .mini{grid-column:1/-1}
 .bedit label.swrow{flex-direction:row;justify-content:space-between;align-items:center;font-size:13.5px;color:var(--tx)}.bedit label.swrow input{width:22px;height:22px}
+
+/* ---------- SIMPANAN DOKUMEN ---------- */
+.vtgate{text-align:center;padding:22px 16px}
+.vtlock{width:64px;height:64px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;background:color-mix(in srgb,var(--green) 12%,transparent);color:var(--green)}
+.vtpin{display:block;width:100%;max-width:240px;margin:10px auto;text-align:center;font-size:26px;letter-spacing:.5em;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--tx);font-family:inherit}
+.vterr{color:var(--bad,#b3412e);font-size:13px;min-height:18px;margin:6px 0}
+.vtnote{display:flex;gap:6px;align-items:flex-start;margin:10px 2px}
+.vtbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 6px}
+.vtgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.vtcard{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
+.vtcard.sel{outline:3px solid var(--green);outline-offset:-1px}
+.vtthumb{position:relative;aspect-ratio:1.58;background:#ece5d6 center/cover no-repeat;display:grid;place-items:center}
+.vtthumb.sm{width:74px;aspect-ratio:1.4;border-radius:8px}
+.vtpdf{font-weight:800;font-size:13px;color:#fff;background:#b3412e;border-radius:6px;padding:3px 8px}
+.vtmeta{padding:8px 10px;display:flex;flex-direction:column;gap:2px}.vtmeta b{font-size:13.5px}
+.vtst{font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;align-self:flex-start;margin-top:3px}
+.vtst.bad{background:#f6dcd6;color:#8f2b1b}.vtst.warn{background:#f7ebc9;color:#7a5a08}
+.vtcheck{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid var(--green);display:grid;place-items:center;color:var(--green)}
+.vtempty{grid-column:1/-1;border:1.5px dashed var(--line);border-radius:14px;background:transparent;color:var(--tx2);padding:16px;display:flex;gap:8px;align-items:center;justify-content:center;font:inherit;cursor:pointer}
+.vtin{display:block;width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--tx);margin:8px 0}
+.vtlbl{display:block;margin-top:8px}
+.vtpgs{display:flex;flex-direction:column;gap:8px;margin:6px 0}
+.vtpg{display:flex;align-items:center;gap:10px}.vtpg span{flex:1}
+.vtsrc{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.lrow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 2px;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;color:var(--tx);text-align:left;cursor:pointer}
+.clist .lrow:last-child{border-bottom:0}.lrow:disabled{opacity:.45;cursor:default}.lrow>svg{flex:none;color:var(--green)}
+.lrow.danger b,.lrow.danger>svg{color:var(--bad,#b3412e)}
+.vtbar .btn{flex:1 1 auto}.vtbar #vtLockBtn{flex:0 0 auto}
+#vtView{position:fixed;inset:0;z-index:300;background:#fff;color:#111;display:none;flex-direction:column}
+#vtView.on{display:flex}
+.vtvtop{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;border-bottom:1px solid #e6e1d6}
+.vtvt{flex:1;display:flex;flex-direction:column;min-width:0}.vtvt b{font-size:15px}.vtvt span{font-size:12px;color:#666}
+.vtvbtn{width:44px;height:44px;border-radius:50%;border:1px solid #ddd;background:#fff;color:#111;font-size:24px;display:grid;place-items:center;cursor:pointer}
+.vtvbtn:disabled{opacity:.3}
+.vtvimg{flex:1;display:grid;place-items:center;padding:12px;overflow:auto;touch-action:pinch-zoom}
+.vtvimg img{max-width:100%;max-height:100%;object-fit:contain}
+.vtvpdf{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;color:#444}
+.vtvbot{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid #e6e1d6;color:#555}
+body.vtviewing{overflow:hidden}
+.vtpin::placeholder{letter-spacing:.05em;font-size:16px}

@@ -18,6 +18,7 @@
     "app_kids.js",
     "app_more.js",
     "app_budget.js",
+    "app_vault.js",
     "app_settings.js",
     "app_check.js",
     "app_ckmode.js",

@@ -11,6 +11,7 @@ VIEWS.more = () => { const tiles=[
   ['lost','alert',L('Kad "Saya sesat"','"I\'m lost" card'),L('Untuk anak — tunjuk kepada petugas','For children — show to staff')],
   ['money','wallet',L('Belanja & riyal','Spending & riyal'),L('Rekod & penukar RM/SAR','Log & RM/SAR converter')],
   ['budget','wallet',L('Budget Makkah & Madinah','Makkah & Madinah budget'),L('Cadangan wang saku & banding belanja','Suggested pocket money vs spending')],
+  ['vault','lock',L('Simpanan dokumen','Document vault'),L('IC, pasport, surat beranak · tersulit','IC, passport, birth cert · encrypted')],
   ['weather','cloud',L(`Cuaca ${DAYS.length} hari`,`${DAYS.length}-day weather`),L('& pakaian sesuai','& what to wear')],
   ['remind','bell',L('Peringatan & kalendar','Reminders & calendar'),L('Masukkan jadual ke kalendar telefon','Add the schedule to your phone calendar')],
   ['gifts','gift',L('Ole-ole & doa titipan','Souvenirs & prayer requests'),L('Siapa nak apa, siapa minta didoakan','Who wants what, who asked for prayers')],
@@ -127,7 +128,7 @@ VIEWS.weather = () => { after(()=>wxRefresh(DAYS.map(dayCity)));
 function icsEsc(s){ return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n'); }
 function icsFold(l){ const out=[]; let s=l; while(s.length>73){ out.push(s.slice(0,73)); s=' '+s.slice(73); } out.push(s); return out.join('\r\n'); }
 const icsDT = d => d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
-function buildICS(){ const L1=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Jejak Umrah//BM','CALSCALE:GREGORIAN','METHOD:PUBLISH',`X-WR-CALNAME:${icsEsc(APP_NAME+(AGENCY.short&&AGENCY.short!==APP_NAME?' · '+AGENCY.short:''))}`];
+function buildICS(){ const L1=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Jejak Umrah//BM','CALSCALE:GREGORIAN','METHOD:PUBLISH',`X-WR-CALNAME:${icsEsc(APP_NAME)}`];
   const stamp=icsDT(new Date());
   allActs().filter(x=>x.at).forEach(({a,d,at})=>{ const fl=a.fl?flightById(a.fl):null;
     let end=new Date(at.getTime()+60*60000);
