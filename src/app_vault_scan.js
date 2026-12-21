@@ -88,6 +88,8 @@ function scExtract(rd){ const text=scFixDigits(rd.text||''), U=text.toUpperCase(
     if(!F.exp){ const ex=scLab(lines, /TARIKH TAMAT|DATE OF EXPIRY|EXPIRY|VALID UNTIL|SAH SEHINGGA/, {date:true}); if(ex) F.exp=ex; else if(type==='visa' && dates.length) F.exp=[...dates].sort().pop(); }
     if(!F.name){ const n=scLab(lines, /\bNAMA\b|\bNAME\b|SURNAME/, {ok:scNameOk}); if(n) F.name=n; }
     if(F.name && F.name.split(' ').length<2){ const n=scLab(lines, /\bNAMA\b|\bNAME\b/, {ok:scNameOk}); if(n) F.name=n; }
+    if(!F.name || F.name.split(' ').length<2){ const c=lines.map(l=>scNameOk(l)).filter(Boolean).filter(n=>!/^(MALAYSIA|KERAJAAN|GOVERNMENT|REPUBLIC)\b/.test(n));
+      const n=c.find(x=>/\b(BIN|BINTI|BT|BTE|A\/L|A\/P)\b/.test(x)) || (F.ic ? '' : ''); if(n) F.name=n; }
     if(type==='visa' && !F.no){ const v=scLab(lines, /VISA (NO|NUMBER)|NO\.? VISA/); if(v) F.no=v.split(/\s+/)[0]; } }
   else {
     const nm = type==='marriage' ? '' : scLab(lines, type==='adopt' ? /NAMA (ANAK|KANAK-KANAK)|NAME OF CHILD|\bNAMA\b|\bNAME\b/ : /\bNAMA\b(?!.*\b(BAPA|IBU|SUAMI|ISTERI)\b)|\bNAME\b(?!.*\b(FATHER|MOTHER)\b)/, {ok:scNameOk});

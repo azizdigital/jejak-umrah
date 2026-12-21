@@ -57,9 +57,16 @@ const mrzAlpha = s => s.replace(/0/g,'O').replace(/1/g,'I').replace(/5/g,'S').re
 function mrzDate(s, future){ if(!/^\d{6}$/.test(s)) return ''; const yy=+s.slice(0,2), cy=now().getFullYear()%100; const y = future ? 2000+yy : (yy>cy ? 1900+yy : 2000+yy);
   const m=s.slice(2,4), d=s.slice(4,6); if(+m<1||+m>12||+d<1||+d>31) return ''; return `${y}-${m}-${d}`; }
 function mrzParse(text){
-  const lines=String(text||'').toUpperCase().split(/\n/).map(l=>l.replace(/[\s«]/g,'').replace(/[^A-Z0-9<]/g,'<')).filter(l=>l.length>=30 && /<</.test(l));
+  const all=String(text||'').toUpperCase().split(/\n/).map(l=>l.replace(/[\s«]/g,'').replace(/[^A-Z0-9<]/g,'<')).filter(l=>l.length>=28);
+  const lines=all.filter(l=>/<</.test(l) || /([KLCEX])\1{3,}$/.test(l) || /^.{0,4}MYS/.test(l));
   if(!lines.length) return null;
-  let l1=lines.find(l=>/^[PV][A-Z<]/.test(l)) || '', l2=lines.filter(l=>l!==l1).sort((a,b)=>(b.match(/\d/g)||[]).length-(a.match(/\d/g)||[]).length)[0] || '';
+  const nd=l=>(l.match(/\d/g)||[]).length;
+  let l2=[...lines].sort((a,b)=>nd(b)-nd(a))[0] || '';
+  if(nd(l2)<8) return null;
+  // baris 1: huruf (nama), sedikit digit; betulkan permulaan jika 'P<' tersalah baca (cth. 'FK', 'PK', 'R<')
+  let l1=lines.filter(l=>l!==l2 && nd(l)<=3).sort((a,b)=>(/MYS/.test(b.slice(0,8))?1:0)-(/MYS/.test(a.slice(0,8))?1:0) || b.length-a.length)[0] || '';
+  if(l1){ const k=l1.slice(0,8).search(/MYS|SAU|[A-Z]{3}(?=[A-Z]+<)/); const i=l1.slice(0,8).indexOf('MYS');
+    if(i>=1 && i<=5) l1=(/^V/.test(l1)?'V<':'P<')+l1.slice(i); else if(!/^[PV]/.test(l1)) l1='P'+l1.slice(1); }
   if(!l2) return null; l2=(l2+'<'.repeat(44)).slice(0,44); l1=(l1+'<'.repeat(44)).slice(0,44);
   const no=l2.slice(0,9).replace(/O/g,'0'), noC=mrzNum(l2[9]), nat=mrzAlpha(l2.slice(10,13)), dob=mrzNum(l2.slice(13,19)), dobC=mrzNum(l2[19]), sex=l2[20], ex=mrzNum(l2.slice(21,27)), exC=mrzNum(l2[27]), pn=l2.slice(28,42);
   const ok={no:mrzCheck(no)===noC, dob:mrzCheck(dob)===dobC, exp:mrzCheck(ex)===exC};
