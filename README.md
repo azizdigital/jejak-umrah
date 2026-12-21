@@ -54,3 +54,6 @@ Lagi › Sync peranti. Manual melalui AirDrop / WhatsApp / Files — tiada pelay
 - Gabung ikut item: setiap laluan data (`check.x`, item belanja, `budget.ov.x` …) ada masa ubah (`jejakUmrah.sync`); yang terbaru menang, padam diselaraskan dengan tanda padam.
 - Perubahan automatik semasa app dibuka tidak diberi masa; data sebelum v3.2 ditanda masa 1 supaya menang ke atas peranti baru.
 - Tidak disync: bahasa, tema, "siapa saya" (`me`), cuaca, baris gilir doa. Peti Kiriman doa: jika berbeza, peti yang dibuat dahulu digunakan (peti lain disimpan dalam `doaOld`).
+
+## Imbas dokumen — isi auto (v3.3)
+Simpanan dokumen › Imbas dokumen / Pilih banyak gambar. Setiap gambar: potong tepi kad auto (latar rata), OCR, kenal jenis (IC depan/belakang, pasport/visa MRZ, surat beranak, pengangkatan, nikah, vaksin, insurans, tiket), keluarkan butiran (nama, no. IC, alamat, tarikh/negeri lahir dari no. IC, jantina, ibu bapa, no. daftar, tarikh luput…), gambar wajah (IC & pasport), padan pemilik (no. IC → nama → profil kosong ikut jantina/umur). Senarai semakan sebelum simpan. Profil keluarga diisi jika kosong; jika bercanggah, ditanya. Borang sunting ada "Isi auto dari gambar". Cip MyKad/pasport tidak boleh dibaca oleh app web di iPhone.

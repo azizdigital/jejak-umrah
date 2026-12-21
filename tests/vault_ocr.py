@@ -19,7 +19,7 @@ async def main():
       await pg.goto(f'{url}?now={now.replace("+","%2B")}#vault'); await login(pg)
       await pg.evaluate("S.family[0].n='Aziz'; S.family[1].n='Siti'; S.family[2].n='Umar'; save(); render()")
       await pg.wait_for_selector('#vtPinNew'); await pg.fill('#vtPinNew','123456'); await pg.fill('#vtPinNew2','123456'); await pg.click('#vtCreate'); await pg.wait_for_selector('.vtbar')
-      await pg.click('[data-vtadd="0"]'); await pg.click('[data-vttype="passport"]')
+      await pg.click('[data-vtadd="0"] >> nth=0'); await pg.click('[data-vtmanual]'); await pg.click('[data-vttype="passport"]')
       await pg.set_input_files('[data-vtfile="cam"]', f'{FX}/passport_mrz.jpg'); await pg.wait_for_function("VT.add.pages.length==1"); await pg.click('#vtSave')
       await pg.wait_for_function("VT.idx.docs[0] && VT.idx.docs[0].ocr && VT.idx.docs[0].ocr.pages && Object.keys(VT.idx.docs[0].ocr.pages).length==1", timeout=180000)
       f=await pg.evaluate("VT.idx.docs[0].ocr.f||{}"); print('   MRZ:', f)
@@ -30,7 +30,7 @@ async def main():
       check('AZIZ' in (f.get('nama') or ''), f"MRZ: nama ({f.get('nama')})")
       await pg.wait_for_selector('.vtst.bad'); check(True, 'amaran 6 bulan muncul selepas tarikh diisi auto')
       # IC Siti
-      await pg.click('[data-vtadd="1"]'); await pg.set_input_files('[data-vtfile="img"]', f'{FX}/ic_text.jpg'); await pg.wait_for_function("VT.add.pages.length==1"); await pg.click('#vtSave')
+      await pg.click('[data-vtadd="1"] >> nth=0'); await pg.click('[data-vtmanual]'); await pg.set_input_files('[data-vtfile="img"]', f'{FX}/ic_text.jpg'); await pg.wait_for_function("VT.add.pages.length==1"); await pg.click('#vtSave')
       await pg.wait_for_function("VT.idx.docs[1] && VT.idx.docs[1].ocr && VT.idx.docs[1].ocr.nums", timeout=120000)
       nums=await pg.evaluate("VT.idx.docs[1].ocr.nums.map(n=>n.v)"); check('880315-14-5678' in nums, f'nombor IC dijumpai ({nums})')
       # carian
@@ -43,7 +43,7 @@ async def main():
       # helaian teks: salin nombor & semua
       await pg.click('.vtcard >> nth=0'); await pg.wait_for_selector('#vtvText'); await pg.click('#vtvText'); await pg.wait_for_selector('[data-vtcopy]')
       await pg.click('[data-vtcopy="A12345678"]'); clip=await pg.evaluate("navigator.clipboard.readText()"); check(clip=='A12345678', 'tekan nombor → disalin')
-      await pg.click('#vtCopyAll'); clip=await pg.evaluate("navigator.clipboard.readText()"); check('PASPORT' in clip.upper(), 'Salin semua teks')
+      await pg.evaluate("document.querySelectorAll('#modal details').forEach(d=>d.open=true)"); await pg.click('#vtCopyAll'); clip=await pg.evaluate("navigator.clipboard.readText()"); check('PASPORT' in clip.upper(), 'Salin semua teks')
       await pg.fill('#vtOcrTxt','Teks dibetulkan 990101-01-1234'); await pg.click('#vtOcrSave'); await pg.wait_for_timeout(300)
       check(await pg.evaluate("VT.idx.docs[0].ocr.edited && VT.idx.docs[0].ocr.nums.some(n=>n.v==='990101-01-1234')"), 'pembetulan teks disimpan & nombor dikira semula')
       raw=await pg.evaluate("""(async()=>{ const db=await vtDb(); const all=await new Promise(r=>{const q=db.transaction('kv').objectStore('kv').getAll(); q.onsuccess=()=>r(q.result)}); return all.some(v=>v&&v.ct&&new TextDecoder().decode(v.ct).includes('A12345678')) || JSON.stringify(localStorage).includes('A12345678'); })()""")

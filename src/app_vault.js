@@ -105,6 +105,8 @@ VIEWS.vault = () => {
    <div class="vtbar">${VT.selMode
       ? `<span class="small"><b>${VT.sel.size}</b> ${T(L('dipilih','selected'))}</span><button class="btn sm" id="vtPdf" ${VT.sel.size?'':'disabled'}>${ic('dl',15)} ${T(L('Buat PDF untuk cetak','Make PDF to print'))}</button><button class="btn ghost sm" id="vtSelOff">${T(L('Batal','Cancel'))}</button>`
       : `<button class="btn sm" id="vtSelOn" ${docs.length?'':'disabled'}>${ic('dl',15)} ${T(L('Cetak / PDF','Print / PDF'))}</button><button class="btn ghost sm" id="vtShare" ${docs.length?'':'disabled'}>${ic('refresh',15)} ${T(L('Sync / kongsi','Sync / share'))}</button><button class="btn ghost sm" id="vtLockBtn" aria-label="${T(L('Kunci','Lock'))}">${ic('lock',15)}</button>`}</div>
+   <div class="scrow"><label class="btn">${ic('target',16)} ${T(L('Imbas dokumen','Scan document'))}<input type="file" accept="image/*" capture="environment" data-scfiles="" hidden></label><label class="btn ghost">${ic('up',16)} ${T(L('Pilih banyak gambar','Pick many photos'))}<input type="file" accept="image/*" multiple data-scfiles="" hidden></label></div>
+   <div class="small muted" style="margin:-2px 2px 6px">${T(L('App baca sendiri: jenis dokumen, milik siapa, nama, no. IC, alamat, tarikh lahir, tarikh luput & gambar wajah.','The app reads the document type, owner, name, IC no., address, date of birth, expiry & face photo by itself.'))}</div>
    ${docs.length?`<div class="vtsearch">${ic('target',16)}<input id="vtSearch" type="search" placeholder="${T(L('Cari nama, nombor atau teks dalam dokumen','Search names, numbers or text in documents'))}" value="${esc(VT.q||'')}" autocomplete="off"></div>`:''}
    <div id="ocrBadge" class="ocrbadge small" hidden></div>
    ${people}
@@ -122,7 +124,7 @@ VIEWS.vault = () => {
 function vtCard(d){ const ty=vtType(d.type), st=vtExpState(d.exp,d.type), on=VT.sel.has(d.id);
   return `<div class="vtcard ${on?'sel':''}" data-vtdoc="${d.id}" role="button" tabindex="0" aria-label="${esc(vtDocTitle(d))}">
     <div class="vtthumb" data-vtthumb="${d.pages[0]?d.pages[0].id:''}" data-mime="${d.pages[0]?d.pages[0].mime:''}">${d.pages[0]&&d.pages[0].mime==='application/pdf'?`<span class="vtpdf">PDF</span>`:''}</div>
-    <div class="vtmeta"><b>${esc(d.type==='other'&&d.label?d.label:T(ty.t))}</b><span class="small muted">${d.pages.length} ${T(L('halaman','page(s)'))}${d.exp?` · ${T(L('luput','exp.'))} ${fmtD(d.exp,false)}`:''}</span>${st&&st.c!=='ok'?`<span class="vtst ${st.c}">${esc(T(st.t))}</span>`:''}</div>
+    <div class="vtmeta"><b>${esc(d.type==='other'&&d.label?d.label:T(ty.t))}</b>${(d.data||[]).find(f=>f.k==='ic'||f.k==='pp')?`<span class="small vtno">${esc((d.data.find(f=>f.k==='ic')||d.data.find(f=>f.k==='pp')).v)}</span>`:''}<span class="small muted">${d.pages.length} ${T(L('halaman','page(s)'))}${d.exp?` · ${T(L('luput','exp.'))} ${fmtD(d.exp,false)}`:''}</span>${st&&st.c!=='ok'?`<span class="vtst ${st.c}">${esc(T(st.t))}</span>`:''}</div>
     ${VT.selMode?`<span class="vtcheck">${on?ic('check',16):''}</span>`:''}</div>`; }
 
 /* gate: cipta PIN / masukkan PIN */
@@ -130,14 +132,15 @@ async function vtGateFill(){ const box=$('#vtGateBody'); if(!box) return; const 
   const wait = m && m.until && Date.now()<m.until ? Math.ceil((m.until-Date.now())/1000) : 0;
   box.innerHTML = m ? `<b>${T(L('Masukkan PIN','Enter PIN'))}</b>${vtPinPad('vtPinIn')}<div class="vterr" id="vtErr">${wait?T(L(`Terlalu banyak cubaan. Cuba lagi dalam ${wait} saat.`,`Too many attempts. Try again in ${wait} s.`)):''}</div>`
     : `<b>${T(L('Cipta PIN 6 digit','Create a 6-digit PIN'))}</b><div class="small muted">${T(L('PIN ini untuk telefon ini sahaja. Isteri cipta PIN sendiri di telefonnya.','This PIN is for this phone only. Your spouse sets her own on her phone.'))}</div>${vtPinPad('vtPinNew')}${vtPinPad('vtPinNew2', T(L('Ulang PIN','Repeat PIN')))}<button class="btn block" id="vtCreate">${ic('lock',16)} ${T(L('Cipta simpanan','Create vault'))}</button><div class="vterr" id="vtErr"></div>`;
-  const f=box.querySelector('input'); if(f) setTimeout(()=>f.focus(),50); }
+  VT.gv=VT.gv||{}; box.querySelectorAll('#vtPinNew,#vtPinNew2').forEach(el=>{ if(VT.gv[el.id]) el.value=VT.gv[el.id]; el.addEventListener('input',()=>{ VT.gv[el.id]=el.value; }); });
+  const f=box.querySelector('input'); if(f && !f.value) setTimeout(()=>f.focus(),50); }
 function vtPinPad(id, ph){ return `<input id="${id}" class="vtpin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="${ph||'••••••'}" aria-label="${ph||'PIN'}">`; }
 const vtPinOk = p => /^\d{6}$/.test(p);
 
 /* tambah / sunting dokumen */
 function vtAddSheet(who, docId){ const d = docId ? VT.idx.docs.find(x=>x.id===docId) : null;
-  VT.add = d ? {id:d.id, who:String(d.who), type:d.type, label:d.label||'', exp:d.exp||'', note:d.note||'', pages:d.pages.map(p=>Object.assign({},p)), isNew:false}
-             : {id:'d'+Date.now().toString(36)+Array.from(vtRand(3)).map(x=>x.toString(16)).join(''), who:String(who), type:'ic', label:'', exp:'', note:'', pages:[], isNew:true};
+  VT.add = d ? {id:d.id, who:String(d.who), type:d.type, label:d.label||'', exp:d.exp||'', note:d.note||'', pages:d.pages.map(p=>Object.assign({},p)), data:(d.data||[]).map(x=>Object.assign({},x)), face:d.face||null, isNew:false}
+             : {id:'d'+Date.now().toString(36)+Array.from(vtRand(3)).map(x=>x.toString(16)).join(''), who:String(who), type:'ic', label:'', exp:'', note:'', pages:[], data:[], face:null, isNew:true};
   vtAddRender(); vtGc().catch(()=>{}); }
 function vtAddRender(){ const a=VT.add, ty=vtType(a.type);
   const slots = ty.pages ? ty.pages.map((p,i)=>({lbl:T(p), i})) : [];
@@ -148,6 +151,8 @@ function vtAddRender(){ const a=VT.add, ty=vtType(a.type);
    <div class="small muted" style="margin-top:8px">${T(L('Jenis','Type'))}</div><div class="chips">${VT_TYPES.map(x=>`<button class="chip ${a.type===x.k?'on':''}" data-vttype="${x.k}">${esc(T(x.t))}</button>`).join('')}</div>
    ${ty.custom?`<input id="vtLbl" class="vtin" placeholder="${T(L('Nama dokumen (cth. Lesen memandu)','Document name (e.g. Driving licence)'))}" value="${esc(a.label)}">`:''}
    ${ty.exp?`<label class="small muted vtlbl">${T(L('Tarikh luput','Expiry date'))}<input id="vtExp" class="vtin" type="date" value="${esc(a.exp)}"></label>`:''}
+   ${a.face?`<div class="small muted" style="margin-top:8px">${T(L('Gambar wajah','Face photo'))}</div><div class="vtthumb scface" data-vtthumb="${a.face}" data-mime="image/jpeg"></div>`:''}
+   ${typeof scFormHtml==='function'?scFormHtml(a):''}
    <div class="small muted" style="margin-top:8px">${T(L('Halaman','Pages'))}${nextLbl?` · <b>${T(L('seterusnya:','next:'))} ${esc(nextLbl)}</b>`:''}</div>
    <div class="vtpgs">${pagesHtml||`<div class="small muted">${T(L('Belum ada. Ambil gambar atau pilih fail.','None yet. Take a photo or pick a file.'))}</div>`}</div>
    <div class="vtsrc">
@@ -222,7 +227,7 @@ async function vtShareFiles(files, title){ if(navigator.canShare && navigator.ca
 /* ---------- fail .jejak (kongsi ke isteri / sandaran) ---------- */
 const VT_FILE_MAGIC = 'JEJAKVAULT1';
 async function vtExport(pass){ const docs=VT.idx.docs.map(d=>Object.assign({}, d, {whoName: d.who===VT_SHARED?'':famName(+d.who)}));
-  const blobs={}; for(const d of docs) for(const p of d.pages) blobs[p.id]=vtB64(await vtGetBlob(p.id));
+  const blobs={}; for(const d of docs){ for(const p of d.pages) blobs[p.id]=vtB64(await vtGetBlob(p.id)); if(d.face) try{ blobs[d.face]=vtB64(await vtGetBlob(d.face)); }catch(e){} }
   const salt=vtRand(16), k=await vtPassKey(pass, salt, VT_ITER); const box=await vtSeal(k, vtEncTxt.encode(JSON.stringify({v:1, at:new Date().toISOString(), docs, blobs})), VT_FILE_MAGIC);
   const head=vtEncTxt.encode(VT_FILE_MAGIC+'\n'+JSON.stringify({salt:vtB64(salt), iter:VT_ITER, iv:vtB64(box.iv)})+'\n');
   const out=new Uint8Array(head.length+box.ct.length); out.set(head,0); out.set(box.ct, head.length);
@@ -237,8 +242,8 @@ async function vtImport(file, pass){ const buf=new Uint8Array(await file.arrayBu
     let who=d.who; if(d.whoName){ const i=S.family.findIndex(f=>(famName(S.family.indexOf(f))||'').trim().toLowerCase()===d.whoName.trim().toLowerCase()); if(i>=0) who=String(i); }
     if(who!==VT_SHARED && !S.family[+who]) who=VT_SHARED;
     const pages=[]; for(const p of d.pages){ const id=await vtPutBlob(vtUnb64(data.blobs[p.id])); pages.push({id, mime:p.mime, lbl:p.lbl}); }
-    if(mine){ for(const p of mine.pages) await vtDel('b:'+p.id).catch(()=>{}); Object.assign(mine, {who, type:d.type, label:d.label, exp:d.exp, note:d.note, at:d.at, pages}); updated++; }
-    else { VT.idx.docs.push({id:d.id, who, type:d.type, label:d.label, exp:d.exp, note:d.note, at:d.at, pages}); added++; } }
+    if(mine){ for(const p of mine.pages) await vtDel('b:'+p.id).catch(()=>{}); Object.assign(mine, {who, type:d.type, label:d.label, exp:d.exp, note:d.note, at:d.at, pages, ocr:d.ocr||null, data:d.data||[], face: d.face&&data.blobs[d.face] ? await vtPutBlob(vtUnb64(data.blobs[d.face])) : null}); updated++; }
+    else { VT.idx.docs.push({id:d.id, who, type:d.type, label:d.label, exp:d.exp, note:d.note, at:d.at, pages, ocr:d.ocr||null, data:d.data||[], face: d.face&&data.blobs[d.face] ? await vtPutBlob(vtUnb64(data.blobs[d.face])) : null}); added++; } }
   await vtSaveIdx(); return {added, updated}; }
 
 function vtIcs(){ const st=icsDT(new Date()); const L1=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Jejak Umrah//BM','CALSCALE:GREGORIAN','METHOD:PUBLISH',`X-WR-CALNAME:${icsEsc(APP_NAME+' · '+T(L('Dokumen','Documents')))}`];
@@ -255,19 +260,24 @@ document.addEventListener('click', async e=>{
   if(route().v!=='vault' && !e.target.closest('#modal') && !e.target.closest('#vtView')) return;
   const q = s => e.target.closest(s);
   if(q('#vtCreate')){ const a=$('#vtPinNew').value, b=$('#vtPinNew2').value; if(!vtPinOk(a)) return vtErr(T(L('PIN mesti 6 digit nombor.','PIN must be 6 digits.'))); if(a!==b) return vtErr(T(L('PIN tidak sama.','PINs do not match.')));
-    q('#vtCreate').disabled=true; await vtSetup(a); toast(T(L('Simpanan dokumen dicipta','Vault created'))); return vtRefresh(); }
+    q('#vtCreate').disabled=true; VT.gv={}; await vtSetup(a); toast(T(L('Simpanan dokumen dicipta','Vault created'))); return vtRefresh(); }
   if(q('#vtLockBtn')){ vtLock(); return render(); }
   if(q('#vtSelOn')){ VT.selMode=true; VT.sel.clear(); return vtRefresh(); }
   if(q('#vtSelOff')){ VT.selMode=false; VT.sel.clear(); return vtRefresh(); }
-  const add=q('[data-vtadd]'); if(add){ vtAddSheet(add.dataset.vtadd); return; }
+  const add=q('[data-vtadd]'); if(add){ const w=add.dataset.vtadd; openSheet(`<div class="h2" style="margin-top:0">${T(L('Tambah dokumen','Add document'))} · ${esc(vtWhoName(w))}</div>
+     <div class="vtsrc" style="flex-direction:column;align-items:stretch"><label class="btn">${ic('target',16)} ${T(L('Kamera — isi auto','Camera — auto-fill'))}<input type="file" accept="image/*" capture="environment" data-scfiles="${w}" hidden></label>
+     <label class="btn ghost">${ic('up',16)} ${T(L('Galeri (boleh pilih banyak) — isi auto','Gallery (pick many) — auto-fill'))}<input type="file" accept="image/*" multiple data-scfiles="${w}" hidden></label>
+     <button class="btn ghost" data-vtmanual="${w}">${ic('edit',16)} ${T(L('PDF / isi sendiri','PDF / fill manually'))}</button></div>`); return; }
+  const man=q('[data-vtmanual]'); if(man){ vtAddSheet(man.dataset.vtmanual); return; }
   const card=q('[data-vtdoc]'); if(card && !e.target.closest('#modal')){ const id=card.dataset.vtdoc;
     if(VT.selMode){ VT.sel.has(id)?VT.sel.delete(id):VT.sel.add(id); return vtRefresh(); } return vtView(id, 0); }
-  const w=q('[data-vtwho]'); if(w && VT.add){ VT.add.who=w.dataset.vtwho; return vtAddRender(); }
-  const t=q('[data-vttype]'); if(t && VT.add){ const lb=$('#vtLbl'), ex=$('#vtExp'); if(lb) VT.add.label=lb.value; if(ex) VT.add.exp=ex.value; VT.add.type=t.dataset.vttype; return vtAddRender(); }
-  const pd=q('[data-vtpgdel]'); if(pd && VT.add){ const lb=$('#vtLbl'), ex=$('#vtExp'); if(lb) VT.add.label=lb.value; if(ex) VT.add.exp=ex.value; VT.add.pages.splice(+pd.dataset.vtpgdel,1); return vtAddRender(); }
+  const w=q('[data-vtwho]'); if(w && VT.add){ scFormRead(VT.add); VT.add.who=w.dataset.vtwho; return vtAddRender(); }
+  const t=q('[data-vttype]'); if(t && VT.add){ scFormRead(VT.add); const lb=$('#vtLbl'), ex=$('#vtExp'); if(lb) VT.add.label=lb.value; if(ex) VT.add.exp=ex.value; VT.add.type=t.dataset.vttype; return vtAddRender(); }
+  const pd=q('[data-vtpgdel]'); if(pd && VT.add){ scFormRead(VT.add); const lb=$('#vtLbl'), ex=$('#vtExp'); if(lb) VT.add.label=lb.value; if(ex) VT.add.exp=ex.value; VT.add.pages.splice(+pd.dataset.vtpgdel,1); return vtAddRender(); }
   if(q('#vtSave') && VT.add){ const a=VT.add, lb=$('#vtLbl'), ex=$('#vtExp'); if(lb) a.label=lb.value.trim().slice(0,60); if(ex) a.exp=ex.value;
     if(a.type==='other' && !a.label) return toast(T(L('Isi nama dokumen','Enter a document name')));
-    const ty=vtType(a.type), doc={id:a.id, who:a.who, type:a.type, label:ty.custom?a.label:'', exp:ty.exp?a.exp:'', note:a.note, at:Date.now(), pages:a.pages};
+    if(typeof scFormRead==='function') scFormRead(a);
+    const ty=vtType(a.type), doc={id:a.id, who:a.who, type:a.type, label:ty.custom?a.label:'', exp:ty.exp?a.exp:'', note:a.note, at:Date.now(), pages:a.pages, data:a.data||[], face:a.face||null};
     const old=VT.idx.docs.find(x=>x.id===a.id);
     if(old){ for(const p of old.pages) if(!a.pages.find(x=>x.id===p.id)){ await vtDel('b:'+p.id).catch(()=>{}); if(VT.urls[p.id]){ URL.revokeObjectURL(VT.urls[p.id]); delete VT.urls[p.id]; } } Object.assign(old, doc); }
     else VT.idx.docs.push(doc);
@@ -315,7 +325,7 @@ document.addEventListener('input', async e=>{
   if(e.target.classList && e.target.classList.contains('vtpin') && e.target.id!=='vtPinIn') e.target.value=e.target.value.replace(/\D/g,'');
 });
 document.addEventListener('change', async e=>{ const el=e.target;
-  if(el.dataset && el.dataset.vtfile && VT.add){ const files=[...(el.files||[])]; if(!files.length) return; const busy=$('#vtBusy'); if(busy) busy.textContent=T(L('Memproses…','Processing…'));
+  if(el.dataset && el.dataset.vtfile && VT.add){ const files=[...(el.files||[])]; if(!files.length) return; scFormRead(VT.add); const busy=$('#vtBusy'); if(busy) busy.textContent=T(L('Memproses…','Processing…'));
     const lb=$('#vtLbl'), ex=$('#vtExp'); if(lb) VT.add.label=lb.value; if(ex) VT.add.exp=ex.value;
     const ty=vtType(VT.add.type);
     try{ for(const f of files){ let bytes, mime;
@@ -331,6 +341,7 @@ document.addEventListener('change', async e=>{ const el=e.target;
     openSheet(`<div class="h2" style="margin-top:0">${T(L('Terima fail .jejak','Receive a .jejak file'))}</div><p class="small">${esc(f.name)}</p><input id="vtImpPass" class="vtin" type="password" autocomplete="off" placeholder="${T(L('Kata laluan fail','File password'))}"><div class="vterr" id="vtErr"></div><button class="btn block" id="vtImpGo">${ic('up',16)} ${T(L('Buka & simpan','Open & save'))}</button>`); }
 });
 /* buang fail tersulit yang tiada dalam senarai (cth. gambar diambil tetapi borang ditutup tanpa Simpan) */
-async function vtGc(){ if(!VT.idx) return; const keep=new Set(); VT.idx.docs.forEach(d=>d.pages.forEach(p=>keep.add('b:'+p.id))); if(VT.add) VT.add.pages.forEach(p=>keep.add('b:'+p.id));
+async function vtGc(){ if(!VT.idx) return; const keep=new Set(); VT.idx.docs.forEach(d=>{ d.pages.forEach(p=>keep.add('b:'+p.id)); if(d.face) keep.add('b:'+d.face); }); if(VT.add){ VT.add.pages.forEach(p=>keep.add('b:'+p.id)); if(VT.add.face) keep.add('b:'+VT.add.face); }
+  if(typeof SCAN!=='undefined' && SCAN.groups) SCAN.groups.forEach(g=>{ g.pages.forEach(p=>keep.add('b:'+p.id)); if(g.face) keep.add('b:'+g.face); });
   const db=await vtDb(); const keys=await new Promise((res,rej)=>{ const q=db.transaction('kv').objectStore('kv').getAllKeys(); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); });
   for(const k of keys) if(typeof k==='string' && k.startsWith('b:') && !keep.has(k)) await vtDel(k).catch(()=>{}); }

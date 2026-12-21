@@ -5,7 +5,20 @@
    • Pasport: baca 2 baris kod MRZ (<<<) → no. pasport, nama, tarikh lahir, tarikh luput, no. IC; semak digit semakan. */
 
 const OCR_BASE = 'ocr/5.1.1/';
-const OCR = { worker:null, busy:false, cur:null, prog:0, loading:false, fail:'' };
+const OCR = { worker:null, busy:false, cur:null, prog:0, loading:false, fail:'', hold:0, q:Promise.resolve() };
+/* satu kerja OCR pada satu masa (imbas & baca latar belakang berkongsi enjin) */
+function ocrRun(fn){ const p=OCR.q.then(()=>fn()); OCR.q=p.catch(()=>{}); return p; }
+/* baca satu gambar: teks penuh + baris (dengan kotak) + MRZ jika pasport/visa */
+async function ocrRead(bytes, hint){ return ocrRun(async()=>{ const w=await ocrWorker();
+  const cv=await ocrCanvas(bytes); const full=await w.recognize(cv, {}, {text:true, blocks:true});
+  const text=(full.data.text||'').replace(/[ \t]+\n/g,'\n').trim(), lines=[];
+  (full.data.blocks||[]).forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>lines.push({t:(l.text||'').trim(), b:l.bbox, c:l.confidence})))) ;
+  let f=null; const U=text.toUpperCase();
+  if(hint==='passport' || hint==='visa' || /P<|V<|<<<|PASPORT|PASSPORT|VISA/.test(U)){
+    await w.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<', tessedit_pageseg_mode:'6'});
+    try{ const mr=await w.recognize(await ocrCanvas(bytes, 0.62)); f=mrzParse(mr.data.text) || mrzParse(text); }
+    finally{ await w.setParameters({tessedit_char_whitelist:'', tessedit_pageseg_mode:'3'}); } }
+  return {text, lines, f, w:cv.width, h:cv.height}; }); }
 
 function ocrLoadLib(){ if(window.Tesseract) return Promise.resolve();
   return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=OCR_BASE+'tesseract.min.js'; s.onload=res; s.onerror=()=>rej(new Error('lib')); document.head.appendChild(s); }); }
@@ -14,7 +27,7 @@ async function ocrWorker(){ if(OCR.worker) return OCR.worker; await ocrLoadLib()
       logger:m=>{ if(m && typeof m.progress==='number'){ OCR.prog=m.progress; ocrBadge(); } } }); }
   finally{ OCR.loading=false; }
   return OCR.worker; }
-async function ocrStop(){ const w=OCR.worker; OCR.worker=null; OCR.cur=null; if(w){ try{ await w.terminate(); }catch(e){} } ocrBadge(); }
+async function ocrStop(){ if(OCR.hold>0) return; const w=OCR.worker; OCR.worker=null; OCR.cur=null; if(w){ try{ await w.terminate(); }catch(e){} } ocrBadge(); }
 
 /* gambar untuk OCR: kelabu + kontras, dan (pilihan) potong bahagian bawah untuk MRZ */
 async function ocrCanvas(bytes, crop){ const u=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));
@@ -34,13 +47,13 @@ function mrzDate(s, future){ if(!/^\d{6}$/.test(s)) return ''; const yy=+s.slice
 function mrzParse(text){
   const lines=String(text||'').toUpperCase().split(/\n/).map(l=>l.replace(/[\s«]/g,'').replace(/[^A-Z0-9<]/g,'<')).filter(l=>l.length>=30 && /<</.test(l));
   if(!lines.length) return null;
-  let l1=lines.find(l=>/^P[A-Z<]/.test(l)) || '', l2=lines.filter(l=>l!==l1).sort((a,b)=>(b.match(/\d/g)||[]).length-(a.match(/\d/g)||[]).length)[0] || '';
+  let l1=lines.find(l=>/^[PV][A-Z<]/.test(l)) || '', l2=lines.filter(l=>l!==l1).sort((a,b)=>(b.match(/\d/g)||[]).length-(a.match(/\d/g)||[]).length)[0] || '';
   if(!l2) return null; l2=(l2+'<'.repeat(44)).slice(0,44); l1=(l1+'<'.repeat(44)).slice(0,44);
   const no=l2.slice(0,9).replace(/O/g,'0'), noC=mrzNum(l2[9]), nat=mrzAlpha(l2.slice(10,13)), dob=mrzNum(l2.slice(13,19)), dobC=mrzNum(l2[19]), sex=l2[20], ex=mrzNum(l2.slice(21,27)), exC=mrzNum(l2[27]), pn=l2.slice(28,42);
   const ok={no:mrzCheck(no)===noC, dob:mrzCheck(dob)===dobC, exp:mrzCheck(ex)===exC};
-  const name=l1.startsWith('P') ? mrzAlpha(l1.slice(5)).replace(/([KLCE<])\1{3,}/g,'<<').replace(/[KLCE<]*$/,m=>m.length>=3?'':m).split('<<').filter(Boolean).map(x=>x.replace(/<+/g,' ').trim()).filter(Boolean) : [];
+  const name=/^[PV]/.test(l1) ? mrzAlpha(l1.slice(5)).replace(/([KLCE<])\1{3,}/g,'<<').replace(/[KLCE<]*$/,m=>m.length>=3?'':m).split('<<').filter(Boolean).map(x=>x.replace(/<+/g,' ').trim()).filter(Boolean) : [];
   const icRaw=mrzNum(pn.replace(/</g,'')); const ic = /^\d{12}$/.test(icRaw) ? `${icRaw.slice(0,6)}-${icRaw.slice(6,8)}-${icRaw.slice(8)}` : '';
-  const out={ pp: ok.no ? no.replace(/</g,'') : '', nat, sex:/[MF]/.test(sex)?sex:'', dob: ok.dob ? mrzDate(dob,false) : '', exp: ok.exp ? mrzDate(ex,true) : '', ic, nama: name.length ? (name.slice(1).join(' ')+' '+name[0]).trim() : '', ok };
+  const out={ dt:l1[0]==='V'?'V':'P', pp: ok.no ? no.replace(/</g,'') : '', nat, sex:/[MF]/.test(sex)?sex:'', dob: ok.dob ? mrzDate(dob,false) : '', exp: ok.exp ? mrzDate(ex,true) : '', ic, nama: name.length ? (name.slice(1).join(' ')+' '+name[0]).trim() : '', ok };
   return (out.pp || out.exp || out.dob) ? out : null; }
 
 /* ---------- nombor dari teks ---------- */
@@ -61,17 +74,13 @@ function ocrTidy(d){ if(!d.ocr) return; const ids=new Set(d.pages.map(p=>p.id));
 async function vtOcrKick(){ if(OCR.busy || !VT.key || !VT.idx) return; VT.idx.docs.forEach(ocrTidy);
   if(!ocrPending().length) return; OCR.busy=true; OCR.fail='';
   try{ let job; while(VT.key && (job=ocrPending()[0])){ const [d,p]=job; OCR.cur=d.id; ocrBadge();
-      let w; try{ w=await ocrWorker(); }catch(e){ OCR.fail = navigator.onLine===false ? 'offline' : 'load'; break; }
       const bytes=await vtGetBlob(p.id); if(!VT.key) break;
-      const full=await w.recognize(await ocrCanvas(bytes), {}, {text:true});
-      let text=(full.data.text||'').replace(/[ \t]+\n/g,'\n').trim(), f=null;
-      if(d.type==='passport'){ await w.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<', tessedit_pageseg_mode:'6'});
-        try{ const mr=await w.recognize(await ocrCanvas(bytes, 0.62)); f=mrzParse(mr.data.text) || mrzParse(text); }
-        finally{ await w.setParameters({tessedit_char_whitelist:'', tessedit_pageseg_mode:'3'}); } }
+      let rd; try{ rd=await ocrRead(bytes, d.type); }catch(e){ OCR.fail = navigator.onLine===false ? 'offline' : 'load'; break; }
+      const text=rd.text, f=rd.f;
       if(!VT.key) break;
       const doc=VT.idx.docs.find(x=>x.id===d.id); if(!doc || !doc.pages.find(x=>x.id===p.id)) continue;
       doc.ocr = doc.ocr || {pages:{}}; doc.ocr.pages = doc.ocr.pages || {}; doc.ocr.pages[p.id]=text;
-      if(f){ doc.ocr.f=Object.assign({}, doc.ocr.f||{}, Object.fromEntries(Object.entries(f).filter(([k,v])=>v && k!=='ok')));
+      if(f){ doc.ocr.f=Object.assign({}, doc.ocr.f||{}, Object.fromEntries(Object.entries(f).filter(([k,v])=>v && k!=='ok' && k!=='dt')));
         if(f.exp && !doc.exp){ doc.exp=f.exp; doc.ocr.autoExp=true; toast(T(L(`Tarikh luput pasport diisi dari kod pasport (${fmtD(f.exp,false)}) — sila semak`,`Passport expiry filled from the passport code (${fmtD(f.exp,false)}) — please check`))); } }
       doc.ocr.nums = ocrNums(Object.values(doc.ocr.pages).join('\n'), doc.ocr.f);
       await vtSaveIdx(); }
@@ -85,7 +94,7 @@ function ocrBadge(){ const el=$('#ocrBadge'); if(!el) return; const n=ocrPending
   el.hidden=true; el.innerHTML=''; }
 
 /* ---------- carian ---------- */
-function vtSearchText(d){ return [vtDocTitle(d), d.label||'', d.note||'', d.ocr?Object.values(d.ocr.pages||{}).join(' '):'', d.ocr&&d.ocr.f?Object.values(d.ocr.f).join(' '):''].join(' ').toLowerCase(); }
+function vtSearchText(d){ return [vtDocTitle(d), d.label||'', d.note||'', (d.data||[]).map(f=>f.v).join(' '), d.ocr?Object.values(d.ocr.pages||{}).join(' '):'', d.ocr&&d.ocr.f?Object.values(d.ocr.f).join(' '):''].join(' ').toLowerCase(); }
 function vtApplySearch(){ const q=(VT.q||'').trim().toLowerCase(); let shown=0;
   document.querySelectorAll('.vtcard[data-vtdoc]').forEach(c=>{ const d=VT.idx.docs.find(x=>x.id===c.dataset.vtdoc); const hit=!q || (d && q.split(/\s+/).every(w=>vtSearchText(d).includes(w) || vtSearchText(d).replace(/[\s-]/g,'').includes(w.replace(/-/g,'')))); c.hidden=!hit; if(hit) shown++; });
   document.querySelectorAll('.vtsect').forEach(s=>{ s.hidden = !!q && !s.querySelector('.vtcard:not([hidden])'); });
@@ -95,18 +104,19 @@ function vtApplySearch(){ const q=(VT.q||'').trim().toLowerCase(); let shown=0;
 function vtTextSheet(id){ const d=VT.idx.docs.find(x=>x.id===id); if(!d) return; vtViewClose(); VT.textDoc=id;
   const o=d.ocr||{}, f=o.f||{}, full=Object.values(o.pages||{}).join('\n\n').trim(), img=d.pages.some(p=>p.mime!=='application/pdf'), pend=ocrPending().some(([x])=>x.id===d.id);
   const row=(k,v)=>`<button class="vtnum" data-vtcopy="${esc(v)}"><span class="small muted">${esc(T(k))}</span><b>${esc(v)}</b>${ic('copy',15)}</button>`;
-  const fields = d.type==='passport' && (f.pp||f.exp||f.dob) ? `<div class="small muted" style="margin-top:6px">${T(L('Dari kod pasport (MRZ)','From the passport code (MRZ)'))}</div><div class="vtnums">
+  const det=(d.data||[]).filter(x=>x.v); const detHtml = det.length ? `${d.face?`<div class="scfacebig" data-vtthumb="${d.face}" data-mime="image/jpeg"></div>`:''}<div class="small muted" style="margin-top:6px">${T(L('Butiran — tekan untuk salin','Details — tap to copy'))}</div><div class="vtnums">${det.map(x=>row(L(fldLabel(x.k),fldLabel(x.k)), fldShow(x))).join('')}</div>` : '';
+  const fields = det.length ? detHtml : d.type==='passport' && (f.pp||f.exp||f.dob) ? `<div class="small muted" style="margin-top:6px">${T(L('Dari kod pasport (MRZ)','From the passport code (MRZ)'))}</div><div class="vtnums">
       ${f.nama?row(L('Nama','Name'),f.nama):''}${f.pp?row(L('No. pasport','Passport no.'),f.pp):''}${f.ic?row(L('No. IC','IC no.'),f.ic):''}${f.dob?row(L('Tarikh lahir','Date of birth'),fmtD(f.dob,false)):''}${f.exp?row(L('Tarikh luput','Expiry'),fmtD(f.exp,false)):''}</div>
       ${f.exp && d.exp && f.exp!==d.exp?`<div class="warnbox" style="margin-top:8px">${ic('alert',16)}<div>${T(L(`Tarikh luput dalam kod pasport ialah ${fmtD(f.exp,false)}, tetapi yang disimpan ${fmtD(d.exp,false)}.`,`The passport code says ${fmtD(f.exp,false)}, but ${fmtD(d.exp,false)} is saved.`))} <button class="mini" id="vtUseExp">${T(L('Guna tarikh pasport','Use passport date'))}</button></div></div>`:''}` : '';
-  const nums=(o.nums||[]).filter(n=>!(f.pp&&n.v===f.pp)&&!(f.ic&&n.v===f.ic));
+  const nums=(o.nums||[]).filter(n=>!(f.pp&&n.v===f.pp)&&!(f.ic&&n.v===f.ic)&&!det.some(x=>x.v===n.v));
   openSheet(`<div class="h2" style="margin-top:0">${T(L('Teks & nombor','Text & numbers'))}</div><div class="small muted">${esc(vtDocTitle(d))}</div>
    ${!img?`<p class="small">${T(L('Dokumen PDF tidak dibaca oleh OCR. Buka PDF untuk salin teks, atau simpan dokumen sebagai gambar.','PDF documents are not read by OCR. Open the PDF to copy text, or save the document as photos.'))}</p>`:''}
    ${pend?`<p class="small">${OCR.busy?`<span class="spin"></span> `:''}${T(L('Teks sedang / belum dibaca…','Text is being / not yet read…'))}</p>`:''}
    ${fields}
    ${nums.length?`<div class="small muted" style="margin-top:8px">${T(L('Nombor dijumpai — tekan untuk salin','Numbers found — tap to copy'))}</div><div class="vtnums">${nums.map(n=>row(n.k,n.v)).join('')}</div>`:''}
-   ${img?`<div class="small muted" style="margin-top:10px">${T(L('Teks penuh (boleh dibetulkan)','Full text (you can correct it)'))}</div><textarea id="vtOcrTxt" class="vtin vtocr" rows="8" placeholder="${T(L('Tiada teks','No text'))}">${esc(full)}</textarea>
+   ${img?`<details><summary class="small" style="margin-top:10px"><b>${T(L('Teks penuh','Full text'))}</b></summary><div class="small muted" style="margin-top:10px">${T(L('Teks penuh (boleh dibetulkan)','Full text (you can correct it)'))}</div><textarea id="vtOcrTxt" class="vtin vtocr" rows="8" placeholder="${T(L('Tiada teks','No text'))}">${esc(full)}</textarea>
    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" id="vtCopyAll" ${full?'':'disabled'}>${ic('copy',15)} ${T(L('Salin semua','Copy all'))}</button><button class="btn ghost sm" id="vtOcrSave">${ic('check',15)} ${T(L('Simpan pembetulan','Save corrections'))}</button><button class="btn ghost sm" id="vtOcrRedo">${ic('refresh',15)} ${T(L('Baca semula','Read again'))}</button></div>
-   <div class="small muted" style="margin-top:8px">${T(L('OCR boleh tersilap — semak nombor dengan dokumen asal sebelum guna. Di iPhone, anda juga boleh tekan lama pada gambar dokumen untuk pilih teks (Live Text).','OCR can make mistakes — check numbers against the original before use. On iPhone you can also long-press the document photo to select text (Live Text).'))}</div>`:''}`); }
+   <div class="small muted" style="margin-top:8px">${T(L('OCR boleh tersilap — semak nombor dengan dokumen asal sebelum guna. Di iPhone, anda juga boleh tekan lama pada gambar dokumen untuk pilih teks (Live Text).','OCR can make mistakes — check numbers against the original before use. On iPhone you can also long-press the document photo to select text (Live Text).'))}</div></details>`:''}`); vtFillThumbs(); }
 async function vtCopy(t){ try{ await navigator.clipboard.writeText(t); toast(T(L('Disalin','Copied'))+': '+(t.length>40?t.slice(0,40)+'…':t)); }
   catch(e){ const a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); try{ document.execCommand('copy'); toast(T(L('Disalin','Copied'))); }catch(x){} a.remove(); } }
 

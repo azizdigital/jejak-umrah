@@ -83,7 +83,7 @@ function syMerge(R){ const L0=syFlat(S), Rm=R.mt||{}, Rs=R.state||{}, n={got:0, 
 
 /* ---------- dokumen dalam fail sync ---------- */
 async function syVaultPack(){ if(!VT.key || !VT.idx) return null; const docs=VT.idx.docs.map(d=>Object.assign({}, d, {whoName: d.who===VT_SHARED?'':famName(+d.who)}));
-  const blobs={}; for(const d of docs) for(const p of d.pages) blobs[p.id]=vtB64(await vtGetBlob(p.id));
+  const blobs={}; for(const d of docs){ for(const p of d.pages) blobs[p.id]=vtB64(await vtGetBlob(p.id)); if(d.face) try{ blobs[d.face]=vtB64(await vtGetBlob(d.face)); }catch(e){} }
   return {docs, blobs, del:VT.idx.del||{}}; }
 async function syVaultMerge(V){ const n={added:0, updated:0, removed:0}; VT.idx.del=VT.idx.del||{};
   for(const [id,t] of Object.entries(V.del||{})){ if((VT.idx.del[id]||0)<t) VT.idx.del[id]=t; const mine=VT.idx.docs.find(x=>x.id===id);
@@ -93,7 +93,8 @@ async function syVaultMerge(V){ const n={added:0, updated:0, removed:0}; VT.idx.
     let who=String(d.who); if(d.whoName){ const i=S.family.findIndex((f,ix)=>(famName(ix)||'').trim().toLowerCase()===d.whoName.trim().toLowerCase()); if(i>=0) who=String(i); }
     if(who!==VT_SHARED && !S.family[+who]) who=VT_SHARED;
     const pages=[]; for(const p of d.pages){ if(!V.blobs[p.id]) continue; const id=await vtPutBlob(vtUnb64(V.blobs[p.id])); pages.push({id, mime:p.mime, lbl:p.lbl}); }
-    const doc={id:d.id, who, type:d.type, label:d.label, exp:d.exp, note:d.note, at:d.at, pages, ocr:d.ocr||null};
+    const face = d.face && V.blobs[d.face] ? await vtPutBlob(vtUnb64(V.blobs[d.face])) : null;
+    const doc={id:d.id, who, type:d.type, label:d.label, exp:d.exp, note:d.note, at:d.at, pages, ocr:d.ocr||null, data:d.data||[], face};
     if(mine){ for(const p of mine.pages) await vtDel('b:'+p.id).catch(()=>{}); Object.assign(mine, doc); n.updated++; } else { VT.idx.docs.push(doc); n.added++; } }
   await vtSaveIdx(); return n; }
 
