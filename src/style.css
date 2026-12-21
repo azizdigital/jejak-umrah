@@ -928,3 +928,14 @@ main:not(.fit) .til-who{margin-bottom:6px}
 .vtvbot{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid #e6e1d6;color:#555}
 body.vtviewing{overflow:hidden}
 .vtpin::placeholder{letter-spacing:.05em;font-size:16px}
+
+.vtsearch{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;margin:6px 0 2px;color:var(--tx2)}
+.vtsearch input{flex:1;border:0;background:none;font:inherit;font-size:15px;padding:11px 0;color:var(--tx);outline:none}
+.ocrbadge{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 2px;color:var(--tx2)}
+.spin{display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--green);animation:vtspin .8s linear infinite;vertical-align:-2px}
+@keyframes vtspin{to{transform:rotate(360deg)}}
+.vtnums{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.vtnum{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;color:var(--tx);cursor:pointer}
+.vtnum span{min-width:92px}.vtnum b{flex:1;font-variant-numeric:tabular-nums;word-break:break-all}.vtnum svg{color:var(--green);flex:none}
+.vtocr{font-size:13px;line-height:1.45;resize:vertical;min-height:120px}
+.vtsect[hidden],.vtcard[hidden]{display:none}

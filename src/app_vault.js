@@ -58,7 +58,7 @@ async function vtSaveIdx(){ await vtPut('idx', await vtSeal(VT.key, vtEncTxt.enc
 async function vtLoadIdx(){ const b=await vtGet('idx'); VT.idx = b ? JSON.parse(vtDecTxt.decode(await vtOpen(VT.key, b, 'jejak-vault/idx'))) : {docs:[]}; if(!VT.idx.docs) VT.idx.docs=[]; vtExpSummary(); }
 async function vtPutBlob(bytes){ const id='p'+Array.from(vtRand(9)).map(x=>x.toString(16).padStart(2,'0')).join(''); await vtPut('b:'+id, await vtSeal(VT.key, bytes, 'jejak-vault/b:'+id)); return id; }
 async function vtGetBlob(id){ const b=await vtGet('b:'+id); if(!b) throw new Error('missing'); return vtOpen(VT.key, b, 'jejak-vault/b:'+id); }
-function vtLock(){ VT.key=null; VT.idx=null; VT.add=null; VT.sel.clear(); VT.selMode=false; Object.values(VT.urls).forEach(u=>URL.revokeObjectURL(u)); VT.urls={}; vtViewClose(); clearTimeout(VT.idleT); }
+function vtLock(){ if(typeof ocrStop==='function' && typeof OCR!=='undefined' && OCR.worker) ocrStop(); VT.key=null; VT.idx=null; VT.add=null; VT.sel.clear(); VT.selMode=false; Object.values(VT.urls).forEach(u=>URL.revokeObjectURL(u)); VT.urls={}; vtViewClose(); clearTimeout(VT.idleT); }
 function vtTouch(){ clearTimeout(VT.idleT); if(VT.key) VT.idleT=setTimeout(()=>{ vtLock(); if(route().v==='vault') render(); }, VT_LOCK_IDLE); }
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden) VT.hiddenAt=Date.now(); else if(VT.key && VT.hiddenAt && Date.now()-VT.hiddenAt>VT_LOCK_BG){ vtLock(); if(route().v==='vault') render(); } });
 ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev, ()=>{ if(VT.key) vtTouch(); }, {passive:true}));
@@ -92,20 +92,23 @@ function vtPeople(){ return [...S.family.map((f,i)=>String(i)), VT_SHARED]; }
 VIEWS.vault = () => {
   const head = hdr(T(L('Simpanan dokumen','Document vault')), T(L('IC, pasport, surat beranak & lain-lain · dalam telefon ini sahaja · tersulit','IC, passport, birth certificate & more · on this phone only · encrypted')));
   if(!('indexedDB' in window) || !(window.crypto && crypto.subtle)) return head + `<div class="warnbox">${ic('alert',16)}<div>${T(L('Pelayar ini tidak menyokong simpanan tersulit. Buka app dari pautan https (GitHub Pages).','This browser cannot do encrypted storage. Open the app from its https link.'))}</div></div>`;
-  after(()=>{ if(!VT.key) vtGateFill(); else vtFillThumbs(); });
+  after(()=>{ if(!VT.key) return vtGateFill(); vtFillThumbs(); if(typeof vtApplySearch==='function'){ vtApplySearch(); ocrBadge(); if(!OCR.fail) vtOcrKick(); } });
   if(!VT.key) return head + `<div id="vtGate" class="card vtgate"><div class="vtlock">${ic('lock',34)}</div><div id="vtGateBody" class="small muted">${T(L('Memuatkan…','Loading…'))}</div></div>
     <div class="small muted vtnote">${ic('info',14)} ${T(L('Dokumen tidak dihantar ke mana-mana pelayan. PIN melindungi daripada orang lain yang memegang telefon anda; ia bukan perlindungan sempurna. Simpan juga satu sandaran.','Documents are never sent to any server. The PIN protects against other people holding your phone; it is not perfect protection. Keep a backup too.'))}</div>${footer()}`;
   const docs=VT.idx.docs, warn=docs.filter(d=>{ const s=vtExpState(d.exp,d.type); return s && s.c!=='ok'; });
   const people = vtPeople().map(w=>{ const ds=docs.filter(d=>String(d.who)===w).sort((a,b)=>VT_TYPES.findIndex(x=>x.k===a.type)-VT_TYPES.findIndex(x=>x.k===b.type));
     if(!ds.length && w===VT_SHARED) return '';
-    return `${sec(esc(vtWhoName(w)), `<button class="mini" data-vtadd="${w}">${ic('plus',14)} ${T(L('Tambah','Add'))}</button>`)}
-     <div class="vtgrid">${ds.length? ds.map(d=>vtCard(d)).join('') : `<button class="vtempty" data-vtadd="${w}">${ic('plus',18)}<span>${T(L('Tambah IC, pasport, surat beranak…','Add IC, passport, birth certificate…'))}</span></button>`}</div>`; }).join('');
+    return `<div class="vtsect">${sec(esc(vtWhoName(w)), `<button class="mini" data-vtadd="${w}">${ic('plus',14)} ${T(L('Tambah','Add'))}</button>`)}
+     <div class="vtgrid">${ds.length? ds.map(d=>vtCard(d)).join('') : `<button class="vtempty" data-vtadd="${w}">${ic('plus',18)}<span>${T(L('Tambah IC, pasport, surat beranak…','Add IC, passport, birth certificate…'))}</span></button>`}</div></div>`; }).join('');
   return head + `
    ${warn.length?`<div class="warnbox">${ic('alert',16)}<div><b>${T(L('Perlu perhatian','Needs attention'))}</b>${warn.map(d=>`<div>${esc(vtDocTitle(d))}: ${esc(T(vtExpState(d.exp,d.type).t))}</div>`).join('')}</div></div>`:''}
    <div class="vtbar">${VT.selMode
       ? `<span class="small"><b>${VT.sel.size}</b> ${T(L('dipilih','selected'))}</span><button class="btn sm" id="vtPdf" ${VT.sel.size?'':'disabled'}>${ic('dl',15)} ${T(L('Buat PDF untuk cetak','Make PDF to print'))}</button><button class="btn ghost sm" id="vtSelOff">${T(L('Batal','Cancel'))}</button>`
       : `<button class="btn sm" id="vtSelOn" ${docs.length?'':'disabled'}>${ic('dl',15)} ${T(L('Cetak / PDF','Print / PDF'))}</button><button class="btn ghost sm" id="vtShare" ${docs.length?'':'disabled'}>${ic('users',15)} ${T(L('Kongsi / sandaran','Share / backup'))}</button><button class="btn ghost sm" id="vtLockBtn" aria-label="${T(L('Kunci','Lock'))}">${ic('lock',15)}</button>`}</div>
+   ${docs.length?`<div class="vtsearch">${ic('target',16)}<input id="vtSearch" type="search" placeholder="${T(L('Cari nama, nombor atau teks dalam dokumen','Search names, numbers or text in documents'))}" value="${esc(VT.q||'')}" autocomplete="off"></div>`:''}
+   <div id="ocrBadge" class="ocrbadge small" hidden></div>
    ${people}
+   <div id="vtNoHit" class="small muted" hidden style="text-align:center;padding:14px">${T(L('Tiada dokumen yang sepadan.','No matching documents.'))}</div>
    ${sec(T(L('Terima & tetapan','Receive & settings')))}
    <div class="card clist">
      <label class="lrow" style="cursor:pointer">${ic('up',18)}<div style="flex:1"><b>${T(L('Terima fail .jejak','Receive a .jejak file'))}</b><div class="small muted">${T(L('Dari telefon pasangan, atau pulihkan sandaran','From your spouse\'s phone, or restore a backup'))}</div></div><input type="file" id="vtImport" accept=".jejak,application/octet-stream" hidden></label>
@@ -162,7 +165,7 @@ async function vtFillThumbs(){ for(const el of document.querySelectorAll('[data-
 async function vtView(docId, pi=0){ const d=VT.idx.docs.find(x=>x.id===docId); if(!d) return; closeSheet();
   VT.view={id:docId, i:pi}; let ov=$('#vtView'); if(!ov){ ov=document.createElement('div'); ov.id='vtView'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); document.body.appendChild(ov); }
   const p=d.pages[pi];
-  ov.innerHTML=`<div class="vtvtop"><button class="vtvbtn" id="vtvClose" aria-label="${T(L('Tutup','Close'))}">${ic('x',22)}</button><div class="vtvt"><b>${esc(vtDocTitle(d))}</b><span>${esc(p.lbl||'')} ${d.pages.length>1?`(${pi+1}/${d.pages.length})`:''}</span></div><button class="vtvbtn" id="vtvEdit" aria-label="${T(L('Sunting','Edit'))}">${ic('edit',20)}</button></div>
+  ov.innerHTML=`<div class="vtvtop"><button class="vtvbtn" id="vtvClose" aria-label="${T(L('Tutup','Close'))}">${ic('x',22)}</button><div class="vtvt"><b>${esc(vtDocTitle(d))}</b><span>${esc(p.lbl||'')} ${d.pages.length>1?`(${pi+1}/${d.pages.length})`:''}</span></div><button class="vtvbtn" id="vtvText" aria-label="${T(L('Teks & nombor','Text & numbers'))}">${ic('copy',19)}</button><button class="vtvbtn" id="vtvEdit" aria-label="${T(L('Sunting','Edit'))}">${ic('edit',20)}</button></div>
    <div class="vtvimg">${p.mime==='application/pdf'?`<div class="vtvpdf">${ic('book',40)}<div>${T(L('Dokumen PDF','PDF document'))}</div><button class="btn" id="vtvOpenPdf">${ic('ext',16)} ${T(L('Buka / kongsi / cetak PDF','Open / share / print PDF'))}</button></div>`:`<img id="vtvI" alt="${esc(vtDocTitle(d))}">`}</div>
    <div class="vtvbot">${d.pages.length>1?`<button class="vtvbtn" id="vtvPrev" ${pi?'':'disabled'} aria-label="${T(L('Sebelum','Previous'))}">‹</button>`:''}<span class="small">${T(L('Tunjuk kepada pegawai · naikkan kecerahan skrin','Show to the officer · turn up screen brightness'))}</span>${d.pages.length>1?`<button class="vtvbtn" id="vtvNext" ${pi<d.pages.length-1?'':'disabled'} aria-label="${T(L('Seterusnya','Next'))}">›</button>`:''}</div>`;
   ov.classList.add('on'); document.body.classList.add('vtviewing');

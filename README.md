@@ -41,3 +41,10 @@ Kod sumber app dalam `src/` (susunan fail JS: `tools/build/order.json`), foto da
 **Kiriman doa:** pelayan Google Apps Script atas akaun pemilik (`tools/doa/Code.gs`), URL dalam `src/data_doa_cfg.js`. Jika Code.gs dikemas kini: Deploy › *Manage deployments* › ✏ › Version: *New version* › Deploy (jangan *New deployment*, URL akan bertukar).
 
 Kredit foto (Wikimedia Commons), data Al-Quran (quran-meta, KFGQPC) dan lesen fon (OFL) ada dalam app: Tetapan → Kredit.
+
+## Simpanan dokumen (v3.2)
+Lagi › Simpanan dokumen. IC, pasport, surat beranak, surat pengangkatan dan lain-lain disimpan **dalam telefon sahaja** (IndexedDB), disulitkan AES-GCM dengan kunci yang dibalut oleh PIN 6 digit (PBKDF2 310k). Tiada dokumen dalam repo atau pelayan.
+- Kongsi ke pasangan / sandaran: fail `.jejak` bersulit kata laluan (≥ 8 aksara) melalui WhatsApp/AirDrop.
+- PDF cetak A4 (IC saiz sebenar 85.6 mm), mod tunjuk pegawai, amaran tarikh luput + `.ics`.
+- OCR: Tesseract.js 5.1.1 (Apache-2.0) dalam `vendor/ocr/` → `docs/ocr/5.1.1/`, dimuat turun sekali oleh telefon bila mula digunakan, kemudian offline. Pasport: baca MRZ (digit semakan) → no. pasport, nama, tarikh lahir, tarikh luput, no. IC. Teks disimpan tersulit; carian & salin nombor.
+- Lupa PIN = dokumen tidak boleh dibuka (simpan sandaran `.jejak`).
