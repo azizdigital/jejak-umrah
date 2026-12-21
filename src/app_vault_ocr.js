@@ -14,12 +14,24 @@ async function ocrRead(bytes, hint){ return ocrRun(async()=>{ const w=await ocrW
   const text=(full.data.text||'').replace(/[ \t]+\n/g,'\n').trim(), lines=[];
   (full.data.blocks||[]).forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>lines.push({t:(l.text||'').trim(), b:l.bbox, c:l.confidence})))) ;
   let f=null; const U=text.toUpperCase();
-  if(hint==='passport' || hint==='visa' || /P<|V<|<<<|PASPORT|PASSPORT|VISA/.test(U)){
-    await w.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<', tessedit_pageseg_mode:'6'});
-    try{ const mr=await w.recognize(await ocrCanvas(bytes, 0.62)); f=mrzParse(mr.data.text) || mrzParse(text); }
-    finally{ await w.setParameters({tessedit_char_whitelist:'', tessedit_pageseg_mode:'3'}); } }
+  if(hint==='passport' || hint==='visa' || /P<|V<|<<<|PASPORT|PASSPORT|VISA/.test(U)) f=await mrzBest(w, cv, bytes, lines, text);
   return {text, lines, f, w:cv.width, h:cv.height}; }); }
 
+/* MRZ: cuba beberapa potongan & pilih yang paling banyak digit semakan sah (gambar tidak selalu sama) */
+function mrzScore(r){ return r ? (r.ok.no?1:0)+(r.ok.dob?1:0)+(r.ok.exp?1:0)+(r.nama && r.nama.split(' ').length>=2 ? .5 : 0) : -1; }
+function cropCanvas(src, x, y, w, h, scale){ x=Math.max(0,x); y=Math.max(0,y); w=Math.min(src.width-x,w); h=Math.min(src.height-y,h); const c=document.createElement('canvas'); c.width=Math.round(w*scale); c.height=Math.round(h*scale);
+  c.getContext('2d').drawImage(src, x, y, w, h, 0, 0, c.width, c.height); return c; }
+async function mrzBest(w, cv, bytes, lines, text){ const tries=[];
+  const mz=lines.filter(l=>l.b && ((l.t.match(/</g)||[]).length>=3 || (l.t.replace(/\s/g,'').length>=28 && /^[A-Z0-9<«\s]+$/.test(l.t))));
+  if(mz.length){ const x0=Math.min(...mz.map(l=>l.b.x0)), x1=Math.max(...mz.map(l=>l.b.x1)), y0=Math.min(...mz.map(l=>l.b.y0)), y1=Math.max(...mz.map(l=>l.b.y1)), lh=(y1-y0)/Math.max(1,mz.length);
+    const sc=Math.min(3, Math.max(1, 46/Math.max(8,lh*0.8)));
+    tries.push(cropCanvas(cv, x0-lh, y0-lh*0.8, (x1-x0)+lh*2, (y1-y0)+lh*1.6, sc)); }
+  let best=mrzParse(text), bs=mrzScore(best); if(bs>=3.5) return best;
+  await w.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<', tessedit_pageseg_mode:'6'});
+  try{ for(const c of tries){ const r=mrzParse((await w.recognize(c)).data.text); const sc=mrzScore(r); if(sc>bs){ best=r; bs=sc; } if(bs>=3.5) return best; }
+    for(const fr of [0.62, 0.5, 0.72]){ const r=mrzParse((await w.recognize(await ocrCanvas(bytes, fr))).data.text); const sc=mrzScore(r); if(sc>bs){ best=r; bs=sc; } if(bs>=3.5) break; } }
+  finally{ await w.setParameters({tessedit_char_whitelist:'', tessedit_pageseg_mode:'3'}); }
+  return best; }
 function ocrLoadLib(){ if(window.Tesseract) return Promise.resolve();
   return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=OCR_BASE+'tesseract.min.js'; s.onload=res; s.onerror=()=>rej(new Error('lib')); document.head.appendChild(s); }); }
 async function ocrWorker(){ if(OCR.worker) return OCR.worker; await ocrLoadLib(); OCR.loading=true; ocrBadge();
@@ -54,6 +66,7 @@ function mrzParse(text){
   const name=/^[PV]/.test(l1) ? mrzAlpha(l1.slice(5)).replace(/([KLCE<])\1{3,}/g,'<<').replace(/[KLCE<]*$/,m=>m.length>=3?'':m).split('<<').filter(Boolean).map(x=>x.replace(/<+/g,' ').trim()).filter(Boolean) : [];
   const icRaw=mrzNum(pn.replace(/</g,'')); const ic = /^\d{12}$/.test(icRaw) ? `${icRaw.slice(0,6)}-${icRaw.slice(6,8)}-${icRaw.slice(8)}` : '';
   const out={ dt:l1[0]==='V'?'V':'P', pp: ok.no ? no.replace(/</g,'') : '', nat, sex:/[MF]/.test(sex)?sex:'', dob: ok.dob ? mrzDate(dob,false) : '', exp: ok.exp ? mrzDate(ex,true) : '', ic, nama: name.length ? (name.slice(1).join(' ')+' '+name[0]).trim() : '', ok };
+  if(out.nama && (out.nama.length<5 || out.nama.split(' ').some(t=>t.length<2) || !/[AEIOU]/.test(out.nama))) out.nama='';
   return (out.pp || out.exp || out.dob) ? out : null; }
 
 /* ---------- nombor dari teks ---------- */

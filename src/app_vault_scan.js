@@ -33,11 +33,18 @@ const tcase = s => String(s||'').toLowerCase().replace(/(^|[\s\/'@(-])([a-z])/g,
 const sexTxt = s => s==='L'||s==='M' ? T(L('Lelaki','Male')) : s==='P'||s==='F' ? T(L('Perempuan','Female')) : '';
 const SC_NOT_NAME = /\b(WARGANEGARA|ISLAM|KRISTIAN|BUDDHA|HINDU|LELAKI|PEREMPUAN|MALAYSIA|KAD|PENGENALAN|IDENTITY|CARD|MYKAD|MYKID|KERAJAAN|JABATAN|PENDAFTARAN|NEGARA)\b/;
 /* nilai selepas label (baris sama, atau baris seterusnya) */
-function scLab(lines, re, opt={}){ for(let i=0;i<lines.length;i++){ const L0=lines[i], U=L0.toUpperCase(), m=U.match(re); if(!m) continue;
+/* perkataan label (nilai yang mengandungi ini bukan nilai sebenar — cth. 'Tinggi/Height' di sebelah 'Nama') */
+const SC_LABELS = /\b(TINGGI|HEIGHT|JANTINA|SEX|WARGANEGARA|KEWARGANEGARAAN|NATIONALITY|TARIKH|DATE|TEMPAT|PLACE|PASPORT|PASSPORT|JENIS|TYPE|KOD|CODE|NEGARA|COUNTRY|PENGENALAN|IDENTITY|PIHAK|AUTHORITY|PEJABAT|OFFICE|TAMAT|EXPIRY|DIKELUARKAN|ISSUE|NAMA|NAME|SURNAME|GIVEN|TANDATANGAN|SIGNATURE|KELAHIRAN|BIRTH|NO)\b/;
+const scAlphaLead = v => { const out=[]; for(const t of String(v||'').toUpperCase().split(/\s+/)){ if(!t) continue; if(/\d/.test(t) || SC_LABELS.test(t)) break; const c=t.replace(/[^A-Z@'\/.\-]/g,''); if(c) out.push(c); } return out.join(' '); };
+const scNameOk = v => { const a=scAlphaLead(v); return a.split(' ').filter(x=>x.length>=2).length>=2 ? a : ''; };
+function scLab(lines, re, opt={}){
+  for(let i=0;i<lines.length;i++){ const L0=lines[i], U=L0.toUpperCase(), m=U.match(re); if(!m) continue;
     let v=L0.slice(m.index+m[0].length).replace(/^[\s:;.\/\-|]+/,'').replace(/^(NAME|NAMA|DATE OF BIRTH|PLACE OF BIRTH|SEX|FATHER|MOTHER|NO\.?)\s*[:.]?\s*/i,'').replace(/^[\s:;.\/\-|]+/,'').trim();
-    if(v.length<2 && lines[i+1]) v=lines[i+1].trim();
-    if(opt.date) return scDate(v) || scDate(lines[i+1]||'');
-    return v; } return ''; }
+    const cands=[v, lines[i+1]||'', lines[i+2]||''].map(x=>x.trim()).filter(Boolean);
+    if(opt.date){ for(const c of cands.slice(0,2)){ const d=scDate(c); if(d) return d; } continue; }
+    if(opt.ok){ for(const c of cands){ const r=opt.ok(c); if(r) return r; } continue; }
+    if(v.length>=2) return v; if(lines[i+1]) return lines[i+1].trim(); }
+  return ''; }
 
 /* ---------- kenal jenis ---------- */
 function scType(U, f){
@@ -74,24 +81,27 @@ function scExtract(rd){ const text=scFixDigits(rd.text||''), U=text.toUpperCase(
   else if(type==='passport' || type==='visa'){
     if(f){ if(f.nama) F.name=f.nama; if(f.pp) F[type==='visa'?'no':'pp']=f.pp; if(f.dob) F.dob=f.dob; if(f.sex) F.sex=f.sex==='M'?'L':'P'; if(f.exp) F.exp=f.exp; if(f.ic) F.ic=f.ic; if(f.nat) F.nat=f.nat; }
     if(!F.ic && ics[0]) F.ic=ics[0];
+    if(type==='passport' && !F.pp){ const m=U.match(/\b[A-Z]\d{8}\b/); if(m) F.pp=m[0]; }
+    if((!F.name || F.name.split(' ').length<2) && F.ic){ const all=[...(VT.idx?VT.idx.docs:[]), ...SCAN.groups]; const d=all.find(x=>(x.data||x.fields||[]).some(q=>q.k==='ic' && q.v===F.ic) && (x.data||x.fields||[]).some(q=>q.k==='name')); if(d) F.name=(d.data||d.fields).find(q=>q.k==='name').v; }
     const iss=scLab(lines, /TARIKH DIKELUARKAN|DATE OF ISSUE|ISSUED ON|DIKELUARKAN/, {date:true}); if(iss) F.issue=iss;
-    const pb=scLab(lines, /TEMPAT LAHIR|PLACE OF BIRTH/); if(pb && pb.length<40) F.pob=tcase(pb.replace(/[^A-Za-z ,.'-]/g,'').trim());
+    const pb=scLab(lines, /TEMPAT LAHIR|PLACE OF BIRTH/, {ok:v=>scAlphaLead(v)}); if(pb && pb.length<40) F.pob=tcase(pb);
     if(!F.exp){ const ex=scLab(lines, /TARIKH TAMAT|DATE OF EXPIRY|EXPIRY|VALID UNTIL|SAH SEHINGGA/, {date:true}); if(ex) F.exp=ex; else if(type==='visa' && dates.length) F.exp=[...dates].sort().pop(); }
-    if(!F.name){ const n=scLab(lines, /\bNAMA\b|\bNAME\b|SURNAME/); if(n) F.name=n.toUpperCase(); }
+    if(!F.name){ const n=scLab(lines, /\bNAMA\b|\bNAME\b|SURNAME/, {ok:scNameOk}); if(n) F.name=n; }
+    if(F.name && F.name.split(' ').length<2){ const n=scLab(lines, /\bNAMA\b|\bNAME\b/, {ok:scNameOk}); if(n) F.name=n; }
     if(type==='visa' && !F.no){ const v=scLab(lines, /VISA (NO|NUMBER)|NO\.? VISA/); if(v) F.no=v.split(/\s+/)[0]; } }
   else {
-    const nm = type==='marriage' ? '' : scLab(lines, type==='adopt' ? /NAMA (ANAK|KANAK-KANAK)|NAME OF CHILD|\bNAMA\b|\bNAME\b/ : /\bNAMA\b(?!.*\b(BAPA|IBU|SUAMI|ISTERI)\b)|\bNAME\b(?!.*\b(FATHER|MOTHER)\b)/);
-    if(nm) F.name=nm.toUpperCase().replace(/[^A-Z@'\/.\- ]/g,'').replace(/\s+/g,' ').trim();
+    const nm = type==='marriage' ? '' : scLab(lines, type==='adopt' ? /NAMA (ANAK|KANAK-KANAK)|NAME OF CHILD|\bNAMA\b|\bNAME\b/ : /\bNAMA\b(?!.*\b(BAPA|IBU|SUAMI|ISTERI)\b)|\bNAME\b(?!.*\b(FATHER|MOTHER)\b)/, {ok:scNameOk});
+    if(nm) F.name=nm;
     if(type==='ticket' && !F.name){ const t=lines.find(l=>/^(MR|MRS|MS|MSTR|MISS|ENCIK|PUAN)\b/i.test(l)); if(t) F.name=t.replace(/^(MR|MRS|MS|MSTR|MISS|ENCIK|PUAN)\.?\s*/i,'').toUpperCase(); }
     const dob=scLab(lines, /TARIKH (LAHIR|KELAHIRAN)|DATE OF BIRTH/, {date:true}); if(dob) F.dob=dob;
     if(type==='birth' || type==='adopt'){ if(!F.dob && dates.length) F.dob=dates[0];
       const own=ics.find(x=>F.dob && icDob(x)===F.dob); if(own) F.ic=own; else if(type==='birth' && ics.length===1) F.ic=ics[0];
       const pb=scLab(lines, /TEMPAT (LAHIR|KELAHIRAN)|PLACE OF BIRTH/); if(pb) F.pob=tcase(pb);
-      const fa=scLab(lines, /\bBAPA\b|FATHER|BAPA ANGKAT/); if(fa) F.father=fa.toUpperCase().replace(/[^A-Z@'\/.\- ]/g,'').trim();
-      const mo=scLab(lines, /\bIBU\b|MOTHER|IBU ANGKAT/); if(mo) F.mother=mo.toUpperCase().replace(/[^A-Z@'\/.\- ]/g,'').trim();
+      const fa=scLab(lines, /\bBAPA\b|FATHER|BAPA ANGKAT/, {ok:scNameOk}); if(fa) F.father=fa;
+      const mo=scLab(lines, /\bIBU\b|MOTHER|IBU ANGKAT/, {ok:scNameOk}); if(mo) F.mother=mo;
       if(type==='adopt'){ const d=scLab(lines, /TARIKH (PERINTAH|PENGANGKATAN|DAFTAR|PENDAFTARAN)/, {date:true}); if(d) F.date=d; } }
-    if(type==='marriage'){ const h=scLab(lines, /\bSUAMI\b|HUSBAND|PENGANTIN LELAKI/), w=scLab(lines, /\bISTERI\b|\bWIFE\b|PENGANTIN PEREMPUAN/);
-      if(h) F.husband=h.toUpperCase().replace(/[^A-Z@'\/.\- ]/g,'').trim(); if(w) F.wife=w.toUpperCase().replace(/[^A-Z@'\/.\- ]/g,'').trim();
+    if(type==='marriage'){ const h=scLab(lines, /\bSUAMI\b|HUSBAND|PENGANTIN LELAKI/, {ok:scNameOk}), w=scLab(lines, /\bISTERI\b|\bWIFE\b|PENGANTIN PEREMPUAN/, {ok:scNameOk});
+      if(h) F.husband=h; if(w) F.wife=w;
       F.date=scLab(lines, /TARIKH (NIKAH|AKAD|PERKAHWINAN)|DATE OF MARRIAGE/, {date:true}) || dates[0] || ''; }
     const sx=U.match(/\b(LELAKI|PEREMPUAN)\b/); if(sx && type!=='marriage') F.sex=sx[1]==='LELAKI'?'L':'P';
     const no=scLab(lines, /NO\.?\s*(DAFTAR|SIJIL|PENDAFTARAN|PERAKUAN|PERINTAH|RUJUKAN)|REGISTRATION NO|CERTIFICATE NO|SERIAL NO/); if(no){ const t=no.match(/[A-Z0-9][A-Z0-9\/\-]{3,}/i); if(t) F.no=t[0].toUpperCase(); }
@@ -198,7 +208,7 @@ function scGroupHtml(g, i){ const ty=vtType(g.type), V=(k)=>(g.fields.find(f=>f.
   return `<div class="scg ${g.who==null?'need':''}" data-gid="${g.gid}">
    <div class="scghead"><div class="scthumbs">${g.pages.map((p,k)=>`<button class="vtthumb sm" data-vtthumb="${p.id}" data-mime="${p.mime}" data-sccrop="${g.gid}|${k}" aria-label="${T(L('Potong tepi','Crop edges'))}"><span class="sccropic">${ic('edit',12)}</span></button>`).join('')}
      ${g.face?`<button class="scface" data-vtthumb="${g.face}" data-mime="image/jpeg" data-scface="${g.gid}" aria-label="${T(L('Laraskan gambar wajah','Adjust face photo'))}"></button>`:''}</div>
-     <div class="scgt"><b>${esc(V('name') ? tcase(V('name')) : (g.label||T(ty.t)))}</b><span class="small muted">${esc(T(ty.t))}${g.pages.length>1?` · ${g.pages.length} ${T(L('halaman','pages'))}`:''}${g.cropped?` · ${T(L('tepi dipotong auto','edges auto-cropped'))}`:''}</span></div>
+     <div class="scgt">${g.type==='passport' && !(g.f && g.f.ok && g.f.ok.no && g.f.ok.exp) ? `<span class="vtst warn">${T(L('Kod pasport (<<<) tidak dapat disahkan — semak nama, nombor & tarikh, atau ambil gambar semula lebih dekat','Passport code (<<<) could not be verified — check the name, number & dates, or retake the photo closer'))}</span>`:''}<b>${esc(V('name') ? tcase(V('name')) : (g.label||T(ty.t)))}</b><span class="small muted">${esc(T(ty.t))}${g.pages.length>1?` · ${g.pages.length} ${T(L('halaman','pages'))}`:''}${g.cropped?` · ${T(L('tepi dipotong auto','edges auto-cropped'))}`:''}</span></div>
      <button class="mini" data-scdel="${g.gid}" aria-label="${T(L('Buang','Remove'))}">${ic('trash',14)}</button></div>
    <label class="small muted">${T(L('Jenis','Type'))}<select class="vtin" data-sgtype="${g.gid}">${VT_TYPES.map(x=>`<option value="${x.k}" ${x.k===g.type?'selected':''}>${esc(T(x.t))}</option>`).join('')}</select></label>
    ${ty.custom?`<input class="vtin" data-sglabel="${g.gid}" placeholder="${T(L('Nama dokumen','Document name'))}" value="${esc(g.label||'')}">`:''}
