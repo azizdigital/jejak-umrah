@@ -939,3 +939,6 @@ body.vtviewing{overflow:hidden}
 .vtnum span{min-width:92px}.vtnum b{flex:1;font-variant-numeric:tabular-nums;word-break:break-all}.vtnum svg{color:var(--green);flex:none}
 .vtocr{font-size:13px;line-height:1.45;resize:vertical;min-height:120px}
 .vtsect[hidden],.vtcard[hidden]{display:none}
+
+.systeps{display:flex;flex-direction:column;gap:8px;line-height:1.5}
+.sychk{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px}.sychk input{width:18px;height:18px;accent-color:var(--green)}

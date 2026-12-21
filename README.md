@@ -48,3 +48,9 @@ Lagi › Simpanan dokumen. IC, pasport, surat beranak, surat pengangkatan dan la
 - PDF cetak A4 (IC saiz sebenar 85.6 mm), mod tunjuk pegawai, amaran tarikh luput + `.ics`.
 - OCR: Tesseract.js 5.1.1 (Apache-2.0) dalam `vendor/ocr/` → `docs/ocr/5.1.1/`, dimuat turun sekali oleh telefon bila mula digunakan, kemudian offline. Pasport: baca MRZ (digit semakan) → no. pasport, nama, tarikh lahir, tarikh luput, no. IC. Teks disimpan tersulit; carian & salin nombor.
 - Lupa PIN = dokumen tidak boleh dibuka (simpan sandaran `.jejak`).
+
+## Sync peranti (v3.2)
+Lagi › Sync peranti. Manual melalui AirDrop / WhatsApp / Files — tiada pelayan. Satu fail `.jejak` (bersulit kata laluan keluarga ≥ 8 aksara, boleh diingat di peranti) membawa semua data app + Simpanan dokumen.
+- Gabung ikut item: setiap laluan data (`check.x`, item belanja, `budget.ov.x` …) ada masa ubah (`jejakUmrah.sync`); yang terbaru menang, padam diselaraskan dengan tanda padam.
+- Perubahan automatik semasa app dibuka tidak diberi masa; data sebelum v3.2 ditanda masa 1 supaya menang ke atas peranti baru.
+- Tidak disync: bahasa, tema, "siapa saya" (`me`), cuaca, baris gilir doa. Peti Kiriman doa: jika berbeza, peti yang dibuat dahulu digunakan (peti lain disimpan dalam `doaOld`).

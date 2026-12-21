@@ -64,11 +64,11 @@ async def main():
       # ICS
       ics=await pg.evaluate("vtIcs()"); check('TRIGGER:-P30D' in ics and 'DTSTART;VALUE=DATE:20270401' in ics, 'peringatan .ics 90/30 hari')
       # eksport ke isteri
-      await pg.click('#vtShare'); await pg.fill('#vtPass1','short'); await pg.fill('#vtPass2','short'); await pg.click('#vtExpGo')
-      check('8 aksara' in await pg.inner_text('#vtErr'), 'kata laluan pendek ditolak')
-      await pg.fill('#vtPass1','RahsiaKeluarga1'); await pg.fill('#vtPass2','RahsiaKeluarga1')
-      async with pg.expect_download() as dl: await pg.click('#vtExpGo')
-      jejak=await (await dl.value).path(); blob=open(jejak,'rb').read()
+      await pg.click('#vtShare'); await pg.wait_for_selector('#sySend'); check(True, 'butang Sync / kongsi buka skrin Sync peranti')
+      # format fail dokumen sahaja (v3.2 awal) masih boleh diterima
+      b64=await pg.evaluate("(async()=>{ const f=await vtExport('RahsiaKeluarga1'); const b=new Uint8Array(await f.arrayBuffer()); let s=''; for(let i=0;i<b.length;i+=32768) s+=String.fromCharCode.apply(null,b.subarray(i,i+32768)); return btoa(s); })()")
+      import base64, tempfile; blob=base64.b64decode(b64); jejak=os.path.join(tempfile.mkdtemp(),'Dokumen.jejak'); open(jejak,'wb').write(blob)
+      await pg.evaluate("location.hash='#vault'"); await pg.wait_for_selector('.vtbar')
       check(blob.startswith(b'JEJAKVAULT1\n') and b'passport' not in blob and b'\xff\xd8\xff' not in blob, f'fail .jejak tersulit ({len(blob)//1024} KB)')
       # kunci & PIN salah
       await pg.click('#vtLockBtn'); await pg.wait_for_selector('#vtPinIn')

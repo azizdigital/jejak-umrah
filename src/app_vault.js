@@ -104,14 +104,14 @@ VIEWS.vault = () => {
    ${warn.length?`<div class="warnbox">${ic('alert',16)}<div><b>${T(L('Perlu perhatian','Needs attention'))}</b>${warn.map(d=>`<div>${esc(vtDocTitle(d))}: ${esc(T(vtExpState(d.exp,d.type).t))}</div>`).join('')}</div></div>`:''}
    <div class="vtbar">${VT.selMode
       ? `<span class="small"><b>${VT.sel.size}</b> ${T(L('dipilih','selected'))}</span><button class="btn sm" id="vtPdf" ${VT.sel.size?'':'disabled'}>${ic('dl',15)} ${T(L('Buat PDF untuk cetak','Make PDF to print'))}</button><button class="btn ghost sm" id="vtSelOff">${T(L('Batal','Cancel'))}</button>`
-      : `<button class="btn sm" id="vtSelOn" ${docs.length?'':'disabled'}>${ic('dl',15)} ${T(L('Cetak / PDF','Print / PDF'))}</button><button class="btn ghost sm" id="vtShare" ${docs.length?'':'disabled'}>${ic('users',15)} ${T(L('Kongsi / sandaran','Share / backup'))}</button><button class="btn ghost sm" id="vtLockBtn" aria-label="${T(L('Kunci','Lock'))}">${ic('lock',15)}</button>`}</div>
+      : `<button class="btn sm" id="vtSelOn" ${docs.length?'':'disabled'}>${ic('dl',15)} ${T(L('Cetak / PDF','Print / PDF'))}</button><button class="btn ghost sm" id="vtShare" ${docs.length?'':'disabled'}>${ic('refresh',15)} ${T(L('Sync / kongsi','Sync / share'))}</button><button class="btn ghost sm" id="vtLockBtn" aria-label="${T(L('Kunci','Lock'))}">${ic('lock',15)}</button>`}</div>
    ${docs.length?`<div class="vtsearch">${ic('target',16)}<input id="vtSearch" type="search" placeholder="${T(L('Cari nama, nombor atau teks dalam dokumen','Search names, numbers or text in documents'))}" value="${esc(VT.q||'')}" autocomplete="off"></div>`:''}
    <div id="ocrBadge" class="ocrbadge small" hidden></div>
    ${people}
    <div id="vtNoHit" class="small muted" hidden style="text-align:center;padding:14px">${T(L('Tiada dokumen yang sepadan.','No matching documents.'))}</div>
    ${sec(T(L('Terima & tetapan','Receive & settings')))}
    <div class="card clist">
-     <label class="lrow" style="cursor:pointer">${ic('up',18)}<div style="flex:1"><b>${T(L('Terima fail .jejak','Receive a .jejak file'))}</b><div class="small muted">${T(L('Dari telefon pasangan, atau pulihkan sandaran','From your spouse\'s phone, or restore a backup'))}</div></div><input type="file" id="vtImport" accept=".jejak,application/octet-stream" hidden></label>
+     <label class="lrow" style="cursor:pointer">${ic('up',18)}<div style="flex:1"><b>${T(L('Terima fail .jejak','Receive a .jejak file'))}</b><div class="small muted">${T(L('Fail sync atau fail dokumen dari peranti lain / sandaran','Sync or documents file from another device / backup'))}</div></div><input type="file" id="vtImport" accept=".jejak,application/octet-stream" hidden></label>
      <button class="lrow" id="vtIcs" ${docs.some(d=>d.exp)?'':'disabled'}>${ic('cal',18)}<div style="flex:1;text-align:left"><b>${T(L('Peringatan tarikh luput ke kalendar','Expiry reminders to calendar'))}</b><div class="small muted">${T(L('90 & 30 hari sebelum luput','90 & 30 days before expiry'))}</div></div></button>
      <button class="lrow" id="vtPinChg">${ic('lock',18)}<div style="flex:1;text-align:left"><b>${T(L('Tukar PIN','Change PIN'))}</b></div></button>
      <button class="lrow danger" id="vtWipe">${ic('trash',18)}<div style="flex:1;text-align:left"><b>${T(L('Padam semua dokumen dalam telefon ini','Delete all documents on this phone'))}</b></div></button>
@@ -273,7 +273,7 @@ document.addEventListener('click', async e=>{
     else VT.idx.docs.push(doc);
     VT.add._saved=true; await vtSaveIdx(); VT.add=null; closeSheet(); toast(T(L('Disimpan (tersulit)','Saved (encrypted)'))); return vtRefresh(); }
   if(q('#vtDelDoc') && VT.add){ if(!confirmTwice(e.target.closest('#vtDelDoc'))) return; const d=VT.idx.docs.find(x=>x.id===VT.add.id);
-    if(d){ for(const p of d.pages) await vtDel('b:'+p.id).catch(()=>{}); VT.idx.docs=VT.idx.docs.filter(x=>x.id!==d.id); await vtSaveIdx(); }
+    if(d){ for(const p of d.pages) await vtDel('b:'+p.id).catch(()=>{}); VT.idx.docs=VT.idx.docs.filter(x=>x.id!==d.id); (VT.idx.del=VT.idx.del||{})[d.id]=Date.now(); await vtSaveIdx(); }
     VT.add=null; closeSheet(); vtGc().catch(()=>{}); toast(T(L('Dokumen dipadam','Document deleted'))); return vtRefresh(); }
   if(q('#vtvClose')){ vtViewClose(); return; }
   if(q('#vtvEdit') && VT.view){ const id=VT.view.id; vtViewClose(); vtAddSheet(null, id); return; }
@@ -284,7 +284,8 @@ document.addEventListener('click', async e=>{
     try{ const files=await vtMakePdf(); VT.lastPdf=files; const r=await vtShareFiles(files, APP_NAME+' · '+T(L('Dokumen','Documents'))); if(r==='download') toast(T(L('PDF dimuat turun — buka untuk cetak','PDF downloaded — open it to print'))); }
     catch(err){ console.error(err); toast(T(L('PDF tidak dapat dibuat','Could not make the PDF'))); }
     VT.selMode=false; VT.sel.clear(); return vtRefresh(); }
-  if(q('#vtShare')){ openSheet(`<div class="h2" style="margin-top:0">${T(L('Kongsi ke isteri / sandaran','Share to spouse / backup'))}</div>
+  if(q('#vtShare')){ location.hash='#sync'; return; }
+  if(q('#vtShareOld')){ openSheet(`<div class="h2" style="margin-top:0">${T(L('Kongsi ke isteri / sandaran','Share to spouse / backup'))}</div>
      <p class="small">${T(L(`Semua ${VT.idx.docs.length} dokumen dibungkus dalam satu fail .jejak yang disulitkan dengan kata laluan. Hantar fail melalui WhatsApp / AirDrop, dan beritahu kata laluan secara berasingan (cth. telefon atau bersemuka) — jangan dalam mesej yang sama.`,`All ${VT.idx.docs.length} documents go into one .jejak file encrypted with a password. Send the file by WhatsApp / AirDrop and tell the password separately (e.g. by phone or in person) — not in the same message.`))}</p>
      <input id="vtPass1" class="vtin" type="password" autocomplete="new-password" placeholder="${T(L('Kata laluan (sekurang-kurangnya 8 aksara)','Password (at least 8 characters)'))}">
      <input id="vtPass2" class="vtin" type="password" autocomplete="new-password" placeholder="${T(L('Ulang kata laluan','Repeat password'))}">
@@ -324,7 +325,9 @@ document.addEventListener('change', async e=>{ const el=e.target;
         VT.add.pages.push({id, mime, lbl}); } }
     catch(err){ console.error(err); toast(T(L('Fail tidak dapat dibaca','File could not be read'))); }
     el.value=''; return vtAddRender(); }
-  if(el.id==='vtImport'){ const f=el.files && el.files[0]; el.value=''; if(!f) return; VT.impFile=f;
+  if(el.id==='vtImport'){ const f=el.files && el.files[0]; el.value=''; if(!f) return;
+    if(typeof syMagic==='function' && await syMagic(f)===SY_MAGIC){ SYX.file=f; return syRecvSheet(); }
+    VT.impFile=f;
     openSheet(`<div class="h2" style="margin-top:0">${T(L('Terima fail .jejak','Receive a .jejak file'))}</div><p class="small">${esc(f.name)}</p><input id="vtImpPass" class="vtin" type="password" autocomplete="off" placeholder="${T(L('Kata laluan fail','File password'))}"><div class="vterr" id="vtErr"></div><button class="btn block" id="vtImpGo">${ic('up',16)} ${T(L('Buka & simpan','Open & save'))}</button>`); }
 });
 /* buang fail tersulit yang tiada dalam senarai (cth. gambar diambil tetapi borang ditutup tanpa Simpan) */

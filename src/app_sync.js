@@ -1,0 +1,198 @@
+/* ============ SYNC PERANTI (manual: AirDrop / WhatsApp / Files) ============
+   • Satu fail .jejak bersulit kata laluan keluarga membawa SEMUA data app (progress, checklist, belanja, budget, tetapan,
+     peti Kiriman doa) + Simpanan dokumen. Tiada pelayan.
+   • Gabung ikut item: setiap item yang paling baru diubah menang. Padam juga diselaraskan (tanda padam diingat).
+   • Peranti mengingat masa setiap item berubah (jejakUmrah.sync) — dikira sendiri setiap kali save(). */
+
+const SY_KEY = LSP+'sync', SY_MAGIC = 'JEJAKSYNC1';
+/* data milik peranti sahaja — tidak dihantar */
+const SY_LOCAL = ['lang','theme','me','kidView','seen','wx','remind','sound','tripId','vaultExp','ckWhoF','doa.tab','doa.q','til.tab','til.remote'];
+const SY_POS = ['family'];   // senarai ikut kedudukan (indeks digunakan di tempat lain)
+let SY_NEW = false;
+const SY = (()=>{ let o={}; try{ SY_NEW = !localStorage.getItem(SY_KEY); o=JSON.parse(localStorage.getItem(SY_KEY)||'{}'); }catch(e){}
+  return Object.assign({dev:'', name:'', mt:{}, last:{}, sent:'', pass:''}, o); })();
+function sySave(){ try{ localStorage.setItem(SY_KEY, JSON.stringify(SY)); }catch(e){} }
+if(!SY.dev){ SY.dev = Array.from(crypto.getRandomValues(new Uint8Array(6))).map(x=>x.toString(16).padStart(2,'0')).join(''); sySave(); }
+
+/* ---------- ratakan keadaan kepada laluan → JSON ---------- */
+const SEP='\u001f';
+function syHash(s){ let h=5381; for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))|0; return (h>>>0).toString(36); }
+function syItemKey(it){ if(it && typeof it==='object'){ if(it.id!=null) return 'id:'+it.id; if(it.at) return 'at:'+it.at; } return 'h:'+syHash(JSON.stringify(it)); }
+function syIsLocal(segs){ const dot=segs.map(s=>s.slice(2)).join('.'); return SY_LOCAL.some(l=>dot===l || dot.startsWith(l+'.')); }
+function syFlat(src){ const out={};
+  const walk=(v, segs, depth)=>{
+    if(segs.length && syIsLocal(segs)) return;
+    if(Array.isArray(v)){ if(!v.length) return;
+      const top=segs[0] && segs[0].slice(2);
+      if(SY_POS.includes(top) && segs.length===1){ v.forEach((it,i)=>out[[...segs,'i:'+i].join(SEP)]=JSON.stringify(it)); return; }
+      v.forEach(it=>out[[...segs,'a:'+syItemKey(it)].join(SEP)]=JSON.stringify(it)); return; }
+    if(v && typeof v==='object' && depth<3 && Object.keys(v).length){ for(const k of Object.keys(v)) walk(v[k], [...segs,'o:'+k], depth+1); return; }
+    if(v && typeof v==='object' && !Array.isArray(v) && !Object.keys(v).length) return;   // bekas kosong bukan data (dibina semula dari DEF)
+    if(segs.length) out[segs.join(SEP)]=JSON.stringify(v===undefined?null:v); };
+  for(const k of Object.keys(src)) if(!k.startsWith('_')) walk(src[k], ['o:'+k], 1);
+  return out; }
+let SY_PREV = syFlat(S);
+/* perubahan automatik semasa app dibuka (id baru, tarikh dikira, migrasi) tidak dikira sebagai 'lebih baru' —
+   hanya perubahan selepas pengguna mula menyentuh app diberi masa */
+let SY_USER = false;
+['pointerdown','keydown','input','change'].forEach(ev=>document.addEventListener(ev, ()=>{ SY_USER=true; }, {capture:true, passive:true}));
+const SY_DEFFLAT = syFlat(DEF);
+/* peranti yang sudah ada data sebelum v3.2 (tiada rekod masa): tandakan data pengguna sedia ada dengan masa 1,
+   supaya ia menang ke atas peranti baru yang masih kosong (masa 0) tetapi kalah kepada mana-mana perubahan baru */
+if(SY_NEW && (S.family.some(f=>f&&f.n) || S.money.length || Object.keys(S.check||{}).length || S.doa.m)){
+  for(const p in SY_PREV) if(SY_PREV[p]!==SY_DEFFLAT[p]) SY.mt[p]=1; sySave(); }
+/* dipanggil oleh save(): catat masa untuk laluan yang berubah / dipadam */
+function syncTrack(){ try{ const cur=syFlat(S), t=Date.now(); let ch=false;
+  if(SY_USER){ for(const p in cur) if(cur[p]!==SY_PREV[p]){ SY.mt[p]=t; ch=true; }
+    for(const p in SY_PREV) if(!(p in cur)){ SY.mt[p]=t; ch=true; } }   // tanda padam
+  SY_PREV=cur; if(ch) sySave(); }catch(e){ console.error(e); } }
+
+/* ---------- tulis / padam satu laluan dalam S ---------- */
+function sySet(segs, json, del){ let o=S;
+  for(let i=0;i<segs.length;i++){ const s=segs[i], t=s.slice(0,2), k=s.slice(2), last=i===segs.length-1;
+    if(t==='o:'){ if(last){ if(del) delete o[k]; else o[k]=JSON.parse(json); return; }
+      const nt=segs[i+1].slice(0,2); if(o[k]==null || typeof o[k]!=='object') { if(del) return; o[k] = nt==='o:' ? {} : []; } o=o[k]; continue; }
+    if(t==='i:'){ const n=+k; if(!Array.isArray(o)) return; if(del){ if(n<o.length) o.splice(n,1); return; } while(o.length<n) o.push(null); o[n]=JSON.parse(json); return; }
+    if(t==='a:'){ if(!Array.isArray(o)) return; const j=o.findIndex(it=>syItemKey(it)===k);
+      if(del){ if(j>=0) o.splice(j,1); return; } const v=JSON.parse(json); if(j>=0) o[j]=v; else o.push(v); return; } } }
+
+/* ---------- gabung keadaan dari peranti lain ---------- */
+function syMerge(R){ const L0=syFlat(S), Rm=R.mt||{}, Rs=R.state||{}, n={got:0, del:0, box:false};
+  const paths=new Set([...Object.keys(L0), ...Object.keys(Rs), ...Object.keys(Rm)]);
+  const doaM=['o:doa','o:m'].join(SEP), doaAt=['o:doa','o:at'].join(SEP);
+  // peti Kiriman doa: satu unit (kunci + tarikh). Kalau berbeza, kekalkan yang dibuat dahulu (yang sudah dikongsi).
+  const lm=L0[doaM]&&JSON.parse(L0[doaM]), rm=Rs[doaM]&&JSON.parse(Rs[doaM]);
+  if(lm && rm && lm!==rm){ const la=L0[doaAt]?JSON.parse(L0[doaAt]):'', ra=Rs[doaAt]?JSON.parse(Rs[doaAt]):'';
+    if(ra && (!la || ra<la)){ (S.doaOld=S.doaOld||[]).push({m:lm, at:la}); S.doa.m=rm; S.doa.at=ra; n.box=true; } }
+  paths.delete(doaM); paths.delete(doaAt);
+  if(!lm && rm){ S.doa.m=rm; if(Rs[doaAt]) S.doa.at=JSON.parse(Rs[doaAt]); n.got++; }
+  const touched=new Set();
+  for(const p of paths){ const segs=p.split(SEP); if(syIsLocal(segs)) continue;
+    const lt=SY.mt[p]||0, rt=Rm[p]||0, lHas=p in L0, rHas=p in Rs;
+    let useR;
+    if(rt>lt) useR=true; else if(rt<lt) useR=false;
+    else useR = rHas && (!lHas || (L0[p]===SY_DEFFLAT[p] && Rs[p]!==SY_DEFFLAT[p]));   // seri: ambil yang bukan nilai asal
+    if(!useR) continue;
+    if(rHas){ if(L0[p]!==Rs[p]){ sySet(segs, Rs[p], false); n.got++; touched.add(segs[0]); } }
+    else if(lHas && rt){ sySet(segs, null, true); n.del++; touched.add(segs[0]); }
+    if(rt) SY.mt[p]=rt; }
+  for(const k of Object.keys(DEF)) if(S[k]==null) S[k]=structuredClone(DEF[k]);
+  // susun semula senarai yang ada masa (belanja, tempat jumpa…)
+  for(const t of touched){ const k=t.slice(2), v=S[k]; if(Array.isArray(v) && v.length && v.every(x=>x && x.at)) v.sort((a,b)=>String(a.at).localeCompare(String(b.at))); }
+  save(); SY_PREV=syFlat(S); sySave(); return n; }
+
+/* ---------- dokumen dalam fail sync ---------- */
+async function syVaultPack(){ if(!VT.key || !VT.idx) return null; const docs=VT.idx.docs.map(d=>Object.assign({}, d, {whoName: d.who===VT_SHARED?'':famName(+d.who)}));
+  const blobs={}; for(const d of docs) for(const p of d.pages) blobs[p.id]=vtB64(await vtGetBlob(p.id));
+  return {docs, blobs, del:VT.idx.del||{}}; }
+async function syVaultMerge(V){ const n={added:0, updated:0, removed:0}; VT.idx.del=VT.idx.del||{};
+  for(const [id,t] of Object.entries(V.del||{})){ if((VT.idx.del[id]||0)<t) VT.idx.del[id]=t; const mine=VT.idx.docs.find(x=>x.id===id);
+    if(mine && (mine.at||0)<t){ for(const p of mine.pages) await vtDel('b:'+p.id).catch(()=>{}); VT.idx.docs=VT.idx.docs.filter(x=>x.id!==id); n.removed++; } }
+  for(const d of V.docs||[]){ if((VT.idx.del[d.id]||0)>=(d.at||0)) continue; const mine=VT.idx.docs.find(x=>x.id===d.id);
+    if(mine && (mine.at||0)>=(d.at||0)) continue;
+    let who=String(d.who); if(d.whoName){ const i=S.family.findIndex((f,ix)=>(famName(ix)||'').trim().toLowerCase()===d.whoName.trim().toLowerCase()); if(i>=0) who=String(i); }
+    if(who!==VT_SHARED && !S.family[+who]) who=VT_SHARED;
+    const pages=[]; for(const p of d.pages){ if(!V.blobs[p.id]) continue; const id=await vtPutBlob(vtUnb64(V.blobs[p.id])); pages.push({id, mime:p.mime, lbl:p.lbl}); }
+    const doc={id:d.id, who, type:d.type, label:d.label, exp:d.exp, note:d.note, at:d.at, pages, ocr:d.ocr||null};
+    if(mine){ for(const p of mine.pages) await vtDel('b:'+p.id).catch(()=>{}); Object.assign(mine, doc); n.updated++; } else { VT.idx.docs.push(doc); n.added++; } }
+  await vtSaveIdx(); return n; }
+
+/* ---------- fail ---------- */
+function syDevName(){ if(SY.name) return SY.name; const ua=navigator.userAgent, pad=/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  const kind = pad?'iPad':/iPhone/.test(ua)?'iPhone':/Android/.test(ua)?'Android':T(L('Peranti','Device')); const nm=famName(S.me); return nm?`${kind} ${nm}`:kind; }
+async function syExport(pass, withDocs){ syncTrack();
+  const payload={v:1, dev:SY.dev, name:syDevName(), at:new Date().toISOString(), state:syFlat(S), mt:SY.mt, vault: withDocs ? await syVaultPack() : null};
+  const salt=vtRand(16), k=await vtPassKey(pass, salt, VT_ITER); const box=await vtSeal(k, vtEncTxt.encode(JSON.stringify(payload)), SY_MAGIC);
+  const head=vtEncTxt.encode(SY_MAGIC+'\n'+JSON.stringify({salt:vtB64(salt), iter:VT_ITER, iv:vtB64(box.iv)})+'\n');
+  const out=new Uint8Array(head.length+box.ct.length); out.set(head,0); out.set(box.ct, head.length);
+  const stamp=new Date().toISOString().slice(0,16).replace('T',' ').replace(':','.');
+  return new File([out], `Jejak Umrah sync ${syDevName().replace(/[^\p{L}\p{N} _.-]+/gu,' ').trim()} ${stamp}.jejak`, {type:'application/octet-stream'}); }
+async function syRead(file, pass){ const buf=new Uint8Array(await file.arrayBuffer()); const n1=buf.indexOf(10), n2=buf.indexOf(10, n1+1);
+  if(n1<0 || n2<0) throw new Error('format'); const magic=vtDecTxt.decode(buf.slice(0,n1));
+  if(magic!==SY_MAGIC) throw new Error(magic==='JEJAKVAULT1'?'vault':'format');
+  const h=JSON.parse(vtDecTxt.decode(buf.slice(n1+1,n2))); const k=await vtPassKey(pass, vtUnb64(h.salt), h.iter);
+  try{ return JSON.parse(vtDecTxt.decode(await vtOpen(k, {iv:vtUnb64(h.iv), ct:buf.slice(n2+1)}, SY_MAGIC))); }catch(e){ throw new Error('pass'); } }
+async function syMagic(file){ const b=new Uint8Array(await file.slice(0,12).arrayBuffer()); return vtDecTxt.decode(b).split('\n')[0]; }
+
+/* ---------- skrin ---------- */
+const SYX = { file:null, data:null };
+function syAgo(iso){ if(!iso) return T(L('belum pernah','never')); const m=Math.round((Date.now()-new Date(iso))/60000);
+  if(m<1) return T(L('baru tadi','just now')); if(m<60) return T(L(`${m} minit lalu`,`${m} min ago`)); if(m<1440) return T(L(`${Math.round(m/60)} jam lalu`,`${Math.round(m/60)} h ago`)); return fmtD(iso.slice(0,10),false); }
+VIEWS.sync = () => { const last=Object.values(SY.last).sort((a,b)=>b.at.localeCompare(a.at));
+  return hdr(T(L('Sync peranti','Sync devices')), T(L('iPhone, iPad & telefon isteri · melalui AirDrop / WhatsApp · tanpa pelayan','iPhone, iPad & spouse\'s phone · via AirDrop / WhatsApp · no server'))) + `
+  <div class="card">
+    <div class="small muted">${T(L('Nama peranti ini','This device'))}</div>
+    <div class="row" style="gap:8px;align-items:center"><input id="syName" class="vtin" style="flex:1" value="${esc(syDevName())}" maxlength="30"></div>
+    <button class="btn block" id="sySend" style="margin-top:6px">${ic('up',16)} ${T(L('Hantar ke peranti lain','Send to another device'))}</button>
+    <label class="btn ghost block" style="margin-top:8px">${ic('dl',16)} ${T(L('Terima dari peranti lain','Receive from another device'))}<input type="file" id="syFile" accept=".jejak,application/octet-stream" hidden></label>
+    <div class="small muted" style="margin-top:10px">${T(L('Terakhir hantar:','Last sent:'))} <b>${esc(syAgo(SY.sent))}</b></div>
+    ${last.map(x=>`<div class="small muted">${T(L('Terima dari','Received from'))} <b>${esc(x.name)}</b>: ${esc(syAgo(x.at))}</div>`).join('')}
+  </div>
+  ${sec(T(L('Cara guna','How to use')))}
+  <div class="card small systeps">
+    <div><b>1.</b> ${T(L('Di peranti yang ada perubahan terbaru, tekan <b>Hantar ke peranti lain</b> → pilih AirDrop (atau WhatsApp / simpan ke Files).','On the device with the latest changes, tap <b>Send to another device</b> → choose AirDrop (or WhatsApp / save to Files).'))}</div>
+    <div><b>2.</b> ${T(L('Di peranti lain: Jejak Umrah › Lagi › Sync peranti › <b>Terima dari peranti lain</b> → pilih fail .jejak → kata laluan keluarga.','On the other device: Jejak Umrah › More › Sync devices › <b>Receive</b> → pick the .jejak file → family password.'))}</div>
+    <div><b>3.</b> ${T(L('Untuk 3 peranti: iPhone → iPad → telefon isteri, kemudian hantar balik dari telefon isteri ke iPhone (dan iPad). Setiap item yang paling baru dikekalkan; tick, belanja dan dokumen dari semua peranti digabungkan.','For 3 devices: iPhone → iPad → spouse\'s phone, then send back from her phone to the iPhone (and iPad). The newest version of each item wins; ticks, spending and documents from all devices are combined.'))}</div>
+    <div class="muted">${T(L('Tidak disync: bahasa, tema, dan "siapa saya" — setiap peranti tetapkan sendiri. Jika peranti tiada AirDrop, hantar melalui WhatsApp.','Not synced: language, theme and "who am I" — each device sets its own.'))}</div>
+  </div>
+  <div class="small muted vtnote">${ic('lock',14)} ${T(L('Fail .jejak disulitkan dengan kata laluan keluarga (sekurang-kurangnya 8 aksara). Beritahu isteri kata laluan secara bersemuka, bukan dalam mesej yang sama dengan fail.','The .jejak file is encrypted with a family password (at least 8 characters). Tell your spouse the password in person, not in the same message as the file.'))}
+    ${SY.pass?` <button class="mini" id="syForget">${T(L('Lupakan kata laluan di peranti ini','Forget password on this device'))}</button>`:''}</div>
+  ${footer()}`; };
+
+function sySendSheet(){ const hasVault=!!(VT.idx&&VT.idx.docs.length) || null;
+  openSheet(`<div class="h2" style="margin-top:0">${T(L('Hantar ke peranti lain','Send to another device'))}</div>
+   <p class="small">${T(L('Semua data app (progress, checklist, belanja, budget, tetapan, peti doa) dibungkus dalam satu fail bersulit.','All app data (progress, checklist, spending, budget, settings, doa box) goes into one encrypted file.'))}</p>
+   <label class="sychk"><input type="checkbox" id="syDocs" checked> ${T(L('Sertakan Simpanan dokumen','Include document vault'))}</label>
+   <div id="syPinBox">${!VT.key?`<div class="small muted">${T(L('Masukkan PIN Simpanan dokumen untuk sertakan dokumen (biar kosong jika tiada).','Enter the vault PIN to include documents (leave empty if none).'))}</div>${vtPinPad('syPin')}`:''}</div>
+   ${SY.pass?`<div class="small muted">${T(L('Kata laluan keluarga yang diingat akan digunakan.','The remembered family password will be used.'))} <button class="mini" id="syNewPass">${T(L('Tukar','Change'))}</button></div>`:syPassFields(true)}
+   <div class="vterr" id="vtErr"></div><button class="btn block" id="syGo">${ic('up',16)} ${T(L('Sediakan & kongsi','Prepare & share'))}</button>`); }
+function syPassFields(confirm){ return `<input id="syP1" class="vtin" type="password" autocomplete="new-password" placeholder="${T(L('Kata laluan keluarga (≥ 8 aksara)','Family password (≥ 8 characters)'))}">
+   ${confirm?`<input id="syP2" class="vtin" type="password" autocomplete="new-password" placeholder="${T(L('Ulang kata laluan','Repeat password'))}">`:''}
+   <label class="sychk"><input type="checkbox" id="syRem" checked> ${T(L('Ingat kata laluan di peranti ini','Remember password on this device'))}</label>`; }
+
+function syRecvSheet(){ openSheet(`<div class="h2" style="margin-top:0">${T(L('Terima dari peranti lain','Receive from another device'))}</div><p class="small">${esc(SYX.file.name)}</p>
+   ${SY.pass?`<div class="small muted">${T(L('Menggunakan kata laluan keluarga yang diingat.','Using the remembered family password.'))}</div>`:syPassFields(false)}
+   <div class="vterr" id="vtErr"></div><button class="btn block" id="syOpen">${ic('lock',16)} ${T(L('Buka fail','Open file'))}</button>`);
+  if(SY.pass) setTimeout(()=>{ const b=$('#syOpen'); b && b.click(); }, 50); }
+async function syPreview(){ const d=SYX.data, L0=syFlat(S); let newer=0; for(const p in d.state) if(L0[p]!==d.state[p] && (d.mt[p]||0)>=(SY.mt[p]||0)) newer++;
+  const vd=d.vault ? d.vault.docs.length : 0, needPin = vd && !VT.key, hasMeta = needPin ? !!(await vtGet('meta').catch(()=>null)) : true;
+  openSheet(`<div class="h2" style="margin-top:0">${T(L('Gabung data','Merge data'))}</div>
+   <div class="card small" style="margin:6px 0"><div>${T(L('Dari','From'))}: <b>${esc(d.name)}</b> · ${esc(syAgo(d.at))}</div><div>${T(L('Item yang lebih baru / baru','Newer / new items'))}: <b>${newer}</b></div><div>${T(L('Dokumen dalam fail','Documents in file'))}: <b>${vd}</b></div></div>
+   ${needPin?`<div class="small muted">${hasMeta?T(L('Masukkan PIN Simpanan dokumen peranti ini untuk terima dokumen:','Enter this device\'s vault PIN to receive the documents:')):T(L('Cipta PIN 6 digit untuk Simpanan dokumen di peranti ini:','Create a 6-digit vault PIN on this device:'))}</div>${vtPinPad('syRPin')}${hasMeta?'':vtPinPad('syRPin2',T(L('Ulang PIN','Repeat PIN')))}`:''}
+   <div class="small muted">${T(L('Perubahan di peranti ini yang lebih baru tidak akan ditimpa.','Newer changes on this device will not be overwritten.'))}</div>
+   <div class="vterr" id="vtErr"></div><button class="btn block" id="syMerge" data-meta="${hasMeta?1:0}">${ic('check',16)} ${T(L('Gabung sekarang','Merge now'))}</button>`); }
+
+document.addEventListener('click', async e=>{ const q=s=>e.target.closest(s);
+  if(q('#sySend')){ const nm=$('#syName'); if(nm){ SY.name=nm.value.trim().slice(0,30); sySave(); } return sySendSheet(); }
+  if(q('#syNewPass')){ SY.pass=''; sySave(); return sySendSheet(); }
+  if(q('#syForget')){ SY.pass=''; sySave(); toast(T(L('Kata laluan dilupakan','Password forgotten'))); return render(); }
+  if(q('#syGo')){ const btn=q('#syGo'); let pass=SY.pass;
+    if(!pass){ const a=$('#syP1').value, b=$('#syP2')?$('#syP2').value:a; if(a.length<8) return vtErr(T(L('Kata laluan mesti sekurang-kurangnya 8 aksara.','Password must be at least 8 characters.'))); if(a!==b) return vtErr(T(L('Kata laluan tidak sama.','Passwords do not match.'))); pass=a; if($('#syRem').checked){ SY.pass=a; sySave(); } }
+    let withDocs=$('#syDocs').checked; const pin=$('#syPin')?$('#syPin').value:'';
+    if(withDocs && !VT.key){ if(pin){ const r=await vtUnlock(pin); if(r!=='ok') return vtErr(T(L('PIN Simpanan dokumen salah.','Wrong vault PIN.'))); } else withDocs=false; }
+    btn.disabled=true; btn.textContent=T(L('Menyulitkan…','Encrypting…'));
+    try{ const f=await syExport(pass, withDocs); SYX.lastFile=f; SY.sent=new Date().toISOString(); sySave(); closeSheet(); const r=await vtShareFiles([f], APP_NAME);
+      toast(r==='download'?T(L('Fail sync dimuat turun','Sync file downloaded')):T(L('Fail sync sedia','Sync file ready'))); render(); }
+    catch(err){ console.error(err); btn.disabled=false; vtErr(T(L('Gagal menyediakan fail.','Could not prepare the file.'))); } return; }
+  if(q('#syOpen') && SYX.file){ const pass=SY.pass || ($('#syP1')&&$('#syP1').value) || '';
+    try{ SYX.data=await syRead(SYX.file, pass); if(!SY.pass && $('#syRem') && $('#syRem').checked){ SY.pass=pass; sySave(); } return syPreview(); }
+    catch(err){ if(err.message==='pass' && SY.pass){ SY.pass=''; sySave(); return syRecvSheet(); }
+      vtErr(err.message==='pass'?T(L('Kata laluan salah.','Wrong password.')) : err.message==='vault'?T(L('Ini fail dokumen sahaja — terima di Simpanan dokumen.','This is a documents-only file — receive it in the document vault.')) : T(L('Fail ini bukan fail sync Jejak Umrah.','Not a Jejak Umrah sync file.'))); } return; }
+  if(q('#syMerge') && SYX.data){ const btn=q('#syMerge'), d=SYX.data; let vn=null;
+    if(d.vault && d.vault.docs.length){
+      if(!VT.key){ const p1=$('#syRPin').value; if(!vtPinOk(p1)) return vtErr(T(L('PIN mesti 6 digit.','PIN must be 6 digits.')));
+        if(btn.dataset.meta==='1'){ const r=await vtUnlock(p1); if(r!=='ok') return vtErr(T(L('PIN salah.','Wrong PIN.'))); }
+        else { if(p1!==$('#syRPin2').value) return vtErr(T(L('PIN tidak sama.','PINs do not match.'))); await vtSetup(p1); } } }
+    btn.disabled=true; btn.textContent=T(L('Menggabung…','Merging…'));
+    const first=!S.family.some(f=>f && f.n);
+    const n=syMerge(d); if(d.vault && VT.key) vn=await syVaultMerge(d.vault);
+    SY.last[d.dev]={name:d.name, at:new Date().toISOString()}; sySave(); SYX.data=null; SYX.file=null;
+    if(typeof applyPrefs==='function') applyPrefs();
+    const msg=T(L(`Digabung: ${n.got} item dikemas kini${n.del?`, ${n.del} dipadam`:''}${vn?`, dokumen +${vn.added}/${vn.updated} dikemas kini`:''}.`,`Merged: ${n.got} items updated${n.del?`, ${n.del} removed`:''}${vn?`, documents +${vn.added}/${vn.updated} updated`:''}.`));
+    if(first && S.family.filter(f=>f.n).length>1){ openSheet(`<div class="h2" style="margin-top:0">${T(L('Siapa anda di peranti ini?','Who are you on this device?'))}</div><p class="small">${esc(msg)}</p><div class="chips">${S.family.map((f,i)=>`<button class="chip ${S.me===i?'on':''}" data-syme="${i}">${esc(famName(i))}</button>`).join('')}</div>`); }
+    else { closeSheet(); toast(msg); }
+    if(n.box) setTimeout(()=>toast(T(L('Peti Kiriman doa diselaraskan ke peti yang dibuat dahulu.','Doa box aligned to the earlier box.'))), 2600);
+    render(); return; }
+  const me=q('[data-syme]'); if(me){ S.me=+me.dataset.syme; save(); closeSheet(); toast(T(L('Disimpan','Saved'))); render(); return; }
+});
+document.addEventListener('change', async e=>{ if(e.target.id!=='syFile') return; const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return; SYX.file=f; syRecvSheet(); });

@@ -12,6 +12,7 @@ VIEWS.more = () => { const tiles=[
   ['money','wallet',L('Belanja & riyal','Spending & riyal'),L('Rekod & penukar RM/SAR','Log & RM/SAR converter')],
   ['budget','wallet',L('Budget Makkah & Madinah','Makkah & Madinah budget'),L('Cadangan wang saku & banding belanja','Suggested pocket money vs spending')],
   ['vault','lock',L('Simpanan dokumen','Document vault'),L('IC, pasport, surat beranak · tersulit','IC, passport, birth cert · encrypted')],
+  ['sync','refresh',L('Sync peranti','Sync devices'),L('iPhone, iPad & isteri · AirDrop','iPhone, iPad & spouse · AirDrop')],
   ['weather','cloud',L(`Cuaca ${DAYS.length} hari`,`${DAYS.length}-day weather`),L('& pakaian sesuai','& what to wear')],
   ['remind','bell',L('Peringatan & kalendar','Reminders & calendar'),L('Masukkan jadual ke kalendar telefon','Add the schedule to your phone calendar')],
   ['gifts','gift',L('Ole-ole & doa titipan','Souvenirs & prayer requests'),L('Siapa nak apa, siapa minta didoakan','Who wants what, who asked for prayers')],

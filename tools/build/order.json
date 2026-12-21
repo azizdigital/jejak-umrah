@@ -20,6 +20,7 @@
     "app_budget.js",
     "app_vault.js",
     "app_vault_ocr.js",
+    "app_sync.js",
     "app_settings.js",
     "app_check.js",
     "app_ckmode.js",
