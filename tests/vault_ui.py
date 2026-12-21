@@ -49,13 +49,24 @@ async def main():
       check(await pg.evaluate("document.querySelector('.vtperson .vtbody').hidden && document.querySelectorAll('.vtcard[data-vtdoc]:not([hidden])').length"), 'lipat Ayah')
       vis=await pg.evaluate("[...document.querySelectorAll('.vtcard[data-vtdoc]')].filter(c=>c.offsetParent).length"); check(vis==5, f'dokumen Ayah disembunyi ({vis} kelihatan)')
       await pg.click('[data-vtfold="0"]')
+      # buka dokumen: halaman 1 → 2 → Butiran
+      await pg.evaluate("(async()=>{ const d=VT.idx.docs.find(x=>x.id==='d2'); d.pages.push({id:await vtPutBlob(await vtGetBlob(d.pages[0].id)), mime:'image/jpeg', lbl:'Belakang'}); d.pages[0].lbl='Depan'; await vtSaveIdx(); render(); })()"); await pg.wait_for_timeout(300)
+      await pg.click('.vtcard[data-vtdoc="d2"]'); await pg.wait_for_selector('#vtView.on #vtvI')
+      s1=await pg.inner_text('#vtView .vtvt span'); dots=await pg.evaluate("document.querySelectorAll('.vtdots i').length")
+      await pg.click('#vtvNext'); await pg.wait_for_timeout(150); s2=await pg.inner_text('#vtView .vtvt span')
+      await pg.click('#vtvNext'); await pg.wait_for_selector('.vtdet'); s3=await pg.inner_text('#vtView .vtvt span'); det=await pg.inner_text('.vtdet')
+      check('Depan' in s1 and 'Belakang' in s2 and 'Butiran' in s3 and dots==3, f'buka dokumen: Depan → Belakang → Butiran ({s1} | {s2} | {s3}, {dots} titik)')
+      check('880315-14-5678' in det and 'AZIZ' in det.upper(), 'halaman Butiran tunjuk nama & no. IC')
+      check(await pg.evaluate("document.querySelector('#vtvNext').disabled"), 'Butiran ialah halaman terakhir')
+      await pg.click('#vtvPrev'); await pg.wait_for_timeout(150); check('Belakang' in await pg.inner_text('#vtView .vtvt span'), 'leret balik ke halaman 2')
+      await pg.click('#vtvClose')
       # tunjuk semua pasport
       await pg.click('.vtshowpp'); await pg.wait_for_selector('#vtView.on')
       seq=[]
       for k in range(3):
         seq.append(await pg.inner_text('#vtView .vtvt b'))
         if k<2: await pg.click('#vtvNext'); await pg.wait_for_timeout(150)
-      check(seq==['Pasport · Aziz','Pasport · Siti','Pasport · Umar'], f'tunjuk semua pasport ikut turutan, leret seterusnya ({seq})')
+      check(seq==['Pasport · Aziz','Pasport · Siti','Pasport · Umar'], f'tunjuk semua pasport ikut turutan, tanpa halaman Butiran di tengah ({seq})')
       check(await pg.evaluate("document.querySelector('#vtvNext').disabled"), 'pasport terakhir: butang seterusnya tutup')
       async with pg.expect_download() as dl: await pg.click('#vtvPdf')
       pdf=open(await (await dl.value).path(),'rb').read(); check(pdf.startswith(b'%PDF') and pdf.count(b'/Type /Page ')+pdf.count(b'/Type /Page\n')>=1, 'PDF satu dokumen dari mod tunjuk')
