@@ -19,6 +19,7 @@
     "app_more.js",
     "app_budget.js",
     "app_vault.js",
+    "app_vault_ui.js",
     "app_vault_ocr.js",
     "app_vault_scan.js",
     "app_sync.js",

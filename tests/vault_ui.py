@@ -1,0 +1,74 @@
+"""Paparan Simpanan dokumen: susun ikut orang / jenis, gaya A/B/C, kepala orang + senarai semak umrah, lipat, tunjuk semua pasport,
+PDF setiap orang / jenis / dokumen; pilihan paparan tidak disync; dokumen sedia ada tidak berubah."""
+import asyncio, sys, os, base64
+from playwright.async_api import async_playwright
+from _tu import SITES, serve, login
+FX=os.path.join(os.path.dirname(__file__),'fixtures_vault')
+async def main():
+  d,_,now,*_=SITES['sample']; srv,url=serve(d); fails=[]; errs=[]
+  def check(c,m):
+    print(('ok   ' if c else 'FAIL ')+m)
+    if not c: fails.append(m)
+  img=base64.b64encode(open(f'{FX}/passport.jpg','rb').read()).decode()
+  try:
+    async with async_playwright() as p:
+      b=await p.chromium.launch(); pg=await (await b.new_context(viewport={'width':390,'height':844}, accept_downloads=True)).new_page(); pg.on('pageerror',lambda e: errs.append(str(e)))
+      for pat in ['**/api.open-meteo.com/**','**/script.google.com/**','**/ocr/**']: await pg.route(pat, lambda r: r.abort())
+      await pg.add_init_script("navigator.canShare=()=>false;")
+      await pg.goto(f'{url}?now={now.replace("+","%2B")}#vault'); await login(pg); await pg.evaluate("document.dispatchEvent(new Event('pointerdown'))")
+      await pg.evaluate("S.family[0].n='Aziz'; S.family[1].n='Siti'; S.family[2].n='Umar'; S.family[2].kid=true; save(); render()")
+      await pg.wait_for_selector('#vtPinNew'); await pg.wait_for_timeout(500); await pg.fill('#vtPinNew','123456'); await pg.fill('#vtPinNew2','123456'); await pg.click('#vtCreate'); await pg.wait_for_selector('.vtbar')
+      # dokumen dimasukkan tidak ikut susunan (macam pengguna sebenar)
+      await pg.evaluate("""async(b64)=>{ const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)); const mk=async(id,who,type,data,exp,at)=>{ const pid=await vtPutBlob(bytes); VT.idx.docs.push({id,who,type,label:'',exp:exp||'',note:'',at,pages:[{id:pid,mime:'image/jpeg',lbl:''}],data:data||[],face:null}); };
+        await mk('d1','2','birth',[{k:'name',v:'UMAR BIN ABDULLAH'},{k:'dob',v:'2013-05-05'}],'',1);
+        await mk('d2','0','ic',[{k:'name',v:'AZIZ MOHAMAD BIN ABDULLAH'},{k:'ic',v:'880315-14-5678'}],'',2);
+        await mk('d3','1','passport',[{k:'name',v:'SITI AMINAH BINTI YUSOF'},{k:'pp',v:'A98765432'}],'2029-01-10',3);
+        await mk('d4','0','passport',[{k:'name',v:'AZIZ MOHAMAD BIN ABDULLAH'},{k:'pp',v:'A12345678'}],'2031-04-01',4);
+        await mk('d5','fam','marriage',[{k:'husband',v:'AZIZ'}],'',5);
+        await mk('d6','2','passport',[{k:'pp',v:'A55555555'}],'2030-01-01',6);
+        await mk('d7','fam','ticket',[{k:'ref',v:'ABC123'}],'',7);
+        await vtSaveIdx(); render(); }""", img)
+      await pg.wait_for_selector('.vtctl'); await pg.wait_for_timeout(300)
+      order=await pg.evaluate("[...document.querySelectorAll('.vtcard[data-vtdoc]')].map(c=>c.dataset.vtdoc).join(',')")
+      check(order=='d4,d2,d3,d6,d1,d7,d5', f'ikut orang: Ayah(pasport, IC) → Ibu → Anak(pasport, surat beranak) → Bersama(tiket, nikah) ({order})')
+      heads=await pg.evaluate("[...document.querySelectorAll('.vtph .vtphn b')].map(b=>b.textContent).join(',')"); check(heads=='Aziz,Siti,Umar,Bersama (keluarga)', f'kepala setiap orang ({heads})')
+      full=await pg.inner_text('.vtperson >> nth=0'); check('Aziz Mohamad bin Abdullah' in full, 'kepala tunjuk nama penuh dari dokumen')
+      need=await pg.evaluate("[...document.querySelectorAll('.vtperson')][0].querySelector('.vtneed').innerText"); check('2/5' in need, f'senarai semak umrah Ayah: pasport + tiket (bersama) = 2/5 ({need[:40]})')
+      kid=await pg.evaluate("[...document.querySelectorAll('.vtperson')][2].querySelector('.vtneed').innerText"); check('Surat beranak' in kid and 'jika berkaitan' in kid, 'senarai semak anak: surat beranak & pengangkatan (jika berkaitan)')
+      # ikut jenis
+      await pg.click('[data-vtsort="type"]'); await pg.wait_for_timeout(200)
+      order=await pg.evaluate("[...document.querySelectorAll('.vtcard[data-vtdoc]')].map(c=>c.dataset.vtdoc).join(',')")
+      check(order=='d4,d3,d6,d2,d7,d1,d5', f'ikut jenis: semua pasport (Ayah, Ibu, Anak) → IC → tiket → surat beranak → nikah ({order})')
+      # gaya
+      for st,cls in [('list','vtr'),('grid','vtthumb'),('wallet','vtw')]:
+        await pg.click(f'[data-vtstyle="{st}"]'); await pg.wait_for_timeout(150); n=await pg.evaluate(f"document.querySelectorAll('.vtcard.{cls}, .vtcard .{cls}').length"); check(n==7, f'gaya {st}: 7 dokumen ({n})')
+      check(await pg.evaluate("S.vtUi.sort==='type' && S.vtUi.style==='wallet'"), 'pilihan paparan diingat')
+      flat=await pg.evaluate("Object.keys(syFlat(S)).some(k=>k.includes('vtUi'))"); check(not flat, 'pilihan paparan tidak disync ke peranti lain')
+      # lipat
+      await pg.click('[data-vtsort="who"]'); await pg.click('[data-vtfold="0"]'); await pg.wait_for_timeout(150)
+      check(await pg.evaluate("document.querySelector('.vtperson .vtbody').hidden && document.querySelectorAll('.vtcard[data-vtdoc]:not([hidden])').length"), 'lipat Ayah')
+      vis=await pg.evaluate("[...document.querySelectorAll('.vtcard[data-vtdoc]')].filter(c=>c.offsetParent).length"); check(vis==5, f'dokumen Ayah disembunyi ({vis} kelihatan)')
+      await pg.click('[data-vtfold="0"]')
+      # tunjuk semua pasport
+      await pg.click('.vtshowpp'); await pg.wait_for_selector('#vtView.on')
+      seq=[]
+      for k in range(3):
+        seq.append(await pg.inner_text('#vtView .vtvt b'))
+        if k<2: await pg.click('#vtvNext'); await pg.wait_for_timeout(150)
+      check(seq==['Pasport · Aziz','Pasport · Siti','Pasport · Umar'], f'tunjuk semua pasport ikut turutan, leret seterusnya ({seq})')
+      check(await pg.evaluate("document.querySelector('#vtvNext').disabled"), 'pasport terakhir: butang seterusnya tutup')
+      async with pg.expect_download() as dl: await pg.click('#vtvPdf')
+      pdf=open(await (await dl.value).path(),'rb').read(); check(pdf.startswith(b'%PDF') and pdf.count(b'/Type /Page ')+pdf.count(b'/Type /Page\n')>=1, 'PDF satu dokumen dari mod tunjuk')
+      await pg.click('#vtvClose')
+      # PDF setiap orang / jenis
+      async with pg.expect_download() as dl: await pg.click('[data-vtpdfwho="2"]')
+      f=await dl.value; pdf=open(await f.path(),'rb').read(); check('Umar' in f.suggested_filename and pdf.count(b'/DCTDecode')==2, f'PDF semua dokumen Umar ({f.suggested_filename})')
+      await pg.click('[data-vtsort="type"]')
+      async with pg.expect_download() as dl: await pg.click('[data-vtpdftype="passport"]')
+      pdf=open(await (await dl.value).path(),'rb').read(); check(pdf.count(b'/DCTDecode')==3, 'PDF semua pasport')
+      check(await pg.evaluate("VT.idx.docs.length")==7, 'dokumen sedia ada tidak berubah')
+      check(not errs, 'tiada ralat JS '+'; '.join(errs[:3]))
+      await b.close()
+  finally: srv.terminate()
+  print('\nSEMUA OK' if not fails else f'\n{len(fails)} GAGAL'); sys.exit(1 if fails else 0)
+asyncio.run(main())

@@ -96,10 +96,7 @@ VIEWS.vault = () => {
   if(!VT.key) return head + `<div id="vtGate" class="card vtgate"><div class="vtlock">${ic('lock',34)}</div><div id="vtGateBody" class="small muted">${T(L('Memuatkan…','Loading…'))}</div></div>
     <div class="small muted vtnote">${ic('info',14)} ${T(L('Dokumen tidak dihantar ke mana-mana pelayan. PIN melindungi daripada orang lain yang memegang telefon anda; ia bukan perlindungan sempurna. Simpan juga satu sandaran.','Documents are never sent to any server. The PIN protects against other people holding your phone; it is not perfect protection. Keep a backup too.'))}</div>${footer()}`;
   const docs=VT.idx.docs, warn=docs.filter(d=>{ const s=vtExpState(d.exp,d.type); return s && s.c!=='ok'; });
-  const people = vtPeople().map(w=>{ const ds=docs.filter(d=>String(d.who)===w).sort((a,b)=>VT_TYPES.findIndex(x=>x.k===a.type)-VT_TYPES.findIndex(x=>x.k===b.type));
-    if(!ds.length && w===VT_SHARED) return '';
-    return `<div class="vtsect">${sec(esc(vtWhoName(w)), `<button class="mini" data-vtadd="${w}">${ic('plus',14)} ${T(L('Tambah','Add'))}</button>`)}
-     <div class="vtgrid">${ds.length? ds.map(d=>vtCard(d)).join('') : `<button class="vtempty" data-vtadd="${w}">${ic('plus',18)}<span>${T(L('Tambah IC, pasport, surat beranak…','Add IC, passport, birth certificate…'))}</span></button>`}</div></div>`; }).join('');
+  const people = vtControlsHtml(docs) + vtListHtml(docs);
   return head + `
    ${warn.length?`<div class="warnbox">${ic('alert',16)}<div><b>${T(L('Perlu perhatian','Needs attention'))}</b>${warn.map(d=>`<div>${esc(vtDocTitle(d))}: ${esc(T(vtExpState(d.exp,d.type).t))}</div>`).join('')}</div></div>`:''}
    <div class="vtbar">${VT.selMode
@@ -169,14 +166,14 @@ async function vtFillThumbs(){ for(const el of document.querySelectorAll('[data-
 /* paparan (Mod tunjuk pegawai): skrin penuh putih, skrin kekal hidup */
 async function vtView(docId, pi=0){ const d=VT.idx.docs.find(x=>x.id===docId); if(!d) return; closeSheet();
   VT.view={id:docId, i:pi}; let ov=$('#vtView'); if(!ov){ ov=document.createElement('div'); ov.id='vtView'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); document.body.appendChild(ov); }
-  const p=d.pages[pi];
-  ov.innerHTML=`<div class="vtvtop"><button class="vtvbtn" id="vtvClose" aria-label="${T(L('Tutup','Close'))}">${ic('x',22)}</button><div class="vtvt"><b>${esc(vtDocTitle(d))}</b><span>${esc(p.lbl||'')} ${d.pages.length>1?`(${pi+1}/${d.pages.length})`:''}</span></div><button class="vtvbtn" id="vtvText" aria-label="${T(L('Teks & nombor','Text & numbers'))}">${ic('copy',19)}</button><button class="vtvbtn" id="vtvEdit" aria-label="${T(L('Sunting','Edit'))}">${ic('edit',20)}</button></div>
+  const p=d.pages[pi]; const vl=VT.vlist&&VT.vlist.length>1?VT.vlist:null, vk=VT.vk||0, multi=d.pages.length>1||!!vl, canPrev=pi>0||(vl&&vk>0), canNext=pi<d.pages.length-1||(vl&&vk<vl.length-1);
+  ov.innerHTML=`<div class="vtvtop"><button class="vtvbtn" id="vtvClose" aria-label="${T(L('Tutup','Close'))}">${ic('x',22)}</button><div class="vtvt"><b>${esc(vtDocTitle(d))}</b><span>${esc(p.lbl||'')} ${d.pages.length>1?`(${pi+1}/${d.pages.length})`:''}${vl?` · ${vk+1} / ${vl.length}`:''}</span></div><button class="vtvbtn" id="vtvPdf" aria-label="PDF">${ic('dl',19)}</button><button class="vtvbtn" id="vtvText" aria-label="${T(L('Teks & nombor','Text & numbers'))}">${ic('copy',19)}</button><button class="vtvbtn" id="vtvEdit" aria-label="${T(L('Sunting','Edit'))}">${ic('edit',20)}</button></div>
    <div class="vtvimg">${p.mime==='application/pdf'?`<div class="vtvpdf">${ic('book',40)}<div>${T(L('Dokumen PDF','PDF document'))}</div><button class="btn" id="vtvOpenPdf">${ic('ext',16)} ${T(L('Buka / kongsi / cetak PDF','Open / share / print PDF'))}</button></div>`:`<img id="vtvI" alt="${esc(vtDocTitle(d))}">`}</div>
-   <div class="vtvbot">${d.pages.length>1?`<button class="vtvbtn" id="vtvPrev" ${pi?'':'disabled'} aria-label="${T(L('Sebelum','Previous'))}">‹</button>`:''}<span class="small">${T(L('Tunjuk kepada pegawai · naikkan kecerahan skrin','Show to the officer · turn up screen brightness'))}</span>${d.pages.length>1?`<button class="vtvbtn" id="vtvNext" ${pi<d.pages.length-1?'':'disabled'} aria-label="${T(L('Seterusnya','Next'))}">›</button>`:''}</div>`;
+   <div class="vtvbot">${multi?`<button class="vtvbtn" id="vtvPrev" ${canPrev?'':'disabled'} aria-label="${T(L('Sebelum','Previous'))}">‹</button>`:''}<span class="small">${T(L('Tunjuk kepada pegawai · naikkan kecerahan skrin','Show to the officer · turn up screen brightness'))}</span>${multi?`<button class="vtvbtn" id="vtvNext" ${canNext?'':'disabled'} aria-label="${T(L('Seterusnya','Next'))}">›</button>`:''}</div>`;
   ov.classList.add('on'); document.body.classList.add('vtviewing');
   if(p.mime!=='application/pdf'){ try{ $('#vtvI').src=await vtUrl(p.id, p.mime); }catch(e){ toast(T(L('Fail tidak dapat dibuka','File could not be opened'))); } }
   try{ if('wakeLock' in navigator && !VT.wake) VT.wake=await navigator.wakeLock.request('screen'); }catch(e){} }
-function vtViewClose(){ const ov=$('#vtView'); if(ov){ ov.classList.remove('on'); ov.innerHTML=''; } document.body.classList.remove('vtviewing'); VT.view=null; try{ VT.wake && VT.wake.release(); }catch(e){} VT.wake=null; }
+function vtViewClose(){ const ov=$('#vtView'); if(ov){ ov.classList.remove('on'); ov.innerHTML=''; } document.body.classList.remove('vtviewing'); VT.view=null; VT.vlist=null; VT.vk=0; try{ VT.wake && VT.wake.release(); }catch(e){} VT.wake=null; }
 
 /* ---------- PDF A4 (tanpa pustaka luar): setiap gambar = JPEG terus (DCTDecode) ---------- */
 function vtPdfBuild(items){ // items: [{bytes, w, h, title, sub, mmW?, mmH?}] → Uint8Array
@@ -212,7 +209,7 @@ function vtPdfBuild(items){ // items: [{bytes, w, h, title, sub, mmW?, mmH?}] �
   const xs=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+xref.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root ${catalog} 0 R >>\nstartxref\n${off}\n%%EOF\n`;
   chunks.push(enc(xs)); const out=new Uint8Array(chunks.reduce((a,c)=>a+c.length,0)); let p=0; chunks.forEach(c=>{ out.set(c,p); p+=c.length; }); return out; }
 async function vtImgDims(bytes){ const u=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'})); try{ const i=await new Promise((r,j)=>{ const im=new Image(); im.onload=()=>r(im); im.onerror=j; im.src=u; }); return [i.naturalWidth, i.naturalHeight]; } finally{ URL.revokeObjectURL(u); } }
-async function vtMakePdf(){ const docs=VT.idx.docs.filter(d=>VT.sel.has(d.id)); const items=[], extra=[];
+async function vtMakePdf(){ const docs=VT.idx.docs.filter(d=>VT.sel.has(d.id)).sort((a,b)=>vtWhoRank(String(a.who))-vtWhoRank(String(b.who)) || vtRank(a.type)-vtRank(b.type)); const items=[], extra=[];
   for(const d of docs){ const ty=vtType(d.type);
     for(const [k,p] of d.pages.entries()){ const bytes=await vtGetBlob(p.id);
       if(p.mime==='application/pdf'){ extra.push(new File([bytes], `${vtDocTitle(d).replace(/[^\w\- ]+/g,' ').trim()}.pdf`, {type:'application/pdf'})); continue; }
@@ -270,7 +267,7 @@ document.addEventListener('click', async e=>{
      <button class="btn ghost" data-vtmanual="${w}">${ic('edit',16)} ${T(L('PDF / isi sendiri','PDF / fill manually'))}</button></div>`); return; }
   const man=q('[data-vtmanual]'); if(man){ vtAddSheet(man.dataset.vtmanual); return; }
   const card=q('[data-vtdoc]'); if(card && !e.target.closest('#modal')){ const id=card.dataset.vtdoc;
-    if(VT.selMode){ VT.sel.has(id)?VT.sel.delete(id):VT.sel.add(id); return vtRefresh(); } return vtView(id, 0); }
+    if(VT.selMode){ VT.sel.has(id)?VT.sel.delete(id):VT.sel.add(id); return vtRefresh(); } VT.vlist=null; return vtView(id, 0); }
   const w=q('[data-vtwho]'); if(w && VT.add){ scFormRead(VT.add); VT.add.who=w.dataset.vtwho; return vtAddRender(); }
   const t=q('[data-vttype]'); if(t && VT.add){ scFormRead(VT.add); const lb=$('#vtLbl'), ex=$('#vtExp'); if(lb) VT.add.label=lb.value; if(ex) VT.add.exp=ex.value; VT.add.type=t.dataset.vttype; return vtAddRender(); }
   const pd=q('[data-vtpgdel]'); if(pd && VT.add){ scFormRead(VT.add); const lb=$('#vtLbl'), ex=$('#vtExp'); if(lb) VT.add.label=lb.value; if(ex) VT.add.exp=ex.value; VT.add.pages.splice(+pd.dataset.vtpgdel,1); return vtAddRender(); }
@@ -287,8 +284,8 @@ document.addEventListener('click', async e=>{
     VT.add=null; closeSheet(); vtGc().catch(()=>{}); toast(T(L('Dokumen dipadam','Document deleted'))); return vtRefresh(); }
   if(q('#vtvClose')){ vtViewClose(); return; }
   if(q('#vtvEdit') && VT.view){ const id=VT.view.id; vtViewClose(); vtAddSheet(null, id); return; }
-  if(q('#vtvPrev') && VT.view) return vtView(VT.view.id, VT.view.i-1);
-  if(q('#vtvNext') && VT.view) return vtView(VT.view.id, VT.view.i+1);
+  if(q('#vtvPrev') && VT.view){ if(VT.view.i>0) return vtView(VT.view.id, VT.view.i-1); if(VT.vlist && VT.vk>0){ VT.vk--; return vtView(VT.vlist[VT.vk], 0); } return; }
+  if(q('#vtvNext') && VT.view){ const d=VT.idx.docs.find(x=>x.id===VT.view.id); if(d && VT.view.i<d.pages.length-1) return vtView(VT.view.id, VT.view.i+1); if(VT.vlist && VT.vk<VT.vlist.length-1){ VT.vk++; return vtView(VT.vlist[VT.vk], 0); } return; }
   if(q('#vtvOpenPdf') && VT.view){ const d=VT.idx.docs.find(x=>x.id===VT.view.id), p=d.pages[VT.view.i]; const f=new File([await vtGetBlob(p.id)], `${vtDocTitle(d).replace(/[^\w\- ]+/g,' ').trim()}.pdf`, {type:'application/pdf'}); await vtShareFiles([f], vtDocTitle(d)); return; }
   if(q('#vtPdf')){ const b=q('#vtPdf'); b.disabled=true; b.textContent=T(L('Menyediakan PDF…','Preparing PDF…'));
     try{ const files=await vtMakePdf(); VT.lastPdf=files; const r=await vtShareFiles(files, APP_NAME+' · '+T(L('Dokumen','Documents'))); if(r==='download') toast(T(L('PDF dimuat turun — buka untuk cetak','PDF downloaded — open it to print'))); }

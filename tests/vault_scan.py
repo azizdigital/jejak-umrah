@@ -38,7 +38,7 @@ async def main():
       check(fam[0][0]=='Aziz' and fam[1][0]=='Siti Aminah' and fam[1][1]=='f' and fam[2][0]=='Umar' and fam[2][2], 'profil keluarga kosong diisi dari dokumen')
       await pg.wait_for_timeout(400); txt=await pg.inner_text('#view'); check('880315-14-5678' in txt, 'no. IC dipapar pada kad dokumen')
       # butiran dalam helaian teks
-      await pg.click('.vtcard >> nth=0'); await pg.wait_for_selector('#vtvText'); await pg.click('#vtvText'); await pg.wait_for_selector('.scfacebig')
+      icid=await pg.evaluate("VT.idx.docs.find(d=>d.type==='ic' && d.who==='0').id"); await pg.click(f'.vtcard[data-vtdoc="{icid}"]'); await pg.wait_for_selector('#vtvText'); await pg.click('#vtvText'); await pg.wait_for_selector('.scfacebig')
       check('TAMAN SERI KEMAMAN'.lower() in (await pg.inner_text('#modal')).lower(), 'helaian butiran tunjuk alamat & gambar wajah'); await pg.evaluate("closeSheet()")
       # bercanggah
       await pg.evaluate("S.family[1].n='Ani'; save(); render()"); await pg.wait_for_timeout(300)

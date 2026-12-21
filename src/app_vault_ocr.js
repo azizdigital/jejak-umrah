@@ -116,7 +116,8 @@ function ocrBadge(){ const el=$('#ocrBadge'); if(!el) return; const n=ocrPending
 /* ---------- carian ---------- */
 function vtSearchText(d){ return [vtDocTitle(d), d.label||'', d.note||'', (d.data||[]).map(f=>f.v).join(' '), d.ocr?Object.values(d.ocr.pages||{}).join(' '):'', d.ocr&&d.ocr.f?Object.values(d.ocr.f).join(' '):''].join(' ').toLowerCase(); }
 function vtApplySearch(){ const q=(VT.q||'').trim().toLowerCase(); let shown=0;
-  document.querySelectorAll('.vtcard[data-vtdoc]').forEach(c=>{ const d=VT.idx.docs.find(x=>x.id===c.dataset.vtdoc); const hit=!q || (d && q.split(/\s+/).every(w=>vtSearchText(d).includes(w) || vtSearchText(d).replace(/[\s-]/g,'').includes(w.replace(/-/g,'')))); c.hidden=!hit; if(hit) shown++; });
+  document.body.classList.toggle('vtsearching', !!q);
+  document.querySelectorAll('[data-vtdoc].vtcard').forEach(c=>{ const d=VT.idx.docs.find(x=>x.id===c.dataset.vtdoc); const hit=!q || (d && q.split(/\s+/).every(w=>vtSearchText(d).includes(w) || vtSearchText(d).replace(/[\s-]/g,'').includes(w.replace(/-/g,'')))); c.hidden=!hit; if(hit) shown++; });
   document.querySelectorAll('.vtsect').forEach(s=>{ s.hidden = !!q && !s.querySelector('.vtcard:not([hidden])'); });
   const n=$('#vtNoHit'); if(n) n.hidden = !q || shown>0; }
 
