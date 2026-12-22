@@ -20,7 +20,8 @@ chkMigrate();
 const ckVis = who => !who || who==='a' || S.profile[who];
 const ckDone = id => !!S.check[id];
 const ckNa = id => !!(S.ckNa && S.ckNa[id]);   // N/A — tak perlu untuk trip ini (satu keluarga)
-const ckStat = arr0 => { const arr=arr0.filter(x=>!ckNa(x.id)); return {done:arr.filter(x=>ckDone(x.id)).length, total:arr.length}; };
+const ckNaX = (x, who) => typeof ckNaFor==='function' ? ckNaFor(x, who==null?'':who) : ckNa(x.id);
+const ckStat = arr0 => { const arr=arr0.filter(x=>!ckNaX(x,'')); return {done:arr.filter(x=>ckDone(x.id)).length, total:arr.length}; };
 const ckBar = st => `<div class="bar" style="flex:1"><i style="width:${st.total?st.done/st.total*100:0}%"></i></div>`;
 const LEG = id => LEGS.find(l=>l.id===id);
 function legDate(id){ return id==='A' ? (S.depart||'') : (S.trip.dates[id]||''); }
@@ -190,7 +191,7 @@ function ckLeg(r){
 function ckFinal(r){
   const legs=tripLegs(); const id = LEGS.some(l=>l.id===r.b) ? r.b : (S.ck.fl||legs[0]); S.ck.fl=id;
   const bag=S.ck.fb||'K', F=S.fin[id]||{};
-  const all=[...packItems(), ...packCustom()].filter(x=>!ckNa(x.id));
+  const all=[...packItems(), ...packCustom()].filter(x=>!ckNaX(x,''));
   const keyOf=(x,b)=>x.id+'@'+b, bagsOf=x=>x.bags||'B';
   const cnt=b=>{ const a=all.filter(x=>bagsOf(x).includes(b)); return {done:a.filter(x=>F[keyOf(x,b)]).length,total:a.length}; };
   const cur=all.filter(x=>bagsOf(x).includes(bag)), st=cnt(bag);

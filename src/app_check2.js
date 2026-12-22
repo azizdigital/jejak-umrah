@@ -28,7 +28,18 @@ function ck2Phase(){ const dd=dayDiff(ck2Depart()); if(dd==null) return 'w1'; if
 function ck2Prep(){ return [...prepItems(), ...prepCustom()].filter(ck2Show); }
 function ck2Pack(bag){ return [...packItems(), ...packCustom()].filter(x=>(!bag || (x.bags||'B').includes(bag)) && ck2Show(x)); }
 function ck2Leg(id){ return [...legItems(id), ...legCustom(id)].filter(ck2Show); }
-function ck2Stat(a0){ const a=a0.filter(x=>!ckNa(x.id)); return {done:a.filter(ck2Done).length, total:a.length}; }
+/* N/A: 1 = satu keluarga; {p:[i…]} = untuk orang tertentu sahaja */
+function ck2RelOf(x){ const asg=S.ckWho[x.id]; return asg!=null ? [asg] : S.family.map((f,i)=>i).filter(i=>ck2Rel(x,i)); }
+function ckNaFor(x, who){ const v=S.ckNa && S.ckNa[x.id]; if(!v) return false; if(v===1 || v===true) return true; const p=(v.p||[]).map(Number);
+  if(who!=='' && who!=null) return p.includes(+who);
+  const rel=ck2RelOf(x); return rel.length>0 && rel.every(i=>p.includes(i)); }
+function ck2SetNa(id, on){ S.ckNa=S.ckNa||{}; const who=ck2For(), cur=S.ckNa[id];
+  if(who===''){ if(on) S.ckNa[id]=1; else delete S.ckNa[id]; return; }
+  const i=+who; let p = cur===1||cur===true ? ck2RelOf({id, who:(ck2FindItem(id)||{}).who}) : ((cur&&cur.p)||[]).map(Number);
+  p = on ? [...new Set([...p, i])] : p.filter(k=>k!==i);
+  if(p.length) S.ckNa[id]={p}; else delete S.ckNa[id]; }
+function ck2FindItem(id){ return [...PREP, ...PACK, ...LEGS.flatMap(l=>l.groups.flatMap(g=>g.items)), ...(S.custom||[])].find(y=>y && y.id===id); }
+function ck2Stat(a0){ const a=a0.filter(x=>!ckNaFor(x, ck2For())); return {done:a.filter(ck2Done).length, total:a.length}; }
 function ck2Sections(){ return [{k:'prep'}, {k:'pack'}, ...tripLegs().map(id=>({k:'leg:'+id, id}))]; }
 function ck2NextLegId(){ let best=null; tripLegs().forEach(id=>{ const d=dayDiff(legDate(id)); if(d!=null && d>=0 && (!best || d<best.d)) best={id,d}; }); return best; }
 function ck2AutoOpen(){ const n=ck2NextLegId(); if(n && n.d<=3) return 'leg:'+n.id;
@@ -36,7 +47,7 @@ function ck2AutoOpen(){ const n=ck2NextLegId(); if(n && n.d<=3) return 'leg:'+n.
   return n ? 'leg:'+n.id : 'prep'; }
 
 /* ---------- "Seterusnya" ---------- */
-function ck2NextTask(){ const sk=ck2().skip, ok=x=>!ck2Done(x) && !sk[x.id] && !ckNa(x.id), ph=ck2Phase(), n=ck2NextLegId();
+function ck2NextTask(){ const sk=ck2().skip, ok=x=>!ck2Done(x) && !sk[x.id] && !ckNaFor(x, ck2For()), ph=ck2Phase(), n=ck2NextLegId();
   const pick=(arr, sec, sub)=>{ const x=arr.find(ok); return x ? {x, sec, sub} : null; };
   const legPick = id => { const l=LEG(id); for(const g of l.groups){ const r=pick([...g.items.filter(x=>x!==FINAL && ckVis(x.who)), ...legCustom(id,g.id)].filter(ck2Show), T(l.t), T(g.t)); if(r) return r; } return null; };
   if(n && n.d<=3){ const r=legPick(n.id); if(r) return r; }
@@ -61,14 +72,14 @@ function ck2Row(x, right){ const asg=S.ckWho[x.id]; const badge = asg!=null ? `<
   return ckRow(x, badge, right||'').replace('class="ci ', 'class="ci ck2ci ').replace('class="ci"', 'class="ci ck2ci"'); }
 function ck2PackRow(x){ const q=x.q?ckQty(x.q):''; return ck2Row(x, q?`<b class="ckqty">${esc(q)}</b>`:''); }
 function ck2NaRow(x){ return `<div class="ci ck2na"><div class="txt" style="flex:1">${esc(T(x.t))}</div><button class="mini" data-ck2una="${x.id}">${ic('refresh',13)} ${T(L('Guna semula','Use again'))}</button></div>`; }
-const ck2NaFold = (key, arr) => ck2Fold(key, `⊘ ${T(L('Tak perlu (N/A)','Not needed (N/A)'))}`, arr.filter(x=>ckNa(x.id)), ck2NaRow, 'na');
+const ck2NaFold = (key, arr) => ck2Fold(key, `⊘ ${T(L('Tak perlu (N/A)','Not needed (N/A)'))}`, arr.filter(x=>ckNaFor(x, ck2For())), ck2NaRow, 'na');
 function ck2Fold(key, label, arr, rowFn, cls){ if(!arr.length) return ''; const open=!!ck2().fold[key];
   return `<button class="ck2fold ${cls||''}" data-ck2fold="${key}" aria-expanded="${open}"><span>${label} · ${arr.length}</span>${ic(open?'down':'chev',14)}</button>${open?arr.map(rowFn).join(''):''}`; }
 function ck2Add(spec, ph){ return `<div class="ck2add"><input type="text" data-ck2in='${esc(JSON.stringify(spec))}' placeholder="${esc(ph||T(L('Tambah item sendiri…','Add your own item…')))}"><button class="mini" data-ck2addbtn="1" aria-label="${T(L('Tambah','Add'))}">${ic('plus',16)}</button></div>`; }
 const ck2Ring = (st) => { const p=st.total?Math.round(st.done/st.total*100):0; return `<span class="ck2ring" style="--p:${p}%"><i>${st.done}/${st.total}</i></span>`; };
 
 /* ---------- isi bahagian ---------- */
-function ck2PrepBody(){ const ph=ck2Phase(), pi=PH_ORDER.indexOf(ph), all0=ck2Prep(), all=all0.filter(x=>!ckNa(x.id)), undone=all.filter(x=>!ck2Done(x));
+function ck2PrepBody(){ const ph=ck2Phase(), pi=PH_ORDER.indexOf(ph), all0=ck2Prep(), all=all0.filter(x=>!ckNaFor(x, ck2For())), undone=all.filter(x=>!ck2Done(x));
   const now = ph==='after' ? [] : undone.filter(x=>x.g===ph), late = undone.filter(x=>ph==='after' || PH_ORDER.indexOf(x.g)<pi), later = ph==='after'?[]:undone.filter(x=>PH_ORDER.indexOf(x.g)>pi), done=all.filter(ck2Done);
   return `${now.length?`<div class="ck2sub">${T(L('Perlu buat sekarang','To do now'))}</div>${now.map(x=>ck2Row(x)).join('')}`:`<div class="ck2empty">${T(L('Tiada tugasan untuk masa ini','Nothing due right now'))} ✓</div>`}
     ${ck2Fold('late', `⚠ ${T(L('Tertinggal dari fasa lepas','Left from earlier stages'))}`, late, x=>ck2Row(x), 'warn')}
@@ -79,7 +90,7 @@ function ck2PrepBody(){ const ph=ck2Phase(), pi=PH_ORDER.indexOf(ph), all0=ck2Pr
 function ck2PackBody(){ const c=ck2(), D=tripDays(), dobi=S.trip.dobi!==false;
   const bags=BAGS.map(b=>{ const a=ck2Pack(b.id), st=ck2Stat(a), open=c.bag===b.id;
     let inner='';
-    if(open){ const live=a.filter(x=>!ckNa(x.id)), undone=live.filter(x=>!ck2Done(x)), done=live.filter(ck2Done);
+    if(open){ const live=a.filter(x=>!ckNaFor(x, ck2For())), undone=live.filter(x=>!ck2Done(x)), done=live.filter(ck2Done);
       inner = PACK_CATS.map(cat=>{ const it=undone.filter(x=>x.cat===cat.id); return it.length?`<div class="ck2sub">${cat.icon} ${esc(T(cat.t))}</div>${it.map(ck2PackRow).join('')}`:''; }).join('')
         + (undone.filter(x=>!PACK_CATS.some(cat=>cat.id===x.cat)).map(ck2PackRow).join(''))
         + (undone.length?'':`<div class="ck2empty">${T(L('Beg ini sudah lengkap','This bag is complete'))} ✓</div>`)
@@ -89,8 +100,8 @@ function ck2PackBody(){ const c=ck2(), D=tripDays(), dobi=S.trip.dobi!==false;
     return `<div class="ck2bag ${open?'open':''}"><button class="ck2bagh" data-ck2bag="${b.id}" aria-expanded="${open}"><span class="ck2bi">${b.icon}</span><b>${esc(T(b.t))}</b>${ckBar(st)}<span class="small">${st.done}/${st.total}</span>${ic(open?'down':'chev',14)}</button>${inner}</div>`; }).join('');
   return `<button class="ck2line" data-ck2trip="1">${D} ${T(L('hari','days'))} · ${T(L('Dobi','Laundry'))}: ${dobi?T(L('Ya','Yes')):T(L('Tidak','No'))} · <u>${T(L('ubah','change'))}</u></button>
     ${bags}<button class="ck2final" data-go="check/final/${S.ck.fl||ck2NextLegId()?.id||'A'}">🔎 ${T(L('Semakan akhir beg','Final bag check'))} ›</button>`; }
-function ck2LegBody(id){ const l=LEG(id), all0=ck2Leg(id), all=all0.filter(x=>!ckNa(x.id)), done=all.filter(ck2Done);
-  const groups=l.groups.map(g=>{ const it=[...g.items.filter(x=>x===FINAL || (ckVis(x.who) && ck2Show(x))), ...legCustom(id,g.id).filter(ck2Show)].filter(x=>x===FINAL || (!ck2Done(x) && !ckNa(x.id)));
+function ck2LegBody(id){ const l=LEG(id), all0=ck2Leg(id), all=all0.filter(x=>!ckNaFor(x, ck2For())), done=all.filter(ck2Done);
+  const groups=l.groups.map(g=>{ const it=[...g.items.filter(x=>x===FINAL || (ckVis(x.who) && ck2Show(x))), ...legCustom(id,g.id).filter(ck2Show)].filter(x=>x===FINAL || (!ck2Done(x) && !ckNaFor(x, ck2For())));
     if(!it.length || it.every(x=>x===FINAL)) return it.some(x=>x===FINAL)?`<div class="ck2sub">${esc(T(g.t))}</div>${ck2FinalRow(id)}`:'';
     return `<div class="ck2sub">${esc(T(g.t))}</div>${it.map(x=>x===FINAL?ck2FinalRow(id):ck2Row(x)).join('')}`; }).join('');
   return `<div class="ck2lead small muted">${esc(T(l.lead))}</div>${groups || `<div class="ck2empty">${T(L('Semua siap untuk perjalanan ini','All done for this journey'))} ✓</div>`}
@@ -125,7 +136,7 @@ VIEWS.check = (r) => {
 function ck2AsgSheet(id){ const x=[...PREP, ...PACK, ...LEGS.flatMap(l=>l.groups.flatMap(g=>g.items)), ...S.custom].find(y=>y && y.id===id); const cur=S.ckWho[id];
   openSheet(`<div class="h2" style="margin-top:0">${T(L('Siapa buat?','Who does it?'))}</div><p class="small">${x?esc(T(x.t)):''}</p>
    <div class="chips">${S.family.map((f,i)=>`<button class="chip ${cur===i?'on':''}" data-ck2set="${id}|${i}">${esc(famNameRel(i))}</button>`).join('')}<button class="chip ${cur==null?'on':''}" data-ck2set="${id}|">${T(L('Semua / tiada','Everyone / none'))}</button></div>
-   <div class="ck2nabox"><button class="btn ghost block" data-ck2na="${id}">⊘ ${T(L('Tak perlu untuk trip ini (N/A)','Not needed for this trip (N/A)'))}</button><div class="small muted">${T(L('Cth. barang dikongsi satu keluarga atau tidak dibawa. Keluar dari kiraan; boleh "Guna semula" bila-bila.','E.g. shared by the family or not taken. Removed from counts; tap "Use again" any time.'))}</div></div>`); }
+   <div class="ck2nabox"><button class="btn ghost block" data-ck2na="${id}">⊘ ${ck2For()===''?T(L('Tak perlu untuk keluarga (N/A)','Not needed for the family (N/A)')):T(L(`Tak perlu untuk ${famName(+ck2For())} (N/A)`,`Not needed for ${famName(+ck2For())} (N/A)`))}</button><div class="small muted">${ck2For()==='' ? T(L('Untuk semua orang. Jika hanya untuk seorang, pilih nama dalam "Untuk" dahulu. Boleh "Guna semula" bila-bila.','For everyone. If it is for one person only, pick a name in "For" first. Tap "Use again" any time.')) : T(L('Hanya untuk orang ini — senarai ahli lain tidak berubah. Boleh "Guna semula" bila-bila.','Only for this person — the others\' lists stay the same. Tap "Use again" any time.'))}</div></div>`); }
 let CK2_LP=null, CK2_LPFIRED=false;
 document.addEventListener('pointerdown', e=>{ if(!e.target.closest) return; const row=e.target.closest('.ck2ci[data-chk]'); if(!row || e.target.closest('button,input,a')) return; CK2_LPFIRED=false; const id=row.dataset.chk;
   clearTimeout(CK2_LP); CK2_LP=setTimeout(()=>{ CK2_LPFIRED=true; vib(20); ck2AsgSheet(id); }, 550); }, {passive:true});
@@ -144,8 +155,8 @@ document.addEventListener('click', e=>{ if(!e.target.closest) return; const q=s=
   const sk=q('[data-ck2skip]'); if(sk){ ck2().skip[sk.dataset.ck2skip]=1; save(); render(); return; }
   if(q('[data-ck2unskip]')){ ck2().skip={}; save(); render(); return; }
   const a=q('[data-ck2asg]'); if(a){ e.stopPropagation(); ck2AsgSheet(a.dataset.ck2asg); return; }
-  const na=q('[data-ck2na]'); if(na){ S.ckNa=S.ckNa||{}; S.ckNa[na.dataset.ck2na]=1; save(); closeSheet(); toast(T(L('Ditanda N/A — lihat "Tak perlu" di bawah','Marked N/A — see "Not needed" below'))); render(); return; }
-  const una=q('[data-ck2una]'); if(una){ if(S.ckNa) delete S.ckNa[una.dataset.ck2una]; save(); render(); return; }
+  const na=q('[data-ck2na]'); if(na){ ck2SetNa(na.dataset.ck2na, true); save(); closeSheet(); toast(T(L('Ditanda N/A — lihat "Tak perlu" di bawah','Marked N/A — see "Not needed" below'))); render(); return; }
+  const una=q('[data-ck2una]'); if(una){ ck2SetNa(una.dataset.ck2una, false); save(); render(); return; }
   const st=q('[data-ck2set]'); if(st){ const [id,w]=st.dataset.ck2set.split('|'); if(w==='') delete S.ckWho[id]; else S.ckWho[id]=+w; save(); closeSheet(); render(); return; }
   if(q('[data-ck2trip]')){ openSheet(`<div class="h2" style="margin-top:0">${T(L('Tempoh trip & dobi','Trip length & laundry'))}</div>${ckTripCard()}`); return; }
   if(q('[data-ck2sched]')){ openSheet(ckSchedule()); return; }
