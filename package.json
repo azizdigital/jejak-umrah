@@ -7,7 +7,7 @@
     "build": "node tools/build/cli.js",
     "build:single": "node tools/build/cli.js --single",
     "check": "node tools/build/cli.js --check",
-    "test:browser": "python3 tests/migrate_v3.py && python3 tests/smoke.py && python3 tests/swipe.py && python3 tests/offline.py && python3 tests/tilawah.py && python3 tests/loc.py && python3 tests/doa.py && python3 tests/budget.py && python3 tests/doa_link.py && python3 tests/vault.py && python3 tests/vault_ocr.py && python3 tests/sync.py && python3 tests/vault_scan.py && python3 tests/vault_passport.py && python3 tests/vault_ui.py && python3 tests/family_rel.py"
+    "test:browser": "python3 tests/migrate_v3.py && python3 tests/smoke.py && python3 tests/swipe.py && python3 tests/offline.py && python3 tests/tilawah.py && python3 tests/loc.py && python3 tests/doa.py && python3 tests/budget.py && python3 tests/doa_link.py && python3 tests/vault.py && python3 tests/vault_ocr.py && python3 tests/sync.py && python3 tests/vault_scan.py && python3 tests/vault_passport.py && python3 tests/vault_ui.py && python3 tests/family_rel.py && python3 tests/check2.py"
   },
   "engines": {
     "node": ">=20"

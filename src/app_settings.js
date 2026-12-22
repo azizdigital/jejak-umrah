@@ -23,7 +23,6 @@ VIEWS.settings = () => {
    <div class="small muted">${T(L('"Ikut telefon" — masa dipapar mengikut zon waktu telefon (automatik bertukar ke waktu Saudi bila tiba). Rujukan Saudi/Malaysia sentiasa ditunjuk di sebelah.','"Follow phone" shows times in your phone\'s time zone (switches to Saudi time on arrival). Saudi/Malaysia references are always shown alongside.'))}</div>
    ${sec(T(L('Keluarga','Family')))}
    ${famCard()}
-   ${sec(T(L('Mod senarai semak','Checklist mode')))}${ckModeCard()}
    ${sec(T(L('Bunyi & animasi','Sound & motion')))}
    <div class="card"><label class="swrow"><span>${T(L('Bunyi kesan kecil (kuiz, cop, lencana, tasbih)','Small sound effects (quiz, stamps, badges, tasbih)'))}<br><span class="small muted">${T(L('Mati secara lalai. Tiada fail audio — dijana dalam telefon.','Off by default. No audio files — generated on the phone.'))}</span></span><input type="checkbox" id="sndOn" ${S.sound?'checked':''}></label>
     <div class="small muted" style="margin-top:6px">${T(L('Animasi mengikut tetapan telefon: jika "Kurangkan gerakan" dihidupkan, animasi & konfeti dimatikan.','Animations follow your phone: with "Reduce motion" on, animations & confetti are switched off.'))}</div></div>

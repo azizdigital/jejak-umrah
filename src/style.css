@@ -1026,3 +1026,39 @@ div.scface{display:block;margin-top:4px}
 
 .reltag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--green);background:color-mix(in srgb,var(--green) 12%,transparent);border-radius:999px;padding:2px 8px;vertical-align:2px;margin-left:4px}
 .famrow select.frel{max-width:150px}
+
+/* ---------- SENARAI 2 ---------- */
+.ck2hero{background:var(--green);color:#fff;border-radius:18px;padding:13px 14px;margin:4px 0 12px}
+.ck2hero.done{background:color-mix(in srgb,var(--green) 12%,var(--card));color:var(--tx);border:1px solid var(--line)}
+.ck2k{font-size:11.5px;font-weight:800;letter-spacing:.06em;opacity:.85;text-transform:uppercase}
+.ck2t{font-size:17.5px;font-weight:800;line-height:1.3;margin:3px 0}.ck2q{font-size:13px;background:rgba(255,255,255,.18);border-radius:999px;padding:1px 8px;vertical-align:2px}
+.ck2tip{font-size:12.5px;opacity:.9}
+.ck2hrow{display:flex;gap:8px;align-items:center;margin-top:9px}
+.ck2hb{border:0;background:#fff;color:var(--green);font:inherit;font-weight:800;font-size:14px;border-radius:11px;padding:7px 14px;cursor:pointer}
+.ck2hb.ghost{background:transparent;color:inherit;border:1px solid rgba(255,255,255,.55)}.ck2hero.done .ck2hb.ghost{border-color:var(--line);margin-top:8px}
+.ck2hw{margin-left:auto;font-size:12.5px;opacity:.9}
+.ck2for{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+.ck2sec{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:9px;overflow:hidden}
+.ck2sec.next{border:2px solid var(--gold,#a8801f)}
+.ck2h{display:flex;align-items:center;gap:11px;width:100%;padding:11px 12px;background:none;border:0;font:inherit;color:var(--tx);text-align:left;cursor:pointer}
+.ck2h>svg{color:var(--tx2);flex:none}
+.ck2ht{flex:1;display:flex;flex-direction:column;min-width:0}.ck2ht b{font-size:16px}.ck2soon{color:var(--gold,#a8801f);font-weight:700}
+.ck2ring{width:42px;height:42px;border-radius:50%;background:conic-gradient(var(--green) var(--p),#e5dccb 0);display:grid;place-items:center;flex:none}
+.ck2ring i{font-style:normal;width:34px;height:34px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:10.5px;font-weight:800}
+.ck2body{border-top:1px solid var(--line);padding:0 6px 8px}
+.ck2sub{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);padding:10px 8px 4px}
+.ck2empty{padding:12px 8px;color:var(--tx2);font-size:14px}
+.ck2fold{display:flex;justify-content:space-between;align-items:center;width:100%;padding:10px 8px;background:none;border:0;border-top:1px solid var(--line);font:inherit;font-size:13.5px;font-weight:700;color:var(--tx2);cursor:pointer;text-align:left}
+.ck2fold.warn{color:#8a6408}
+.ck2ci{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ck2who{border:0;background:color-mix(in srgb,var(--green) 13%,transparent);color:var(--green);font:inherit;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;margin-left:6px;cursor:pointer}
+.ck2add{display:flex;gap:6px;margin:8px 4px 2px}.ck2add input{flex:1;font:inherit;font-size:14px;padding:9px 12px;border:1px dashed var(--line);border-radius:12px;background:transparent;color:var(--tx)}
+.ck2line{display:block;width:100%;text-align:left;background:none;border:0;font:inherit;font-size:13px;color:var(--tx2);padding:10px 8px 4px;cursor:pointer}
+.ck2bag{border-top:1px solid var(--line)}.ck2bag:first-of-type{border-top:0}
+.ck2bagh{display:flex;align-items:center;gap:9px;width:100%;padding:11px 8px;background:none;border:0;font:inherit;color:var(--tx);cursor:pointer}
+.ck2bagh b{font-size:15px;min-width:74px;text-align:left}.ck2bi{font-size:18px}.ck2bagh .small{min-width:38px;text-align:right}
+.ck2final{display:block;width:100%;margin-top:6px;padding:11px;background:none;border:0;border-top:1px solid var(--line);font:inherit;font-weight:800;color:var(--green);cursor:pointer}
+.ck2lead{padding:8px 8px 0}
+.ck2legact{display:flex;gap:6px;justify-content:space-between;padding:8px 4px 0}
+.ck2foot{margin:10px 2px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ck2{padding:0 2px}

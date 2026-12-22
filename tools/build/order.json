@@ -27,6 +27,7 @@
     "app_check.js",
     "app_ckmode.js",
     "app_swipe.js",
+    "app_check2.js",
     "lib_qr.js",
     "vendor_jsqr.js",
     "app_fx.js",
