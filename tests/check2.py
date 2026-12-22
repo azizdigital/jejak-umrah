@@ -48,6 +48,18 @@ async def main():
       await pg.mouse.move(bb['x']+bb['width']/2, bb['y']+12); await pg.mouse.down(); await pg.wait_for_timeout(750); await pg.mouse.up(); await pg.wait_for_timeout(150)
       check(await pg.evaluate("!!document.querySelector('#modal.on [data-ck2set]')") and not await pg.evaluate(f"!!S.check['{rid}']"), 'tekan lama buka "Siapa buat?" (tidak tick)')
       await pg.click('[data-ck2set$="|2"]'); await pg.wait_for_timeout(150); check(await pg.evaluate(f"S.ckWho['{rid}']")==2 and 'Umar' in await pg.inner_text(f'[data-chk="{rid}"] .ck2who'), 'agih kepada Umar, nama keluar pada item')
+      # N/A
+      tot0=await pg.evaluate("ck2Stat(ck2Pack('B')).total")
+      row=await pg.query_selector('.ck2bag.open .ck2ci[data-chk]'); nid=await row.get_attribute('data-chk'); await row.scroll_into_view_if_needed(); bb=await row.bounding_box()
+      await pg.mouse.move(bb['x']+bb['width']/2, bb['y']+12); await pg.mouse.down(); await pg.wait_for_timeout(750); await pg.mouse.up(); await pg.wait_for_selector('#modal.on [data-ck2na]')
+      await pg.click('[data-ck2na]'); await pg.wait_for_timeout(200)
+      check(await pg.evaluate(f"!!S.ckNa['{nid}']") and await pg.evaluate("ck2Stat(ck2Pack('B')).total")==tot0-1, 'N/A: item keluar dari kiraan beg')
+      check(not await pg.evaluate(f"!!document.querySelector('.ck2bag.open .ck2ci[data-chk=\"{nid}\"]')"), 'N/A: item tidak lagi dalam senarai aktif')
+      await pg.click('[data-ck2fold="bnB"]'); await pg.wait_for_timeout(150)
+      check(await pg.evaluate(f"!!document.querySelector('[data-ck2una=\"{nid}\"]')"), 'N/A: ada dalam "Tak perlu (N/A)" dengan butang Guna semula')
+      check(await pg.evaluate("Object.keys(syFlat(S)).some(k=>k.includes('ckNa'))"), 'N/A disync ke keluarga')
+      await pg.click(f'[data-ck2una="{nid}"]'); await pg.wait_for_timeout(150)
+      check(not await pg.evaluate(f"!!(S.ckNa||{{}})['{nid}']") and await pg.evaluate("ck2Stat(ck2Pack('B')).total")==tot0, 'Guna semula: kembali ke senarai & kiraan')
       # tambah item
       await pg.fill('.ck2bag.open [data-ck2in]', 'Bantal leher'); await pg.press('.ck2bag.open [data-ck2in]', 'Enter'); await pg.wait_for_timeout(150)
       check(await pg.evaluate("S.custom.some(c=>c.t.bm==='Bantal leher' && c.list==='pack' && c.bags==='B')"), 'tambah barang ke Bagasi')

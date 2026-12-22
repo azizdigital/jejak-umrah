@@ -1,5 +1,5 @@
 /* ============ JEJAK UMRAH — TERAS: keadaan, bahasa, laluan, ikon, masa ============ */
-const APP_VER = '3.6';
+const APP_VER = '3.6.1';
 /* identiti app (satu tempat): kunci simpanan Jejak Umrah dikekalkan supaya data jemaah sedia ada (v1.x) tidak hilang */
 const KEY = 'jejakUmrah.v1', LSP = 'jejakUmrah.', APP_SLUG = 'jejak-umrah', APP_URL = 'https://azizdigital.github.io/jejak-umrah/';
 const $ = (s, r=document) => r.querySelector(s);
@@ -9,7 +9,7 @@ const TU_URL = 'https://azizdigital.github.io/teman-umrah/';
 
 /* ---------- KEADAAN (disimpan dalam telefon sahaja) ---------- */
 const DEF = {lang:'bm', theme:'manuskrip', tzMode:'auto',
-  family:[{n:'',g:'m',kid:false},{n:'',g:'f',kid:false},{n:'',g:'m',kid:true}], me:0, ckMode:'A', ckWho:{}, ckWhoF:'',
+  family:[{n:'',g:'m',kid:false},{n:'',g:'f',kid:false},{n:'',g:'m',kid:true}], me:0, ckMode:'A', ckWho:{}, ckWhoF:'', ckNa:{},
   check:{}, custom:[], profile:{m:true,f:false,k:false,o:false},
   depart:'', trip:{order:'mk', dates:{}, days:null, dobi:true}, fin:{}, ck:{}, tripId:'',
   times:{}, todo:{}, stamp:{}, mission:{}, quiz:{}, kidView:false,

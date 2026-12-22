@@ -1088,3 +1088,7 @@ div.scface{display:block;margin-top:4px}
 .sallat{font-size:15px;color:#666;margin-top:10px;font-style:italic}
 .salbtns{display:flex;gap:10px;padding:12px 16px 6px}.salbtns .btn{flex:1}
 .salall{margin:4px auto calc(14px + env(safe-area-inset-bottom,0px))}
+
+.ck2na{opacity:.75}.ck2na .txt{text-decoration:line-through;color:var(--tx2)}
+.ck2fold.na{color:var(--tx2)}
+.ck2nabox{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.ck2nabox .small{margin-top:6px}
