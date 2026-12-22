@@ -3,7 +3,7 @@
    Swiper guna scroll-snap asli: lancar di iPhone/Android, ada titik penunjuk, butang ‹ › dan anak panah papan kekunci. */
 const SW = {};
 const FIT_VIEWS = new Set(['home','plan','day','places','place']);
-function isFit(r){ return FIT_VIEWS.has(r.v) || (r.v==='check' && r.a!=='final') || (r.v==='tilawah' && !r.a && F('til') && typeof tilWho==='function' && !(S.family[tilWho()]||{}).kid); }
+function isFit(r){ return FIT_VIEWS.has(r.v) || (r.v==='tilawah' && !r.a && F('til') && typeof tilWho==='function' && !(S.family[tilWho()]||{}).kid); }
 function swiper(id, pages, start){ start=Math.max(0,Math.min(pages.length-1,start||0)); SW[id]={i:start, n:pages.length, on:SW[id]&&SW[id].on};
   after(()=>swInit(id,start));
   return `<div class="sw" id="sw-${id}" tabindex="-1"><div class="sw-track">${pages.map((p,i)=>`<section class="sw-page" data-i="${i}" aria-roledescription="slide"><div class="in">${p}</div></section>`).join('')}</div></div>`; }
