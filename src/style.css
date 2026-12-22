@@ -1062,3 +1062,29 @@ div.scface{display:block;margin-top:4px}
 .ck2legact{display:flex;gap:6px;justify-content:space-between;padding:8px 4px 0}
 .ck2foot{margin:10px 2px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .ck2{padding:0 2px}
+
+/* ---------- AMANAH ---------- */
+.amseg button{position:relative}.amn{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:var(--gold,#a8801f);color:#fff;font-size:11px;font-weight:800;padding:0 5px;margin-left:4px}
+.amhero{background:var(--green);color:#fff;border-radius:18px;padding:14px;margin:4px 0 12px;text-align:center}.amhero .ar{font:400 26px/1.7 Amiri,serif;color:#E8CB8C}
+.amhero .btn{background:#fff;color:var(--green)}
+.amin{display:block;width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--tx);margin:8px 0}
+.amlbl{display:block;margin-top:8px}
+.amlist{padding:2px 6px}.amrow{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line)}.amrow:last-child{border-bottom:0}
+.amrow .box{width:24px;height:24px;border:2px solid var(--tx2);border-radius:7px;background:none;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;cursor:pointer;padding:0}
+.amrow.on .box{background:var(--green);border-color:var(--green)}
+.amt{flex:1;min-width:0;cursor:pointer}.amt b{font-size:15px}.amsrc{font-size:11px;color:var(--green);font-weight:700;background:color-mix(in srgb,var(--green) 12%,transparent);border-radius:999px;padding:1px 7px}
+.amok{color:#1f5f33;font-weight:700}.amwait{color:#9a6a00;font-weight:700}
+.amrow.duit{cursor:pointer}.amic{font-size:22px;line-height:1;flex:none;width:28px;text-align:center}.amrm{font-weight:800;color:var(--green);font-variant-numeric:tabular-nums}
+.ambal{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.amchip{border:1px solid var(--line);background:var(--card);border-radius:999px;font:inherit;font-size:11.5px;padding:3px 9px;cursor:pointer;color:var(--tx2)}
+.amchip.on{background:#e3f1e6;border-color:#b9dcc2;color:#1f5f33;font-weight:700}
+.amsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 10px}.amsum>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 10px;display:flex;flex-direction:column}.amsum b{font-size:16px;font-variant-numeric:tabular-nums}
+.amdeliver{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.ambud{cursor:pointer;margin:10px 0}.ambudg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.ambudg>div{display:flex;flex-direction:column}.ambudg b{font-size:17px}.ambudg small{color:var(--tx2);font-size:12px}
+#salView{position:fixed;inset:0;z-index:300;background:#fbf8f1;color:#1c1c1c;display:flex;flex-direction:column}
+.salbar{display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 6px;font-weight:700;color:#666}
+.salin{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:16px 22px;gap:6px}
+.salin .ar{font:400 26px/1.7 Amiri,serif;color:#2a5a44}.salin .ar.big{font-size:34px}
+.salname{font:700 34px/1.2 Fraunces,Georgia,serif;color:#1c1c1c;margin-top:4px}.salnote{font-size:18px;color:#444}
+.sallat{font-size:15px;color:#666;margin-top:10px;font-style:italic}
+.salbtns{display:flex;gap:10px;padding:12px 16px 6px}.salbtns .btn{flex:1}
+.salall{margin:4px auto calc(14px + env(safe-area-inset-bottom,0px))}

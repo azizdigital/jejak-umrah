@@ -76,7 +76,7 @@ function budCompute(){ const P=budPeople(), lines=BUD_ITEMS.map(it=>budLine(it,P
 
 /* belanja sebenar (rekod Belanja) dalam SAR, ikut kategori budget */
 function budActual(){ const r=+S.rate||1.1, out={food:0, trans:0, gift:0, other:0}; let tot=0;
-  (S.money||[]).forEach(m=>{ const v = m.cur==='SAR' ? +m.amt : (+m.amt)/r; const c=(BUD_CATS.find(x=>x[2].includes(m.cat))||BUD_CATS[3])[0]; out[c]+=v; tot+=v; });
+  (S.money||[]).forEach(m=>{ if(m.amanah) return; const v = m.cur==='SAR' ? +m.amt : (+m.amt)/r; const c=(BUD_CATS.find(x=>x[2].includes(m.cat))||BUD_CATS[3])[0]; out[c]+=v; tot+=v; });
   return {by:out, tot}; }
 
 function budStep(k, v, min, max, lbl){ return `<div class="bstep"><span>${lbl}</span><div><button class="mini" data-bst="${k}|-1" aria-label="${T(L('Kurang','Less'))} ${lbl}">−</button><b class="mono">${v}</b><button class="mini" data-bst="${k}|1" aria-label="${T(L('Tambah','More'))} ${lbl}">+</button></div></div>`; }
@@ -102,7 +102,7 @@ VIEWS.budget = () => { const b=budS(), C=budCompute(), A=budActual(), P=C.P, dif
          <label class="swrow"><span>${T(L('Masukkan dalam budget','Include in budget'))}</span><input type="checkbox" data-boff="${l.it.id}" ${l.off?'':'checked'}></label>
          ${l.it.note?`<div class="small muted">${esc(T(l.it.note))}</div>`:''}${l.custom?`<button class="mini" data-breset="${l.it.id}">${ic('refresh',13)} ${T(L('Ikut tahap','Use tier value'))}</button>`:''}</div>`:''}</div>`; }).join('')}</div>`; }).join('');
   return `${hdr(T(L('Budget Makkah & Madinah','Makkah & Madinah budget')), T(L('Cadangan wang saku · pakej fullboard','Suggested pocket money · full-board package')))}
-   ${glance}${table}
+   ${glance}${typeof amBudgetCard==='function'?amBudgetCard():''}${table}
    ${sec(T(L('Tetapan budget','Budget settings')))}${setup}
    ${rows}
    <div class="warnbox small">${ic('alert',16)}<div>${T(L('Harga ialah anggaran umum (Dis 2026) dan boleh berbeza ikut kedai & musim. Makan utama sudah termasuk dalam pakej. Tekan mana-mana baris untuk ubah harga atau bilangan.','Prices are general estimates (Dec 2026) and vary by shop & season. Main meals are included in the package. Tap any row to change the price or quantity.'))}</div></div>

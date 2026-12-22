@@ -38,6 +38,7 @@
     "data_doa_cfg.js",
     "doa_crypto.js",
     "app_doa.js",
+    "app_amanah.js",
     "trip_load.js",
     "pwa.js"
   ]

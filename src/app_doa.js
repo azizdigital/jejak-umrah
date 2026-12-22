@@ -11,7 +11,7 @@ let DOA_K = null, DOA_KM = '', DOA_BUSY = false, DOA_ERR = '', DOA_LAST = 0, DOA
 async function doaK(){ if(!S.doa.m) return null; if(DOA_KM!==S.doa.m){ DOA_K=await doaKeys(S.doa.m); DOA_KM=S.doa.m; } return DOA_K; }
 const doaOn = () => F('doa');
 /* senarai kiriman (tidak dibuang), terbaru dahulu */
-function doaList(){ return Object.entries(S.doa.it).filter(([id])=>!S.doa.dl[id]).map(([id,x])=>Object.assign({id}, x)).sort((a,b)=>b.at<a.at?-1:1); }
+function doaList(){ return Object.entries(S.doa.it).filter(([id,x])=>!S.doa.dl[id] && (x.h || !x.s)).map(([id,x])=>Object.assign({id}, x)).sort((a,b)=>b.at<a.at?-1:1); }
 const doaDone = id => !!(S.doa.mk[id] && S.doa.mk[id].d);
 function doaWhen(iso){ if(!iso) return ''; const k=parts(new Date(iso), TZNAME.KSA); return `${fmtDs(k.iso)} · ${hm12(k.h,k.mi)}`; }
 function doaOwner(){ return (S.doa.nm||'').trim() || famName(S.me) || ''; }
@@ -51,7 +51,7 @@ async function doaSync(force){
       S.doa.q.shift(); save(); }
     const j=await doaPost(DOA_API, {a:'list', r:K.r});
     for(const [at,kind,id,data] of j.rows){
-      if(kind==='m' && !S.doa.it[id]){ try{ const o=await doaDec(K.sub, data, K.b); S.doa.it[id]={n:String(o.n||'').slice(0,80), h:String(o.h||'').slice(0,1500), w:String(o.w||'').replace(/[^\d+]/g,'').slice(0,16), p:!!o.p, l:o.l==='en'?'en':'bm', at}; }catch(e){} }
+      if(kind==='m' && !S.doa.it[id]){ try{ const o=await doaDec(K.sub, data, K.b); S.doa.it[id]={n:String(o.n||'').slice(0,80), h:String(o.h||'').slice(0,1500), w:String(o.w||'').replace(/[^\d+]/g,'').slice(0,16), p:!!o.p, s:!!o.s, l:o.l==='en'?'en':'bm', at}; }catch(e){} }
       else if(kind==='k'){ try{ const o=await doaDec(K.fam, data, K.b+'|'+id); const cur=S.doa.mk[id]; if(!cur || (o.at||'')>=(cur.at||'')) S.doa.mk[id]={d:!!o.d, pl:String(o.pl||''), at:String(o.at||''), by:String(o.by||'').slice(0,40)}; }catch(e){} }
       else if(kind==='x') S.doa.dl[id]=1; }
     S.doa.at=j.now||new Date().toISOString(); DOA_ERR=''; save();

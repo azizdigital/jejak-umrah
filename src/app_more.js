@@ -23,7 +23,7 @@ VIEWS.more = () => { const tiles=[
   ['sync','refresh',L('Sync peranti','Sync devices'),L('iPhone, iPad & isteri · AirDrop','iPhone, iPad & spouse · AirDrop')],
   ['weather','cloud',L(`Cuaca ${DAYS.length} hari`,`${DAYS.length}-day weather`),L('& pakaian sesuai','& what to wear')],
   ['remind','bell',L('Peringatan & kalendar','Reminders & calendar'),L('Masukkan jadual ke kalendar telefon','Add the schedule to your phone calendar')],
-  ['gifts','gift',L('Ole-ole & doa titipan','Souvenirs & prayer requests'),L('Siapa nak apa, siapa minta didoakan','Who wants what, who asked for prayers')],
+  ['amanah','gift',L('Amanah','Trusts'),L('Salam ke Rasulullah ﷺ, duit, doa titipan & ole-ole','Salam to Rasulullah ﷺ, money, prayer requests & souvenirs')],
   ['doa','hands',L('Kiriman doa','Prayer requests'),L('Hajat doa dari saudara-mara','Requests from family & friends')],
   ['jurnal','pen',L('Jurnal & tasbih','Journal & tasbih'),L('Catatan, syukur, zikir & rumusan','Notes, gratitude, dhikr & summary')],
   ['kongsi','qr',L('Kongsi app','Share the app'),L('Kod QR untuk jemaah lain','QR code for other pilgrims')],
@@ -172,13 +172,15 @@ document.addEventListener('change', e=>{ if(e.target.id==='remOn'){ S.remind=e.t
 
 /* ---------- OLE-OLE & DOA TITIPAN ---------- */
 const TITIP_PLACES = [L('Multazam','Multazam'),L('Hijr Ismail','Hijr Ismail'),L('Ketika minum zamzam','While drinking zamzam'),L('Raudhah','Rawdah'),L('Selepas solat fardu','After obligatory prayers'),L('Antara azan & iqamah','Between adhan & iqamah')];
-VIEWS.gifts = (r) => { const tab=r.a==='titip'?'titip':'gifts';
+function giftsParts(){
   const gift=`<div class="card"><div class="addrow"><input id="gW" placeholder="${T(L('Untuk siapa','For whom'))}"><input id="gI" placeholder="${T(L('Barang (cth kurma Ajwa 1kg)','Item (e.g. 1kg Ajwa dates)'))}"></div><button class="btn block sm" id="gAdd">${ic('plus',16)} ${u('add')}</button></div>
    <div class="card ckcard" style="margin-top:10px">${S.gifts.map((g,i)=>`<div class="ci ${g.ok?'on':''}" data-gok="${i}"><div class="box">${g.ok?'✓':''}</div><div class="txt" style="flex:1"><b>${esc(g.w)}</b> — ${esc(g.i)}</div><button class="mini" data-gdel="${i}" aria-label="${T(L('Padam','Delete'))}">${ic('trash',14)}</button></div>`).join('')||`<div class="empty small">${T(L('Senarai kosong','Empty list'))}</div>`}</div>
    <div class="small muted" style="margin-top:6px">${S.gifts.filter(g=>g.ok).length}/${S.gifts.length} ${T(L('sudah dibeli','bought'))}</div>`;
   const titip=`<div class="card"><div class="addrow"><input id="tN" placeholder="${T(L('Nama','Name'))}"><input id="tH" placeholder="${T(L('Hajat (pilihan)','Request (optional)'))}"></div><button class="btn block sm" id="tAdd">${ic('plus',16)} ${u('add')}</button></div>
    <div class="card ckcard" style="margin-top:10px">${S.titip.map((g,i)=>`<div class="ci ${g.ok?'on':''}" data-tok="${i}"><div class="box">${g.ok?'✓':''}</div><div class="txt" style="flex:1"><b>${esc(g.n)}</b>${g.h?` — ${esc(g.h)}`:''}</div><button class="mini" data-tdel="${i}" aria-label="${T(L('Padam','Delete'))}">${ic('trash',14)}</button></div>`).join('')||`<div class="empty small">${T(L('Tiada titipan lagi','No requests yet'))}</div>`}</div>
    ${sec(T(L('Antara waktu & tempat mustajab','Some times & places of answered prayer')))}<div class="chips">${TITIP_PLACES.map(p=>`<span class="chip">${esc(T(p))}</span>`).join('')}</div>`;
+  return {gift, titip}; }
+VIEWS.gifts = (r) => { const tab=r.a==='titip'?'titip':'gifts'; const {gift, titip}=giftsParts();
   return `${hdr(T(L('Ole-ole & doa titipan','Souvenirs & prayer requests')))}<div class="seg"><button class="${tab==='gifts'?'on':''}" data-go="gifts">${ic('gift',16)} ${T(L('Ole-ole','Souvenirs'))}</button><button class="${tab==='titip'?'on':''}" data-go="gifts/titip">${ic('heart',16)} ${T(L('Doa titipan','Prayer requests'))}</button></div>${tab==='gifts'?gift:titip}${footer()}`; };
 document.addEventListener('click', e=>{
   if(e.target.closest('#gAdd')){ const w=$('#gW').value.trim(), i=$('#gI').value.trim(); if(w||i){ S.gifts.push({w:w||'—', i, ok:false}); save(); render(); } return; }

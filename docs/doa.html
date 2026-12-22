@@ -62,8 +62,9 @@ textarea{min-height:150px;resize:vertical}
   <form class="card" id="f" autocomplete="on" hidden>
     <label for="n"><span data-t="lN"></span></label>
     <input type="text" id="n" name="name" maxlength="80" required autocomplete="name">
-    <label for="h"><span data-t="lH"></span></label>
-    <textarea id="h" maxlength="1500" required></textarea>
+    <label class="chk salam"><input type="checkbox" id="s"><div><b data-t="lS"></b><span data-t="lSd"></span></div></label>
+    <label for="h"><span data-t="lH"></span> <small id="hopt" data-t="hOpt" hidden></small></label>
+    <textarea id="h" maxlength="1500"></textarea>
     <div class="cnt"><span id="hc">0</span>/1500</div>
     <label for="w"><span data-t="lW"></span> <small data-t="opt"></small></label>
     <input type="tel" id="w" name="tel" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="012-345 6789">
@@ -115,7 +116,7 @@ const TX = {
     priv:n=>`Doa anda disulitkan dalam telefon ini sebelum dihantar. Hanya ${n} (dan telefon keluarganya) boleh membacanya.`,
     okT:'Doa anda telah dihantar', okP:n=>`${n} akan menerimanya bila membuka app Jejak Umrah.`, again:'Hantar doa lain',
     badT:'Pautan tidak lengkap', badP:'Minta jemaah hantar semula pautan penuh dari app Jejak Umrah.',
-    eNet:'Tidak dapat menghantar. Semak internet anda, kemudian cuba lagi. Tulisan anda masih ada.', eFull:'Peti doa ini sudah penuh.', eEmpty:'Sila isi nama dan hajat doa.',
+    eNet:'Tidak dapat menghantar. Semak internet anda, kemudian cuba lagi. Tulisan anda masih ada.', eFull:'Peti doa ini sudah penuh.', eEmpty:'Sila isi nama, dan hajat doa atau tanda kirim salam.', lS:'Kirim salam saya kepada Rasulullah ﷺ', lSd:n=>`${n} akan menyampaikan salam anda di Makam Rasulullah ﷺ, Masjid Nabawi.`, hOpt:'(pilihan jika kirim salam sahaja)',
     eCrypto:'Pelayar ini terlalu lama untuk menyulitkan doa. Cuba Chrome atau Safari terkini.', foot:'peti doa tersulit', who:'jemaah ini' },
   en:{ h1:'Send a prayer request', sub:n=>`${n} is going to the Holy Land. Write your request — it will be read and prayed for there, insha'Allah.`,
     lN:'Your name', lH:'Prayer request', lW:'WhatsApp number', opt:'(optional — to be told when it has been prayed for)', lP:'Private',
@@ -123,7 +124,7 @@ const TX = {
     priv:n=>`Your request is encrypted on this phone before it is sent. Only ${n} (and their family's phones) can read it.`,
     okT:'Your request has been sent', okP:n=>`${n} will receive it when they open the Jejak Umrah app.`, again:'Send another',
     badT:'Incomplete link', badP:'Ask the pilgrim to send the full link again from the Jejak Umrah app.',
-    eNet:'Could not send. Check your internet and try again. Your text is still here.', eFull:'This prayer box is full.', eEmpty:'Please fill in your name and request.',
+    eNet:'Could not send. Check your internet and try again. Your text is still here.', eFull:'This prayer box is full.', eEmpty:'Please fill in your name, and a request or tick send salam.', lS:'Send my salam to Rasulullah ﷺ', lSd:n=>`${n} will convey your salam at the Prophet's ﷺ grave, Masjid Nabawi.`, hOpt:'(optional if only sending salam)',
     eCrypto:'This browser is too old to encrypt the request. Try an up-to-date Chrome or Safari.', foot:'encrypted prayer box', who:'this pilgrim' } };
 // kunci peti: ?b=&s=&n= (pautan baru) atau #b=&s=&n= (pautan lama); selepas dibaca, dibuang dari bar alamat
 const P = Object.assign({}, Object.fromEntries(new URLSearchParams(location.search)), Object.fromEntries(new URLSearchParams(location.hash.slice(1))));
@@ -137,17 +138,18 @@ function paint(){ const t=TX[lang]; document.documentElement.lang = lang==='en'?
   const b=$('#go span'); if(!$('#go').disabled) b.textContent=t.send; }
 $('#lang').onclick=()=>{ lang = lang==='en'?'bm':'en'; paint(); };
 $('#h').oninput=()=>{ $('#hc').textContent=$('#h').value.length; };
+$('#s').onchange=()=>{ $('#hopt').hidden=!$('#s').checked; };
 function err(k){ const e=$('#err'); if(!k){ e.hidden=true; return; } e.textContent=TX[lang][k]; e.hidden=false; }
-$('#f').onsubmit = async ev => { ev.preventDefault(); err(); const n=$('#n').value.trim(), h=$('#h').value.trim(), w=$('#w').value.replace(/[^\d+]/g,'').slice(0,16), p=$('#p').checked;
-  if(!n||!h){ err('eEmpty'); return; }
+$('#f').onsubmit = async ev => { ev.preventDefault(); err(); const n=$('#n').value.trim(), h=$('#h').value.trim(), w=$('#w').value.replace(/[^\d+]/g,'').slice(0,16), p=$('#p').checked, s=$('#s').checked;
+  if(!n||(!h && !s)){ err('eEmpty'); return; }
   if(!(window.crypto&&crypto.subtle)){ err('eCrypto'); return; }
   const btn=$('#go'); btn.disabled=true; btn.querySelector('span').textContent=TX[lang].sending;
-  try{ const key=await doaAesKey(doaUnb64(P.s)); const ct=await doaEnc(key, {v:1, n:n.slice(0,80), h:h.slice(0,1500), w, p, t:new Date().toISOString(), l:lang}, P.b);
+  try{ const key=await doaAesKey(doaUnb64(P.s)); const ct=await doaEnc(key, {v:1, n:n.slice(0,80), h:h.slice(0,1500), w, p, s, t:new Date().toISOString(), l:lang}, P.b);
     await doaPost(DOA_API, {a:'add', b:P.b, ct});
     $('#f').hidden=true; $('#ok').hidden=false; window.scrollTo(0,0);
   }catch(e){ err(/full/.test(e.message)?'eFull':'eNet'); }
   finally{ btn.disabled=false; btn.querySelector('span').textContent=TX[lang].send; } };
-$('#again').onclick=()=>{ $('#h').value=''; $('#hc').textContent='0'; $('#p').checked=false; $('#ok').hidden=true; $('#f').hidden=false; $('#h').focus(); };
+$('#again').onclick=()=>{ $('#h').value=''; $('#hc').textContent='0'; $('#p').checked=false; $('#s').checked=false; $('#hopt').hidden=true; $('#ok').hidden=true; $('#f').hidden=false; $('#h').focus(); };
 if(OK){ $('#f').hidden=false; } else { $('#bad').hidden=false; }
 paint();
 </script>
