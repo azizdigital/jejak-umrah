@@ -31,7 +31,7 @@ async def main():
       await pg.wait_for_selector('.vtctl'); await pg.wait_for_timeout(300)
       order=await pg.evaluate("[...document.querySelectorAll('.vtcard[data-vtdoc]')].map(c=>c.dataset.vtdoc).join(',')")
       check(order=='d4,d2,d3,d6,d1,d7,d5', f'ikut orang: Ayah(pasport, IC) → Ibu → Anak(pasport, surat beranak) → Bersama(tiket, nikah) ({order})')
-      heads=await pg.evaluate("[...document.querySelectorAll('.vtph .vtphn b')].map(b=>b.textContent).join(',')"); check(heads=='Aziz,Siti,Umar,Bersama (keluarga)', f'kepala setiap orang ({heads})')
+      heads=await pg.evaluate("[...document.querySelectorAll('.vtph .vtphn b')].map(b=>b.textContent).join(',')"); check(heads=='Aziz Saya,Siti Isteri,Umar Anak,Bersama (keluarga)', f'kepala setiap orang + hubungan ({heads})')
       full=await pg.inner_text('.vtperson >> nth=0'); check('Aziz Mohamad bin Abdullah' in full, 'kepala tunjuk nama penuh dari dokumen')
       need=await pg.evaluate("[...document.querySelectorAll('.vtperson')][0].querySelector('.vtneed').innerText"); check('2/5' in need, f'senarai semak umrah Ayah: pasport + tiket (bersama) = 2/5 ({need[:40]})')
       kid=await pg.evaluate("[...document.querySelectorAll('.vtperson')][2].querySelector('.vtneed').innerText"); check('Surat beranak' in kid and 'jika berkaitan' in kid, 'senarai semak anak: surat beranak & pengangkatan (jika berkaitan)')

@@ -4,9 +4,10 @@ function famCard(){ return `<div class="card fam">${S.family.map((f,i)=>`<div cl
      <select data-fg="${i}" aria-label="${T(L('Jantina','Gender'))}"><option value="m" ${f.g==='m'?'selected':''}>${T(L('Lelaki','Male'))}</option><option value="f" ${f.g==='f'?'selected':''}>${T(L('Perempuan','Female'))}</option></select>
      <label class="kidck"><input type="checkbox" data-fk="${i}" ${f.kid?'checked':''}> ${T(L('Anak','Child'))}</label>
      <label class="kidck"><input type="radio" name="me" data-me="${i}" ${S.me===i?'checked':''}> ${T(L('Saya','Me'))}</label>
+     <select data-frel="${i}" class="frel" aria-label="${T(L('Hubungan','Relationship'))}"><option value="">${T(L('Auto','Auto'))}: ${esc((REL.find(x=>x[0]===famRelAuto(i))||[0,L('-','-')])[1] ? T((REL.find(x=>x[0]===famRelAuto(i))||[0,L('-','-')])[1]) : '-')}</option>${REL.map(([k,l])=>`<option value="${k}" ${(S.relOv||{})[i]===k?'selected':''}>${esc(T(l))}</option>`).join('')}</select>
      ${S.family.length>1?`<button class="mini" data-fdel="${i}" aria-label="${T(L('Buang','Remove'))}">${ic('x',13)}</button>`:''}</div>`).join('')}
     <button class="btn ghost sm" id="famAdd">${ic('plus',15)} ${T(L('Tambah ahli','Add member'))}</button>
-    <div class="small muted" style="margin-top:6px">${T(L('Tukar "Ayah", "Ibu", "Anak" kepada nama sendiri. "Saya" = pemilik telefon ini. Nombor telefon digunakan oleh butang "Saya di sini". Nama dan nombor disimpan dalam telefon ini sahaja.','Replace "Dad", "Mum", "Child" with real names. "Me" = the owner of this phone. Phone numbers are used by the "I\'m here" button. Names and numbers stay on this phone only.'))}</div></div>`; }
+    <div class="small muted" style="margin-top:6px">${T(L('Tukar "Ayah", "Ibu", "Anak" kepada nama sendiri. "Saya" = pemilik telefon ini. Hubungan (Isteri, Suami, Anak…) diteka ikut "Saya" — tukar jika salah. Nombor telefon digunakan oleh butang "Saya di sini". Nama dan nombor disimpan dalam telefon ini sahaja.','Replace "Dad", "Mum", "Child" with real names. "Me" = the owner of this phone. Relationship (Wife, Husband, Child…) is guessed from "Me" — change it if wrong. Phone numbers are used by the "I\'m here" button. Names and numbers stay on this phone only.'))}</div></div>`; }
 VIEWS.keluarga = () => `${hdr(T(L('Nama & nombor keluarga','Family names & numbers')), T(L('Untuk Tilawah, senarai semak, belanja dan butang "Saya di sini".','Used by Tilawah, checklists, spending and the "I\'m here" button.')))}${famCard()}<button class="btn block" style="margin-top:12px" data-go="home">${ic('check',17)} ${T(L('Siap','Done'))}</button>`;
 function ckApplyProfile(){ const fam=S.family; const me=fam[S.me]||fam[0];
   S.profile = S.ckMode==='A' ? {m:me.g==='m', f:me.g==='f', k:!me.kid && fam.some(f=>f.kid), o:!!S.profile.o}
@@ -49,7 +50,7 @@ VIEWS.settings = () => {
 document.addEventListener('click', e=>{
   const s=e.target.closest('[data-set]'); if(s){ const [k,v]=s.dataset.set.split('|'); S[k]=v; save(); applyPrefs(); if(k==='lang') $('#bnav').innerHTML=[['home','home'],['plan','cal'],['places','pin'],['check','check'],['kids','star'],['more','menu']].map(([a,i])=>`<a href="#${a}" data-go="${a}">${ic(i,21)}<span>${u(a)}</span></a>`).join(''); render(); return; }
   if(e.target.closest('#famAdd')){ S.family.push({n:'',g:'m',kid:false}); ckApplyProfile(); save(); render(); return; }
-  const fd=e.target.closest('[data-fdel]'); if(fd){ const i=+fd.dataset.fdel; S.family.splice(i,1); if(S.me>=S.family.length) S.me=0; ckApplyProfile(); save(); render(); return; }
+  const fd=e.target.closest('[data-fdel]'); if(fd){ const i=+fd.dataset.fdel; S.family.splice(i,1); if(S.relOv){ const o={}; Object.entries(S.relOv).forEach(([k,v])=>{ k=+k; if(k<i) o[k]=v; else if(k>i) o[k-1]=v; }); S.relOv=o; } if(S.me>i) S.me--; else if(S.me>=S.family.length) S.me=0; ckApplyProfile(); save(); render(); return; }
   if(e.target.closest('#expBtn')){ const o=Object.assign({}, S, {wx:{}}); dl(`${APP_SLUG}-data-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify({app:APP_SLUG, v:1, data:o}, null, 1), 'application/json'); return; }
   if(e.target.closest('#wipeBtn')){ if(confirm(T(L('Padam SEMUA data app dalam telefon ini? Tindakan ini tidak boleh dibatalkan.','Erase ALL app data on this phone? This cannot be undone.')))){ localStorage.removeItem(KEY); S=load(); ckApplyProfile(); S.tripId=groupKey(TRIP_KEY); legDefaults(); save(); go('home'); toast(T(L('Data dipadam','Data erased'))); } return; }
   if(e.target.closest('#credBtn')){ const used=new Set(ZIARAH.map(z=>z.f).concat(Object.values(ATLAS).map(a=>a.img)));
@@ -59,9 +60,10 @@ document.addEventListener('change', e=>{ const t=e.target;
   if(t.id==='sndOn'){ S.sound=t.checked; save(); if(S.sound && typeof snd==='function') snd('ok'); return; }
   if(t.matches('[data-fn]')){ S.family[+t.dataset.fn].n=t.value.trim(); save(); return; }
   if(t.matches('[data-fp]')){ S.family[+t.dataset.fp].tel=t.value.replace(/[^\d+]/g,''); save(); return; }
-  if(t.matches('[data-fg]')){ S.family[+t.dataset.fg].g=t.value; ckApplyProfile(); save(); return; }
-  if(t.matches('[data-fk]')){ S.family[+t.dataset.fk].kid=t.checked; ckApplyProfile(); save(); return; }
-  if(t.matches('[data-me]')){ S.me=+t.dataset.me; ckApplyProfile(); save(); return; }
+  if(t.matches('[data-fg]')){ S.family[+t.dataset.fg].g=t.value; ckApplyProfile(); save(); render(); return; }
+  if(t.matches('[data-fk]')){ S.family[+t.dataset.fk].kid=t.checked; ckApplyProfile(); save(); render(); return; }
+  if(t.matches('[data-me]')){ S.me=+t.dataset.me; ckApplyProfile(); save(); render(); return; }
+  if(t.matches('[data-frel]')){ const i=+t.dataset.frel; S.relOv=S.relOv||{}; if(t.value) S.relOv[i]=t.value; else delete S.relOv[i]; save(); render(); return; }
   if(t.id==='impF' && t.files[0]){ const rd=new FileReader(); rd.onload=()=>{ try{ const j=JSON.parse(rd.result); const d=j.data||j;
       if(j.app==='travelog-umrah-lists' || j.app==='jejak-umrah-lists'){ ckMerge(d); toast(T(L('Senarai keluarga digabungkan','Family list merged'))); }
       else { if(!confirm(T(L('Ganti semua data dalam telefon ini dengan fail ini?','Replace all data on this phone with this file?')))) return; const keep=S.tripId; S=Object.assign(structuredClone(DEF), d); S.tripId=keep; save(); applyPrefs(); toast(T(L('Data diimport','Data imported'))); }

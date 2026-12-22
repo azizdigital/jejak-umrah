@@ -1023,3 +1023,6 @@ div.scface{display:block;margin-top:4px}
 .vtdethead b{font-size:18px;display:block}
 .vtdet .vtnum{background:#fff;color:#222;border-color:#e6e0d4}
 .vtnum b{word-break:normal;overflow-wrap:anywhere}
+
+.reltag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--green);background:color-mix(in srgb,var(--green) 12%,transparent);border-radius:999px;padding:2px 8px;vertical-align:2px;margin-left:4px}
+.famrow select.frel{max-width:150px}

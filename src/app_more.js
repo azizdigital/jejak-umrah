@@ -1,4 +1,12 @@
 /* ============ LAGI: hubungan, hotel, belanja, berkumpul, cuaca, peringatan, ole-ole & titipan, Teman Umrah, tetapan ============ */
+/* hubungan: auto ikut 'Saya' di peranti ini (isteri nampak 'Suami'), boleh ditukar sendiri (pilihan peranti ini sahaja) */
+const REL = [['saya',L('Saya','Me')],['suami',L('Suami','Husband')],['isteri',L('Isteri','Wife')],['anak',L('Anak','Child')],['anakangkat',L('Anak angkat','Adopted child')],['bapa',L('Bapa','Father')],['ibu',L('Ibu','Mother')],['adikberadik',L('Adik-beradik','Sibling')],['datuk',L('Datuk','Grandfather')],['nenek',L('Nenek','Grandmother')],['cucu',L('Cucu','Grandchild')],['saudara',L('Saudara','Relative')],['lain',L('Lain-lain','Other')]];
+function famRelAuto(i){ const f=S.family[i], m=S.family[S.me]; if(!f) return ''; if(i===S.me || !m) return i===S.me?'saya':'';
+  if(f.kid && !m.kid) return 'anak'; if(!f.kid && m.kid) return f.g==='f'?'ibu':'bapa'; if(f.kid && m.kid) return 'adikberadik';
+  if(f.g!==m.g) return f.g==='f'?'isteri':'suami'; return 'saudara'; }
+const famRelKey = i => (S.relOv && S.relOv[i]) || famRelAuto(i);
+const famRel = i => { const k=famRelKey(i), r=REL.find(x=>x[0]===k); return r ? T(r[1]) : ''; };
+const famNameRel = i => { const r=famRel(i), n=famName(i); return r && r.toLowerCase()!==n.toLowerCase() ? `${n} · ${r}` : n; };
 const famName = i => { const f=S.family[i]; if(!f) return ''; return f.n || T([L('Ayah','Dad'),L('Ibu','Mum'),L('Anak','Child')][i] || L('Ahli '+(i+1),'Member '+(i+1))); };
 const telHref = n => 'tel:'+String(n).replace(/[^\d+]/g,'');
 const waHref = n => 'https://wa.me/'+String(n).replace(/\D/g,'').replace(/^0/,'60');
@@ -103,7 +111,7 @@ VIEWS.money = () => { const r=+S.rate||1.2; const toRM=m=>m.cur==='RM'?m.amt:m.a
    <div class="card row qrrow" data-go="budget"><span class="ti">${ic('wallet',20)}</span><div style="flex:1"><b>${T(L('Budget Makkah & Madinah','Makkah & Madinah budget'))}</b><div class="small muted">${T(L('Banding belanja dengan cadangan budget','Compare spending with the suggested budget'))}</div></div>${ic('chev',18)}</div>
    ${sec(T(L('Tambah belanja','Add spending')))}
    <div class="card"><div class="addrow"><input id="mA" inputmode="decimal" placeholder="${T(L('Jumlah','Amount'))}"><select id="mC"><option>SAR</option><option>RM</option></select></div>
-    <div class="addrow"><select id="mK">${MCAT.map(([k,l])=>`<option value="${k}">${esc(T(l))}</option>`).join('')}</select><select id="mW">${S.family.map((f,i)=>`<option value="${i}" ${i===S.me?'selected':''}>${esc(famName(i))}</option>`).join('')}</select></div>
+    <div class="addrow"><select id="mK">${MCAT.map(([k,l])=>`<option value="${k}">${esc(T(l))}</option>`).join('')}</select><select id="mW">${S.family.map((f,i)=>`<option value="${i}" ${i===S.me?'selected':''}>${esc(famNameRel(i))}</option>`).join('')}</select></div>
     <div class="addrow"><input id="mNt" placeholder="${T(L('Nota (pilihan)','Note (optional)'))}"><button class="btn sm" id="mSave">${ic('plus',16)} ${u('add')}</button></div></div>
    ${sec(T(L('Jumlah','Total')), `<b class="mono">RM ${tot.toFixed(2)}</b>`)}
    <div class="small muted">≈ SAR ${totS.toFixed(2)}</div>

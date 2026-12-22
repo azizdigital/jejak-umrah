@@ -12,7 +12,7 @@ document.addEventListener('change', e=>{ const t=e.target.closest('[data-ckm]');
 
 function ckModeHead(){ const m=S.ckMode;
   return `<div class="ckmodebar"><div class="row"><span class="lbl">${T(L('MOD','MODE'))} ${m}</span><span class="small">${m==='A'?T(L(`Senarai untuk ${esc(famName(S.me))}`,`List for ${esc(famName(S.me))}`)):esc(T(CK_MODES[m].t).slice(4))}</span><div class="spacer"></div><button class="mini" data-go="settings">${ic('gear',14)} ${T(L('Tukar','Change'))}</button></div>
-   ${m==='B'?`<div class="chips whof">${[['',L('Semua','All')],...S.family.map((f,i)=>[String(i),L(famName(i),famName(i))]),['-',L('Belum diagih','Unassigned')]].map(([k,l])=>`<button class="chip ${S.ckWhoF===k?'on':''}" data-whof="${k}">${esc(T(l))}</button>`).join('')}</div>
+   ${m==='B'?`<div class="chips whof">${[['',L('Semua','All')],...S.family.map((f,i)=>[String(i),L(famNameRel(i),famNameRel(i))]),['-',L('Belum diagih','Unassigned')]].map(([k,l])=>`<button class="chip ${S.ckWhoF===k?'on':''}" data-whof="${k}">${esc(T(l))}</button>`).join('')}</div>
     <div class="row" style="gap:8px"><button class="mini" id="ckShare">${ic('dl',14)} ${T(L('Kongsi senarai ke telefon lain','Share list to another phone'))}</button><label class="mini">${ic('up',14)} ${T(L('Terima','Receive'))}<input type="file" id="impF" accept="application/json,.json" hidden></label></div>`:''}</div>`; }
 function ckDecorate(){ $$('.ci[data-chk]').forEach(row=>{ const id=row.dataset.chk; const w=S.ckWho[id];
   const b=document.createElement('button'); b.className='asg'+(w!=null?' on':''); b.dataset.asg=id; b.textContent = w!=null ? famName(w).slice(0,8) : '+'; b.setAttribute('aria-label', T(L('Agih kepada','Assign to')));

@@ -6,7 +6,7 @@
 
 const SY_KEY = LSP+'sync', SY_MAGIC = 'JEJAKSYNC1';
 /* data milik peranti sahaja — tidak dihantar */
-const SY_LOCAL = ['vtUi','lang','theme','me','kidView','seen','wx','remind','sound','tripId','vaultExp','ckWhoF','doa.tab','doa.q','til.tab','til.remote'];
+const SY_LOCAL = ['vtUi','relOv','lang','theme','me','kidView','seen','wx','remind','sound','tripId','vaultExp','ckWhoF','doa.tab','doa.q','til.tab','til.remote'];
 const SY_POS = ['family'];   // senarai ikut kedudukan (indeks digunakan di tempat lain)
 let SY_NEW = false;
 const SY = (()=>{ let o={}; try{ SY_NEW = !localStorage.getItem(SY_KEY); o=JSON.parse(localStorage.getItem(SY_KEY)||'{}'); }catch(e){}

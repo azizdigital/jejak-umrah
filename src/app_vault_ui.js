@@ -34,7 +34,7 @@ function vtStatusPill(d){ const st=vtExpState(d.exp,d.type); return st && st.c!=
 function vtCheckMark(d){ return VT.selMode ? `<span class="vtcheck">${VT.sel.has(d.id)?ic('check',16):''}</span>` : ''; }
 function vtWallet(d, showWho){ const c=VT_COL[d.type]||VT_COL.other, nm=vtVal(d,'name')||vtVal(d,'husband'), no=vtKeyNo(d), img=d.face || (d.pages[0]&&d.pages[0].mime!=='application/pdf'?d.pages[0].id:'');
   return `<div class="vtcard vtw ${VT.sel.has(d.id)?'sel':''}" data-vtdoc="${d.id}" role="button" tabindex="0" style="--c:${c}" aria-label="${esc(vtDocTitle(d))}">
-    <div class="vtwtop">${ic(VT_IC[d.type]||'book',14)}<b>${esc(vtTypeName(d))}</b>${showWho?`<span>${esc(vtWhoName(d.who))}</span>`:''}</div>
+    <div class="vtwtop">${ic(VT_IC[d.type]||'book',14)}<b>${esc(vtTypeName(d))}</b>${showWho?`<span>${esc(d.who===VT_SHARED?vtWhoName(d.who):famNameRel(+d.who))}</span>`:''}</div>
     <div class="vtwbody"><div class="vtwimg ${d.face?'face':''}" data-vtthumb="${img}" data-mime="image/jpeg">${!img?`<span class="vtpdf">PDF</span>`:''}</div>
       <div class="vtwinfo">${nm?`<b>${esc(tcase(nm))}</b>`:`<b>${esc(showWho?vtWhoName(d.who):vtTypeName(d))}</b>`}${no?`<span class="vtno">${esc(no)}</span>`:''}
         <span class="small muted">${d.exp?`${T(L('Luput','Expires'))} ${fmtD(d.exp,false)}`:`${d.pages.length} ${T(L('halaman','page(s)'))}`}</span>${vtStatusPill(d)}</div></div>${vtCheckMark(d)}</div>`; }
@@ -51,7 +51,7 @@ function vtPersonHead(w, ds){ const ui=vtUi(), fold=!!ui.fold[w], face=w===VT_SH
   return `<div class="vtph">
     <button class="vtphmain" data-vtfold="${w}" aria-expanded="${!fold}">
       <span class="vtav ${face?'':'none'}" ${face?`data-vtthumb="${face}" data-mime="image/jpeg"`:''}>${face?'':ic(w===VT_SHARED?'users':'users',20)}</span>
-      <span class="vtphn"><b>${esc(vtWhoName(w))}</b>${full && full.toLowerCase()!==vtWhoName(w).toLowerCase()?`<span class="small muted">${esc(full)}</span>`:''}<span class="small muted">${ds.length} ${T(L('dokumen','document(s)'))}</span></span>
+      <span class="vtphn"><b>${esc(vtWhoName(w))}${w!==VT_SHARED&&famRel(+w)?` <span class="reltag">${esc(famRel(+w))}</span>`:''}</b>${full && full.toLowerCase()!==vtWhoName(w).toLowerCase()?`<span class="small muted">${esc(full)}</span>`:''}<span class="small muted">${ds.length} ${T(L('dokumen','document(s)'))}</span></span>
       <span class="vtfoldic ${fold?'':'open'}">${ic('down',18)}</span></button>
     <div class="vtphact">${ds.length?`<button class="mini" data-vtpdfwho="${w}" aria-label="PDF">${ic('dl',14)} PDF</button>`:''}<button class="mini" data-vtadd="${w}">${ic('plus',14)} ${T(L('Tambah','Add'))}</button></div></div>`; }
 function vtListHtml(docs){ const ui=vtUi(); let out='';
