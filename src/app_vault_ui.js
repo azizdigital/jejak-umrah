@@ -85,9 +85,9 @@ document.addEventListener('click', async e=>{ if(route().v!=='vault' && !e.targe
   const so=q('[data-vtsort]'); if(so){ vtUi().sort=so.dataset.vtsort; save(); return render(); }
   const sy=q('[data-vtstyle]'); if(sy){ vtUi().style=sy.dataset.vtstyle; save(); return render(); }
   const fo=q('[data-vtfold]'); if(fo){ const u=vtUi(), k=fo.dataset.vtfold; u.fold[k]=!u.fold[k]; if(!u.fold[k]) delete u.fold[k]; save(); return render(); }
-  const st=q('[data-vtshowtype]'); if(st){ const ids=VT.idx.docs.filter(d=>d.type===st.dataset.vtshowtype).sort((a,b)=>vtWhoRank(String(a.who))-vtWhoRank(String(b.who))).map(d=>d.id); return vtShowList(ids); }
+  const st=q('[data-vtshowtype]'); if(st){ const ids=VT.idx.docs.filter(vtVis).filter(d=>d.type===st.dataset.vtshowtype).sort((a,b)=>vtWhoRank(String(a.who))-vtWhoRank(String(b.who))).map(d=>d.id); return vtShowList(ids); }
   const pw=q('[data-vtpdfwho]'); if(pw){ const w=pw.dataset.vtpdfwho; pw.disabled=true; await vtPdfIds(vtPersonDocs(w).map(d=>d.id), `${T(L('Dokumen','Documents'))} ${vtWhoName(w)}`); pw.disabled=false; return; }
-  const pt=q('[data-vtpdftype]'); if(pt){ const t=pt.dataset.vtpdftype; pt.disabled=true; await vtPdfIds(VT.idx.docs.filter(d=>d.type===t).sort((a,b)=>vtWhoRank(String(a.who))-vtWhoRank(String(b.who))).map(d=>d.id), T(vtType(t).t)); pt.disabled=false; return; }
+  const pt=q('[data-vtpdftype]'); if(pt){ const t=pt.dataset.vtpdftype; pt.disabled=true; await vtPdfIds(VT.idx.docs.filter(vtVis).filter(d=>d.type===t).sort((a,b)=>vtWhoRank(String(a.who))-vtWhoRank(String(b.who))).map(d=>d.id), T(vtType(t).t)); pt.disabled=false; return; }
   if(q('#vtvPdf') && VT.view){ const d=VT.idx.docs.find(x=>x.id===VT.view.id); if(d) await vtPdfIds([d.id], vtDocTitle(d)); return; }
 }, true);
 

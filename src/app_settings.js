@@ -17,7 +17,7 @@ if(!S.seen.prof){ ckApplyProfile(); S.seen.prof=1; save(); }
 VIEWS.settings = () => {
   const seg=(k,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button class="${S[k]===v?'on':''}" data-set="${k}|${v}">${esc(T(l))}</button>`).join('')}</div>`;
   return `${hdr(u('settings'))}
-   ${sec(T(L('Profil saya','My profile')))}${profCard()}
+   ${sec(T(L('Profil saya','My profile')))}${profCard()}${headCard()}
    ${sec(T(L('Bahasa','Language')))}${seg('lang',[['bm',L('Bahasa Melayu','Bahasa Melayu')],['en',L('English','English')]])}
    ${sec(T(L('Tema','Theme')))}${seg('theme',[['manuskrip',L('Manuskrip','Manuscript')],['malam',L('Malam','Night')]])}
    ${sec(T(L('Paparan masa','Time display')))}${seg('tzMode',[['auto',L('Ikut telefon','Follow phone')],['KSA',L('Saudi','Saudi')],['KL',L('Malaysia','Malaysia')]])}
@@ -50,7 +50,7 @@ VIEWS.settings = () => {
 document.addEventListener('click', e=>{
   const s=e.target.closest('[data-set]'); if(s){ const [k,v]=s.dataset.set.split('|'); S[k]=v; save(); applyPrefs(); if(k==='lang') $('#bnav').innerHTML=[['home','home'],['plan','cal'],['places','pin'],['check','check'],['kids','star'],['more','menu']].map(([a,i])=>`<a href="#${a}" data-go="${a}">${ic(i,21)}<span>${u(a)}</span></a>`).join(''); render(); return; }
   if(e.target.closest('#famAdd')){ S.family.push({n:'',g:'m',kid:false}); ckApplyProfile(); save(); render(); return; }
-  const fd=e.target.closest('[data-fdel]'); if(fd){ const i=+fd.dataset.fdel; S.family.splice(i,1); if(S.relOv){ const o={}; Object.entries(S.relOv).forEach(([k,v])=>{ k=+k; if(k<i) o[k]=v; else if(k>i) o[k-1]=v; }); S.relOv=o; } if(S.me>i) S.me--; else if(S.me>=S.family.length) S.me=0; ckApplyProfile(); save(); render(); return; }
+  const fd=e.target.closest('[data-fdel]'); if(fd){ const i=+fd.dataset.fdel; S.family.splice(i,1); if(S.head!=null){ if(S.head===i) S.head=0; else if(S.head>i) S.head--; } if(S.relOv){ const o={}; Object.entries(S.relOv).forEach(([k,v])=>{ k=+k; if(k<i) o[k]=v; else if(k>i) o[k-1]=v; }); S.relOv=o; } if(S.me>i) S.me--; else if(S.me>=S.family.length) S.me=0; ckApplyProfile(); save(); render(); return; }
   if(e.target.closest('#expBtn')){ const o=Object.assign({}, S, {wx:{}}); dl(`${APP_SLUG}-data-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify({app:APP_SLUG, v:1, data:o}, null, 1), 'application/json'); return; }
   if(e.target.closest('#wipeBtn')){ if(confirm(T(L('Padam SEMUA data app dalam telefon ini? Tindakan ini tidak boleh dibatalkan.','Erase ALL app data on this phone? This cannot be undone.')))){ localStorage.removeItem(KEY); S=load(); ckApplyProfile(); S.tripId=groupKey(TRIP_KEY); legDefaults(); save(); go('home'); toast(T(L('Data dipadam','Data erased'))); } return; }
   if(e.target.closest('#credBtn')){ const used=new Set(ZIARAH.map(z=>z.f).concat(Object.values(ATLAS).map(a=>a.img)));

@@ -10,7 +10,7 @@ function ck2(){ S.ck2 = Object.assign({open:'', bag:'K', fold:{}, skip:{}}, S.ck
 /* profil item (lelaki/wanita/anak) terus dari keluarga; warga emas kekal pilihan sendiri */
 function ck2Profile(){ const F=S.family, ad=F.filter(f=>!f.kid); const p={m:ad.some(f=>f.g==='m'), f:ad.some(f=>f.g==='f'), k:F.some(f=>f.kid), o:!!(S.profile&&S.profile.o)};
   if(!S.profile || ['m','f','k'].some(k=>S.profile[k]!==p[k])){ S.profile=Object.assign({}, S.profile||{}, p); } }
-const ck2For = () => S.ckFor==='all' ? '' : (S.ckFor==null ? (S.meSet && S.family[S.me] ? String(S.me) : '') : (S.family[+S.ckFor] ? String(S.ckFor) : ''));
+const ck2For = () => (typeof restricted==='function' && restricted()) ? String(S.me) : S.ckFor==='all' ? '' : (S.ckFor==null ? (S.meSet && S.family[S.me] ? String(S.me) : '') : (S.family[+S.ckFor] ? String(S.ckFor) : ''));
 function ck2Rel(x, i){ const f=S.family[+i]; if(!f) return false; const w=x.who||'a';
   return w==='a' || (w==='m' && f.g==='m' && !f.kid) || (w==='f' && f.g==='f' && !f.kid) || (w==='k' && !!f.kid) || (w==='o' && !!S.profile.o); }
 /* nampak dalam penapis semasa? */
@@ -127,7 +127,7 @@ VIEWS.check = (r) => {
     const isNext = s.id && nl && nl.id===s.id;
     return `<section class="ck2sec ${open?'open':''} ${isNext?'next':''}"><button class="ck2h" data-ck2open="${s.k}" aria-expanded="${open}">${ck2Ring(st)}<span class="ck2ht"><b>${esc(title)}</b><span class="small ${isNext?'ck2soon':'muted'}">${sub}</span></span>${ic(open?'down':'chev',16)}</button>${open?`<div class="ck2body">${body}</div>`:''}</section>`; }).join('');
   return `<div class="ck2">${ck2Hero()}
-    <div class="ck2for"><span class="small muted">${T(L('Untuk','For'))}</span><button class="chip ${who===''?'on':''}" data-ck2for="">${T(L('Semua','All'))}</button>${S.family.map((f,i)=>`<button class="chip ${who===String(i)?'on':''}" data-ck2for="${i}">${esc(famName(i))}</button>`).join('')}</div>
+    ${typeof restricted==='function' && restricted() ? '' : `<div class="ck2for"><span class="small muted">${T(L('Untuk','For'))}</span><button class="chip ${who===''?'on':''}" data-ck2for="">${T(L('Semua','All'))}</button>${S.family.map((f,i)=>`<button class="chip ${who===String(i)?'on':''}" data-ck2for="${i}">${esc(famName(i))}</button>`).join('')}</div>`}
     ${secs}
     <div class="ck2foot small muted">${T(L('Tekan lama item untuk pilih siapa buat, atau tanda N/A (tak perlu).','Long-press an item to choose who does it, or mark it N/A (not needed).'))} <button class="mini" data-ck2elder="1">${S.profile.o?'☑':'☐'} ${T(L('Ada warga emas','Travelling with elderly'))}</button></div></div>`;
 };

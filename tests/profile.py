@@ -26,7 +26,7 @@ async def main():
       check(not await pg.query_selector('.amhome') and not await pg.query_selector('.doahome'), 'Hari Ini anak: tiada kad amanah / Kiriman doa')
       await pg.reload(); await login(pg, profile=False); await pg.wait_for_timeout(400); check(not await pg.query_selector('#profView'), 'tidak ditanya lagi selepas pilih')
       # Senarai
-      await pg.evaluate("location.hash='#check'"); await pg.wait_for_selector('.ck2for'); await pg.wait_for_timeout(200)
+      await pg.evaluate("VIEWALL=true; location.hash='#check'"); await pg.wait_for_selector('.ck2for'); await pg.wait_for_timeout(200)
       check(await pg.evaluate("document.querySelector('.ck2for .chip.on').textContent")=='Umar', 'Senarai mula dengan "Untuk: Umar"')
       await pg.click('[data-ck2for=""]'); await pg.wait_for_timeout(150); await pg.evaluate("render()"); await pg.wait_for_timeout(150)
       check(await pg.evaluate("document.querySelector('.ck2for .chip.on').textContent")=='Semua', 'pilih Semua kekal Semua')

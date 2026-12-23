@@ -86,7 +86,8 @@ async function vtUrl(pid, mime){ if(VT.urls[pid]) return VT.urls[pid]; const b=a
 /* ---------- nama & susunan ---------- */
 function vtWhoName(w){ return w===VT_SHARED ? T(L('Bersama (keluarga)','Shared (family)')) : famName(+w); }
 function vtDocTitle(d){ const ty=vtType(d.type); return `${d.type==='other' && d.label ? d.label : T(ty.t)} · ${vtWhoName(d.who)}`; }
-function vtPeople(){ return [...S.family.map((f,i)=>String(i)), VT_SHARED]; }
+const vtVis = d => typeof restricted!=='function' || !restricted() || d.who===VT_SHARED || String(d.who)===String(S.me);
+function vtPeople(){ return (typeof restricted==='function' && restricted()) ? [String(S.me), VT_SHARED] : [...S.family.map((f,i)=>String(i)), VT_SHARED]; }
 
 /* ---------- skrin ---------- */
 VIEWS.vault = () => {
@@ -95,7 +96,7 @@ VIEWS.vault = () => {
   after(()=>{ if(!VT.key) return vtGateFill(); vtFillThumbs(); if(typeof vtApplySearch==='function'){ vtApplySearch(); ocrBadge(); if(!OCR.fail) vtOcrKick(); } });
   if(!VT.key) return head + `<div id="vtGate" class="card vtgate"><div class="vtlock">${ic('lock',34)}</div><div id="vtGateBody" class="small muted">${T(L('Memuatkan…','Loading…'))}</div></div>
     <div class="small muted vtnote">${ic('info',14)} ${T(L('Dokumen tidak dihantar ke mana-mana pelayan. PIN melindungi daripada orang lain yang memegang telefon anda; ia bukan perlindungan sempurna. Simpan juga satu sandaran.','Documents are never sent to any server. The PIN protects against other people holding your phone; it is not perfect protection. Keep a backup too.'))}</div>${footer()}`;
-  const docs=VT.idx.docs, warn=docs.filter(d=>{ const s=vtExpState(d.exp,d.type); return s && s.c!=='ok'; });
+  const docs=VT.idx.docs.filter(vtVis), warn=docs.filter(d=>{ const s=vtExpState(d.exp,d.type); return s && s.c!=='ok'; });
   const people = vtControlsHtml(docs) + vtListHtml(docs);
   return head + `
    ${warn.length?`<div class="warnbox">${ic('alert',16)}<div><b>${T(L('Perlu perhatian','Needs attention'))}</b>${warn.map(d=>`<div>${esc(vtDocTitle(d))}: ${esc(T(vtExpState(d.exp,d.type).t))}</div>`).join('')}</div></div>`:''}

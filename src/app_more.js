@@ -116,11 +116,11 @@ VIEWS.money = () => { const r=+S.rate||1.2; const toRM=m=>m.cur==='RM'?m.amt:m.a
    ${sec(T(L('Jumlah','Total')), `<b class="mono">RM ${tot.toFixed(2)}</b>`)}
    <div class="small muted">≈ SAR ${totS.toFixed(2)}</div>
    ${byCat.length?`<div class="card clist">${byCat.map(([l,v])=>`<div class="crow"><span style="flex:1">${esc(T(l))}</span><b class="mono">RM ${v.toFixed(2)}</b></div>`).join('')}</div>`:''}
-   ${sec(T(L('Rekod','Records')))}<div class="card clist">${S.money.slice().reverse().map((m,ri)=>{ const i=S.money.length-1-ri; return `<div class="crow"><div style="flex:1"><b class="mono">${m.cur} ${(+m.amt).toFixed(2)}</b> <span class="small muted">${esc(T((MCAT.find(c=>c[0]===m.cat)||MCAT[6])[1]))} · ${esc(famName(m.who))} · ${fmtDs(isoLocal(m.at))}</span>${m.note?`<div class="small">${esc(m.note)}</div>`:''}</div><button class="mini" data-mdl="${i}" aria-label="${T(L('Padam','Delete'))}">${ic('trash',15)}</button></div>`; }).join('')||`<div class="empty small">${T(L('Belum ada rekod','No records yet'))}</div>`}</div>
+   ${sec(T(L('Rekod','Records')))}<div class="card clist">${S.money.slice().reverse().map((m,ri)=>{ const i=S.money.length-1-ri; return `<div class="crow"><div style="flex:1"><b class="mono">${m.cur} ${(+m.amt).toFixed(2)}</b> <span class="small muted">${esc(T((MCAT.find(c=>c[0]===m.cat)||MCAT[6])[1]))} · ${esc(famName(m.who))} · ${fmtDs(isoLocal(m.at))}</span>${m.note?`<div class="small">${esc(m.note)}</div>`:''}</div><button class="mini" data-mdl="${esc(m.at||String(i))}" aria-label="${T(L('Padam','Delete'))}">${ic('trash',15)}</button></div>`; }).join('')||`<div class="empty small">${T(L('Belum ada rekod','No records yet'))}</div>`}</div>
    ${footer()}`; };
 document.addEventListener('click', e=>{
   if(e.target.closest('#mSave')){ const a=parseFloat($('#mA').value); if(!(a>0)) { toast(T(L('Masukkan jumlah','Enter an amount'))); return; } S.money.push({amt:a, cur:$('#mC').value, cat:$('#mK').value, who:+$('#mW').value, note:$('#mNt').value.trim(), at:new Date().toISOString()}); save(); render(); return; }
-  const d=e.target.closest('[data-mdl]'); if(d){ S.money.splice(+d.dataset.mdl,1); save(); render(); }
+  const d=e.target.closest('[data-mdl]'); if(d){ const k=d.dataset.mdl; let i=S.money.findIndex(m=>m.at===k); if(i<0 && /^\d+$/.test(k)) i=+k; if(i>=0){ S.money.splice(i,1); save(); render(); } }
 });
 document.addEventListener('input', e=>{ const r=+S.rate||1.2;
   if(e.target.id==='cvS'){ const v=parseFloat(e.target.value); $('#cvR').value = isNaN(v)?'':(v*r).toFixed(2); }

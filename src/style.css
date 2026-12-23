@@ -1103,3 +1103,8 @@ div.scface{display:block;margin-top:4px}
 .profbtn b{flex:1;font-size:17px}.profbtn:active{background:color-mix(in srgb,var(--green) 10%,var(--card))}
 .profav{font-size:28px;line-height:1}.profav.big{font-size:40px;margin-right:6px}
 .profcard .profnm{font-size:18px}
+.restnote{display:flex;gap:6px;align-items:center;background:color-mix(in srgb,var(--green) 9%,transparent);color:var(--green);border-radius:10px;padding:7px 10px;margin:4px 0 10px;font-weight:600}
+.profsetup{display:flex;flex-direction:column;gap:8px;width:100%;margin:6px 0}
+.profrow{display:flex;gap:6px;align-items:center}.profrow input[data-psn]{flex:1;min-width:0;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--tx)}
+.profrow select{font:inherit;padding:9px 6px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--tx)}
+.profsetup .profrow{width:100%}.profrow input[data-psn]{flex:1 1 0;width:0}.profrow select{flex:0 0 auto;width:auto}

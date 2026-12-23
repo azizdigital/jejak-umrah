@@ -265,7 +265,7 @@ function tilSasaran(){ const wi=tilWho(), P=tp(famId(wi)), pl=tilPlan(P), days=t
     <button class="mini" data-tilhome="-1">−</button><b class="mono" style="min-width:52px;text-align:center">${+P.home||4} ${T(L('ms','pg'))}</b><button class="mini" data-tilhome="1">+</button></div>${footer()}`; }
 
 /* ---------- Keluarga ---------- */
-function tilKeluarga(){ const iso=todayISO(), F=S.family.map((f,i)=>({i, f, x:tilFigs(i)})), me=tilName(S.me), st=tripDayNow();
+function tilKeluarga(){ const iso=todayISO(), F=S.family.map((f,i)=>({i, f, x:tilFigs(i)})).filter(o=>typeof restricted!=='function' || !restricted() || o.i===S.me), me=tilName(S.me), st=tripDayNow();
   const famToday=F.filter(o=>!o.f.kid).reduce((s,o)=>s+o.x.today,0);
   const since=F.filter(o=>!o.f.kid).reduce((s,o)=>s+Object.entries(o.x.hist).filter(([d])=>d>=TRIP.start).reduce((a,[,v])=>a+v,0),0);
   const H={}; F.forEach(o=>{ const h=o.f.kid?{}:o.x.hist; Object.entries(h).forEach(([d,v])=>H[d]=(H[d]||0)+v); });

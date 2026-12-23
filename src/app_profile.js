@@ -12,8 +12,22 @@ function profSet(i){ if(S.doa && S.doa.nm && S.family.some((f,k)=>k!==i && (f.n|
   if(typeof ckApplyProfile==='function') ckApplyProfile(); save(); }
 
 /* skrin pilih profil */
+function profSetupHtml(){ return `<div class="profin">
+    <img class="proflogo" src="${EMB.logo||'icons/icon-192.png'}" alt="">
+    <h2>${T(L('Siapa dalam keluarga anda?','Who is in your family?'))}</h2>
+    <p class="small muted">${T(L('Isi nama ahli yang pergi umrah bersama. Boleh diubah kemudian di Tetapan › Keluarga.','Enter the members travelling with you. You can change this later in Settings › Family.'))}</p>
+    <div class="profsetup">${S.family.map((f,i)=>`<div class="profrow"><input data-psn="${i}" placeholder="${esc(T(L('Nama','Name')))} ${i+1}" value="${esc(f.n||'')}" maxlength="40">
+      <select data-psg="${i}"><option value="m" ${f.g==='m'?'selected':''}>${T(L('Lelaki','Male'))}</option><option value="f" ${f.g==='f'?'selected':''}>${T(L('Perempuan','Female'))}</option></select>
+      <label class="kidck"><input type="checkbox" data-psk="${i}" ${f.kid?'checked':''}> ${T(L('Anak','Child'))}</label>${S.family.length>1?`<button class="mini" data-psdel="${i}" aria-label="${T(L('Buang','Remove'))}">✕</button>`:''}</div>`).join('')}</div>
+    <button class="mini" data-psadd="1">${ic('plus',13)} ${T(L('Tambah ahli','Add member'))}</button>
+    <button class="btn block" data-psgo="1" style="margin-top:8px">${T(L('Teruskan','Continue'))} ›</button>
+    <p class="small muted">${T(L('Atau terima data keluarga dari telefon lain: Lagi › Sync peranti.','Or receive family data from another phone: More › Sync devices.'))} <button class="mini" data-pssync="1">${T(L('Buka Sync','Open Sync'))}</button></p></div>`; }
+function profReadSetup(){ document.querySelectorAll('[data-psn]').forEach(el=>{ const i=+el.dataset.psn; if(S.family[i]) S.family[i].n=el.value.trim(); });
+  document.querySelectorAll('[data-psg]').forEach(el=>{ const i=+el.dataset.psg; if(S.family[i]) S.family[i].g=el.value; });
+  document.querySelectorAll('[data-psk]').forEach(el=>{ const i=+el.dataset.psk; if(S.family[i]) S.family[i].kid=el.checked; }); }
 function profPrompt(force){ if($('#profView')) return; const ov=document.createElement('div'); ov.id='profView'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
   const named=S.family.some(f=>f.n);
+  if(!named && !force){ ov.innerHTML=profSetupHtml(); document.body.appendChild(ov); document.body.classList.add('vtviewing'); return; }
   ov.innerHTML=`<div class="profin">
     <img class="proflogo" src="${EMB.logo||'icons/icon-192.png'}" alt="">
     <h2>${T(L('Siapa anda di telefon ini?','Who are you on this phone?'))}</h2>
@@ -36,6 +50,10 @@ function profConfirm(i){ openSheet(`<div class="h2" style="margin-top:0">${T(L('
    <div class="row" style="gap:8px"><button class="btn" data-profyes="${i}">${T(L('Ya, tukar','Yes, change'))}</button><button class="btn ghost" data-profno="1">${T(L('Batal','Cancel'))}</button></div>`); }
 
 document.addEventListener('click', e=>{ if(!e.target.closest) return; const q=s=>e.target.closest(s);
+  if(q('[data-psadd]')){ profReadSetup(); S.family.push({n:'',g:'m',kid:true}); $('#profView').innerHTML=profSetupHtml(); return; }
+  const pd=q('[data-psdel]'); if(pd){ profReadSetup(); S.family.splice(+pd.dataset.psdel,1); $('#profView').innerHTML=profSetupHtml(); return; }
+  if(q('[data-psgo]')){ profReadSetup(); if(!S.family.some(f=>f.n)) return toast(T(L('Isi sekurang-kurangnya satu nama','Enter at least one name'))); S.family=S.family.filter((f,i)=>f.n || i===0); save(); profClose(); profPrompt(true); const c=$('[data-profclose]'); if(c) c.remove(); return; }
+  if(q('[data-pssync]')){ profClose(); S.meSet=false; go('sync'); return; }
   const pk=q('[data-profpick]'); if(pk){ const i=+pk.dataset.profpick;
     if(S.meSet && i!==S.me){ profClose(); return profConfirm(i); }   // tukar profil: sahkan kali ke-2
     profClose(); profSet(i); toast(T(L(`Selamat datang, ${famName(i)}`,`Welcome, ${famName(i)}`))); render(); return; }
@@ -47,3 +65,59 @@ document.addEventListener('click', e=>{ if(!e.target.closest) return; const q=s=
 });
 /* papar skrin profil selepas render pertama */
 (function(){ const _render=render; render=function(){ const r=_render.apply(this, arguments); setTimeout(profCheck, 0); return r; }; })();
+
+/* ============ KETUA KELUARGA & PAPARAN AHLI ============
+   Ketua (S.head, disync; asal: ahli pertama) nampak semua. Ahli lain nampak milik sendiri sahaja dalam
+   Senarai, Simpanan dokumen, Amanah (duit & salam ditaip), Belanja & Budget, Tilawah & Hari Ini.
+   Tetapan › "Lihat semua ahli" (sahkan 2 kali) membuka paparan semua sehingga app ditutup. */
+let VIEWALL = false;
+const headIdx = () => (S.head!=null && S.family[S.head]) ? S.head : 0;
+const isHead = () => !S.meSet || S.me===headIdx();
+const restricted = () => !isHead() && !VIEWALL;
+const mine = w => String(w)===String(S.me);
+
+/* Belanja: hanya rekod untuk saya */
+(function(){ const _m=VIEWS.money; VIEWS.money = (r) => { if(!restricted()) return _m(r); const all=S.money; S.money=all.filter(m=>m.who===S.me || (m.by!=null && mine(m.by)));
+  try{ return afterHdr(_m(r), restNote()); } finally{ S.money=all; } }; })();
+function afterHdr(html, ins){ const i=html.indexOf('<div class="h1">'); if(i<0) return ins+html; let j=html.indexOf('</div>', i)+6; if(html.startsWith('<div class="sub1">', j)) j=html.indexOf('</div>', j)+6; return html.slice(0,j)+ins+html.slice(j); }
+const restNote = () => `<div class="restnote small">${ic('users',13)} ${T(L('Paparan milik saya sahaja — Tetapan › Lihat semua ahli','Showing mine only — Settings › View all members'))}</div>`;
+/* Budget: belanja sendiri sahaja */
+(function(){ const _b=VIEWS.budget; VIEWS.budget = (r) => { if(!restricted()) return _b(r); const all=S.money, du=S.duit;
+  S.money=all.filter(m=>m.who===S.me || (m.by!=null && mine(m.by))); S.duit=(du||[]).filter(d=>d.by!=null && mine(d.by));
+  try{ return afterHdr(_b(r), restNote()); } finally{ S.money=all; S.duit=du; } }; })();
+/* Amanah: duit & salam yang saya masukkan (salam dari pautan kekal untuk semua) */
+(function(){ const _a=VIEWS.amanah; VIEWS.amanah = (r) => { if(!restricted()) return _a(r); amInit(); amSyncDoaSalam(); const du=S.duit, sa=S.salam;
+  S.duit=du.filter(d=>d.by!=null && mine(d.by)); S.salam=sa.filter(x=>x.src==='doa' || (x.by0!=null && mine(x.by0)));
+  try{ return _a(r).replace('<div class="seg amseg">', restNote()+'<div class="seg amseg">'); } finally{ S.duit=du; S.salam=sa; } }; })();
+/* Hari Ini: kad amanah kira milik saya sahaja (tilawah Hari Ini memang milik saya) */
+const amMineWrap = fn => function(){ if(!restricted()) return fn.apply(this, arguments); amInit(); amSyncDoaSalam(); const du=S.duit, sa=S.salam;
+  S.duit=du.filter(d=>d.by!=null && mine(d.by)); S.salam=sa.filter(x=>x.src==='doa' || (x.by0!=null && mine(x.by0)));
+  try{ return fn.apply(this, arguments); } finally{ S.duit=du; S.salam=sa; } };
+amanahHomeCard = amMineWrap(amanahHomeCard);
+/* rekod baru: siapa yang masukkan */
+document.addEventListener('click', e=>{ if(!e.target.closest) return;
+  if(e.target.closest('#mSave')) setTimeout(()=>{ (S.money||[]).forEach(m=>{ if(m.by==null) m.by = S.me; }); save(); render(); }, 0);
+  if(e.target.closest('#dSave')) setTimeout(()=>{ (S.duit||[]).forEach(d=>{ if(d.by==null) d.by = S.me; }); save(); }, 0);
+  if(e.target.closest('#salAdd')) setTimeout(()=>{ (S.salam||[]).forEach(x=>{ if(x.src!=='doa' && x.by0==null) x.by0 = S.me; }); save(); }, 0);
+}, false);
+
+/* kad di Tetapan: ketua / lihat semua */
+function headCard(){ const h=headIdx();
+  if(!S.meSet) return '';
+  if(isHead()) return `<div class="card"><div class="small muted">${T(L('Ketua keluarga','Head of family'))}</div><b>${esc(famName(h))}</b> <span class="reltag">${T(L('nampak semua ahli','sees everyone'))}</span>
+     <div class="small muted" style="margin-top:4px">${T(L('Ahli lain nampak milik sendiri dalam Senarai, Dokumen, Amanah, Belanja & Tilawah.','Other members see only their own Lists, Documents, Trusts, Spending & Tilawah.'))}</div>
+     <button class="mini" data-headchange="1" style="margin-top:8px">${ic('users',13)} ${T(L('Tukar ketua keluarga','Change head of family'))}</button></div>`;
+  return `<div class="card"><div class="small muted">${T(L('Paparan','View'))}</div><b>${VIEWALL?T(L('Semua ahli keluarga','All family members')):T(L('Milik saya sahaja','Mine only'))}</b>
+     <div class="small muted">${VIEWALL?T(L('Terbuka sehingga app ditutup.','Open until the app is closed.')):T(L(`Ketua keluarga: ${esc(famName(h))}.`,`Head of family: ${esc(famName(h))}.`))}</div>
+     <button class="btn ghost block sm" data-viewall="${VIEWALL?0:1}" style="margin-top:8px">${ic('users',15)} ${VIEWALL?T(L('Kembali ke milik saya','Back to mine only')):T(L('Lihat semua ahli','View all members'))}</button></div>`; }
+document.addEventListener('click', e=>{ if(!e.target.closest) return; const q=s=>e.target.closest(s);
+  const va=q('[data-viewall]'); if(va){ if(va.dataset.viewall==='0'){ VIEWALL=false; render(); return; }
+    openSheet(`<div class="h2" style="margin-top:0">${T(L('Lihat semua ahli?','View all members?'))}</div><p>${T(L('Senarai, dokumen, amanah, belanja & tilawah semua ahli keluarga akan dipapar sehingga app ditutup.','Everyone\'s lists, documents, trusts, spending & tilawah will be shown until the app is closed.'))}</p>
+      <div class="row" style="gap:8px"><button class="btn" data-viewallyes="1">${T(L('Ya, lihat semua','Yes, view all'))}</button><button class="btn ghost" data-profno="1">${T(L('Batal','Cancel'))}</button></div>`); return; }
+  if(q('[data-viewallyes]')){ VIEWALL=true; closeSheet(); toast(T(L('Paparan semua ahli dibuka','Viewing all members'))); render(); return; }
+  if(q('[data-headchange]')){ openSheet(`<div class="h2" style="margin-top:0">${T(L('Tukar ketua keluarga','Change head of family'))}</div><div class="chips">${S.family.map((f,i)=>f.kid?'':`<button class="chip ${i===headIdx()?'on':''}" data-headpick="${i}">${esc(famName(i))}</button>`).join('')}</div>`); return; }
+  const hp=q('[data-headpick]'); if(hp){ const i=+hp.dataset.headpick; if(i===headIdx()){ closeSheet(); return; }
+    openSheet(`<div class="h2" style="margin-top:0">${T(L('Pasti?','Are you sure?'))}</div><p>${T(L(`${esc(famName(i))} akan jadi ketua dan nampak semua ahli. Telefon ini akan nampak milik sendiri sahaja.`,`${esc(famName(i))} will become head and see everyone. This phone will see only its own items.`))}</p>
+      <div class="row" style="gap:8px"><button class="btn" data-headyes="${i}">${T(L('Ya, tukar','Yes, change'))}</button><button class="btn ghost" data-profno="1">${T(L('Batal','Cancel'))}</button></div>`); return; }
+  const hy=q('[data-headyes]'); if(hy){ S.head=+hy.dataset.headyes; save(); closeSheet(); toast(T(L('Ketua keluarga ditukar','Head of family changed'))); render(); return; }
+});
