@@ -5,7 +5,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), vm = r
 
 function makeGas() {
   const sheets = {};
-  const mkSheet = () => { const rows = []; return { rows, appendRow: r => rows.push(r.slice()), setFrozenRows() {}, clearContents() { rows.length = 0; },
+  const mkSheet = () => { const rows = []; return { rows, appendRow: r => rows.push(r.slice()), setFrozenRows() {}, getLastRow: () => rows.length, clearContents() { rows.length = 0; },
     getRange: (r0, c0, n) => ({ setValues: v => { for (let i = 0; i < n; i++) rows[r0 - 1 + i] = v[i].slice(); } }),
     getDataRange: () => ({ getValues: () => rows.map(r => r.slice()) }) }; };
   const props = {};

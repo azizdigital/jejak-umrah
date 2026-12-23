@@ -6,7 +6,7 @@
 const DOA_API = (()=>{ const o=/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new URLSearchParams(location.search).get('doaapi'); return o==='none' ? '' : (o || DOA_API_URL); })();   // ujian tempatan: ?doaapi=<url>|none
 const DOA_PL = [['multazam',L('Multazam','Multazam')],['hijr',L('Hijr Ismail','Hijr Ismail')],['kaabah',L('Depan Kaabah','Facing the Kaabah')],['maqam',L('Belakang Maqam Ibrahim','Behind Maqam Ibrahim')],
   ['safa',L('Safa & Marwah','Safa & Marwah')],['haram',L('Masjidil Haram','Masjidil Haram')],['raudhah',L('Raudhah','Raudhah')],['nabawi',L('Masjid Nabawi','Masjid Nabawi')],['arafah',L('Arafah','Arafah')],['lain',L('Tempat lain','Elsewhere')]];
-const doaPlName = k => { const p=DOA_PL.find(x=>x[0]===k); return p?T(p[1]):(k||''); };
+const doaPlName = k => { const p=DOA_PL.find(x=>x[0]===k); return p?T(p[1]):String(k||'').replace(/[<>&"]/g,''); };
 let DOA_K = null, DOA_KM = '', DOA_BUSY = false, DOA_ERR = '', DOA_LAST = 0, DOA_OPEN = {}, DOA_READ = null, DOA_CAM = null, DOA_DELARM = '';
 async function doaK(){ if(!S.doa.m) return null; if(DOA_KM!==S.doa.m){ DOA_K=await doaKeys(S.doa.m); DOA_KM=S.doa.m; } return DOA_K; }
 const doaOn = () => F('doa');
@@ -138,7 +138,7 @@ function doaSheet(id){ const x=S.doa.it[id]; if(!x) return; DOA_OPEN[id]=1; cons
   openSheet(`<div class="sheet-h"><div class="lbl">${T(L('HAJAT DARIPADA','REQUEST FROM'))} · ${esc(doaWhen(x.at))}</div><div class="h2" style="margin:4px 0 0"><span>${esc(x.n)}</span></div></div>
    <div class="doabig sm">${esc(x.h)}</div>
    ${done?`<div class="doamk big">${ic('check',16)} ${T(L('Sudah didoakan','Prayed for'))}: ${esc(doaPlName(m.pl))} · ${esc(doaWhen(m.at))}${m.by?' · '+esc(m.by):''}</div>
-     ${reply?`<a class="btn block" href="${reply}" target="_blank" rel="noopener">${ic('chat',17)} ${T(L(`Maklumkan ${x.n} di WhatsApp`,`Tell ${x.n} on WhatsApp`))}</a>`:`<div class="small muted">${T(L('Pengirim tidak memberi nombor WhatsApp.','The sender gave no WhatsApp number.'))}</div>`}
+     ${reply?`<a class="btn block" href="${reply}" target="_blank" rel="noopener">${ic('chat',17)} ${esc(T(L(`Maklumkan ${x.n} di WhatsApp`,`Tell ${x.n} on WhatsApp`)))}</a>`:`<div class="small muted">${T(L('Pengirim tidak memberi nombor WhatsApp.','The sender gave no WhatsApp number.'))}</div>`}
      <button class="btn ghost sm block" data-doaundo="${id}" style="margin-top:8px">${T(L('Batal tanda','Undo mark'))}</button>`
    :`<div class="small muted" style="margin-top:10px">${T(L('Di mana anda mendoakannya?','Where are you praying for it?'))}</div><div class="chips doapl">${DOA_PL.map(([k,t])=>`<button class="chip ${S.doa.pl===k?'on':''}" data-doapl="${k}">${T(t)}</button>`).join('')}</div>
      <button class="btn block" data-doadone="${id}">${ic('check',17)} ${T(L('Sudah didoakan','Prayed for'))}</button>`}

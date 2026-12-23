@@ -110,3 +110,5 @@ document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState=
 window.addEventListener('online', ()=>clSync('online'));
 setInterval(()=>{ if(document.visibilityState==='visible' && clOk()) clSync('tick'); }, CL.iv);
 setTimeout(()=>clSync('boot'), 1200);
+/* minta storan kekal (Safari tidak memadam data app yang dipasang di Skrin Utama) */
+try{ navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(()=>{}); }catch(e){}

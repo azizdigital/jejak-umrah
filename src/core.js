@@ -33,7 +33,10 @@ let WAS_RESET = false;
 }catch(e){} })();
 let S = load();
 function load(){ try{ const o=JSON.parse(localStorage.getItem(KEY)||'{}'); const s=Object.assign(structuredClone(DEF), o); s.trip=Object.assign(structuredClone(DEF.trip), o.trip||{}); s.til=Object.assign(structuredClone(DEF.til), o.til||{}); s.doa=Object.assign(structuredClone(DEF.doa), o.doa||{}); return s; }catch(e){ return structuredClone(DEF); } }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} if(typeof syncTrack==='function') syncTrack(); }
+let SAVE_MASK = 0, SAVE_PEND = false;   // paparan ahli menapis S.* sementara semasa render — jangan simpan salinan bertapis
+function save(){ if(SAVE_MASK){ SAVE_PEND=true; return; } try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} if(typeof syncTrack==='function') syncTrack(); }
+function masked(swap, fn){ const keep={}; for(const k in swap){ keep[k]=S[k]; S[k]=swap[k]; } SAVE_MASK++;
+  try{ return fn(); } finally{ for(const k in keep) S[k]=keep[k]; SAVE_MASK--; if(!SAVE_MASK && SAVE_PEND){ SAVE_PEND=false; setTimeout(save,0); } } }
 
 /* ---------- BAHASA ---------- */
 function L(bm,en){ return {bm, en: en ?? bm}; }

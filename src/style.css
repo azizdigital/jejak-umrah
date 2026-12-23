@@ -1110,3 +1110,5 @@ div.scface{display:block;margin-top:4px}
 .profsetup .profrow{width:100%}.profrow input[data-psn]{flex:1 1 0;width:0}.profrow select{flex:0 0 auto;width:auto}
 .cl-ti{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--muted) 14%,transparent);color:var(--muted)}.cl-ti.on{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green)}
 .cl-ti.off{background:var(--line);color:var(--tx)}
+/* iPhone: elak zum automatik bila menaip (Safari zum jika fon < 16px) */
+@media (pointer:coarse){ input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px !important} }

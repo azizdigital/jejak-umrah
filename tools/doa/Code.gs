@@ -21,7 +21,7 @@
  *   Untuk buka semula kepada keluarga lain: Project Settings › Script properties › padam SYNC_BOX.
  * GET → {ok:1, app:'jejak-doa', v:2}
  */
-var SHEET = 'doa', MAX_CT = 8000, MAX_BOX_ROWS = 2000;
+var SHEET = 'doa', MAX_CT = 8000, MAX_BOX_ROWS = 2000, MAX_ROWS = 20000;   // MAX_ROWS: had keseluruhan (elak spam membesarkan helaian)
 var RE_B = /^[A-Za-z0-9_-]{22}$/, RE_R = /^[A-Za-z0-9_-]{43}$/, RE_CT = /^[A-Za-z0-9_-]+$/, RE_ID = /^[0-9a-f-]{36}$/;
 
 function sheet_() {
@@ -41,7 +41,7 @@ function rows_(b) {
 function append_(b, kind, id, data) {
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    if (kind === 'm' && rows_(b).length >= MAX_BOX_ROWS) return false;
+    if (kind === 'm' && (sheet_().getLastRow() >= MAX_ROWS || rows_(b).length >= MAX_BOX_ROWS)) return false;
     sheet_().appendRow([new Date().toISOString(), b, kind, id, data]); return true;
   } finally { lock.releaseLock(); }
 }

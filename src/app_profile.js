@@ -76,23 +76,19 @@ const isHead = () => !S.meSet || S.me===headIdx();
 const restricted = () => !isHead() && !VIEWALL;
 const mine = w => String(w)===String(S.me);
 
-/* Belanja: hanya rekod untuk saya */
-(function(){ const _m=VIEWS.money; VIEWS.money = (r) => { if(!restricted()) return _m(r); const all=S.money; S.money=all.filter(m=>m.who===S.me || (m.by!=null && mine(m.by)));
-  try{ return afterHdr(_m(r), restNote()); } finally{ S.money=all; } }; })();
+/* Belanja / Budget / Amanah: hanya rekod saya. masked() menukar S.* sementara dan menangguhkan save() supaya salinan bertapis tidak pernah disimpan. */
+const myMoney = () => (S.money||[]).filter(m=>m.who===S.me || (m.by!=null && mine(m.by)));
+const myDuit = () => (S.duit||[]).filter(d=>d.by!=null && mine(d.by));
+const mySalam = () => (S.salam||[]).filter(x=>x.src==='doa' || (x.by0!=null && mine(x.by0)));
 function afterHdr(html, ins){ const i=html.indexOf('<div class="h1">'); if(i<0) return ins+html; let j=html.indexOf('</div>', i)+6; if(html.startsWith('<div class="sub1">', j)) j=html.indexOf('</div>', j)+6; return html.slice(0,j)+ins+html.slice(j); }
 const restNote = () => `<div class="restnote small">${ic('users',13)} ${T(L('Paparan milik saya sahaja — Tetapan › Lihat semua ahli','Showing mine only — Settings › View all members'))}</div>`;
-/* Budget: belanja sendiri sahaja */
-(function(){ const _b=VIEWS.budget; VIEWS.budget = (r) => { if(!restricted()) return _b(r); const all=S.money, du=S.duit;
-  S.money=all.filter(m=>m.who===S.me || (m.by!=null && mine(m.by))); S.duit=(du||[]).filter(d=>d.by!=null && mine(d.by));
-  try{ return afterHdr(_b(r), restNote()); } finally{ S.money=all; S.duit=du; } }; })();
-/* Amanah: duit & salam yang saya masukkan (salam dari pautan kekal untuk semua) */
-(function(){ const _a=VIEWS.amanah; VIEWS.amanah = (r) => { if(!restricted()) return _a(r); amInit(); amSyncDoaSalam(); const du=S.duit, sa=S.salam;
-  S.duit=du.filter(d=>d.by!=null && mine(d.by)); S.salam=sa.filter(x=>x.src==='doa' || (x.by0!=null && mine(x.by0)));
-  try{ return _a(r).replace('<div class="seg amseg">', restNote()+'<div class="seg amseg">'); } finally{ S.duit=du; S.salam=sa; } }; })();
+(function(){ const _m=VIEWS.money; VIEWS.money = (r) => restricted() ? masked({money:myMoney()}, ()=>afterHdr(_m(r), restNote())) : _m(r); })();
+(function(){ const _b=VIEWS.budget; VIEWS.budget = (r) => restricted() ? masked({money:myMoney(), duit:myDuit()}, ()=>afterHdr(_b(r), restNote())) : _b(r); })();
+(function(){ const _a=VIEWS.amanah; VIEWS.amanah = (r) => { if(!restricted()) return _a(r); amInit(); amSyncDoaSalam();
+  return masked({duit:myDuit(), salam:mySalam()}, ()=>_a(r).replace('<div class="seg amseg">', restNote()+'<div class="seg amseg">')); }; })();
 /* Hari Ini: kad amanah kira milik saya sahaja (tilawah Hari Ini memang milik saya) */
-const amMineWrap = fn => function(){ if(!restricted()) return fn.apply(this, arguments); amInit(); amSyncDoaSalam(); const du=S.duit, sa=S.salam;
-  S.duit=du.filter(d=>d.by!=null && mine(d.by)); S.salam=sa.filter(x=>x.src==='doa' || (x.by0!=null && mine(x.by0)));
-  try{ return fn.apply(this, arguments); } finally{ S.duit=du; S.salam=sa; } };
+const amMineWrap = fn => function(){ if(!restricted()) return fn.apply(this, arguments); amInit(); amSyncDoaSalam(); const a=arguments, t=this;
+  return masked({duit:myDuit(), salam:mySalam()}, ()=>fn.apply(t, a)); };
 amanahHomeCard = amMineWrap(amanahHomeCard);
 /* rekod baru: siapa yang masukkan */
 document.addEventListener('click', e=>{ if(!e.target.closest) return;
