@@ -6,7 +6,7 @@
 
 const SY_KEY = LSP+'sync', SY_MAGIC = 'JEJAKSYNC1';
 /* data milik peranti sahaja — tidak dihantar */
-const SY_LOCAL = ['ck2','ckFor','vtUi','relOv','lang','theme','me','kidView','seen','wx','remind','sound','tripId','vaultExp','ckWhoF','doa.tab','doa.q','til.tab','til.remote'];
+const SY_LOCAL = ['meSet','doa.nm','ck2','ckFor','vtUi','relOv','lang','theme','me','kidView','seen','wx','remind','sound','tripId','vaultExp','ckWhoF','doa.tab','doa.q','til.tab','til.remote'];
 const SY_POS = ['family'];   // senarai ikut kedudukan (indeks digunakan di tempat lain)
 let SY_NEW = false;
 const SY = (()=>{ let o={}; try{ SY_NEW = !localStorage.getItem(SY_KEY); o=JSON.parse(localStorage.getItem(SY_KEY)||'{}'); }catch(e){}
@@ -194,6 +194,6 @@ document.addEventListener('click', async e=>{ const q=s=>e.target.closest(s);
     else { closeSheet(); toast(msg); }
     if(n.box) setTimeout(()=>toast(T(L('Peti Kiriman doa diselaraskan ke peti yang dibuat dahulu.','Doa box aligned to the earlier box.'))), 2600);
     render(); return; }
-  const me=q('[data-syme]'); if(me){ S.me=+me.dataset.syme; save(); closeSheet(); toast(T(L('Disimpan','Saved'))); render(); return; }
+  const me=q('[data-syme]'); if(me){ profSet(+me.dataset.syme); closeSheet(); toast(T(L('Disimpan','Saved'))); render(); return; }
 });
 document.addEventListener('change', async e=>{ if(e.target.id!=='syFile') return; const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return; SYX.file=f; syRecvSheet(); });

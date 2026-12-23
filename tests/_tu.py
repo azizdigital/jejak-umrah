@@ -20,9 +20,11 @@ def serve(d):
     except OSError: time.sleep(.1)
   return srv, f'http://127.0.0.1:{port}/'
 
-async def login(pg, code=None, expect_ok=True):
+async def login(pg, code=None, expect_ok=True, profile=True):
   """Direct version: no group code — just wait until the app has rendered."""
   await pg.wait_for_function("!document.body.classList.contains('locked') && !!document.querySelector('#view').innerHTML", timeout=15000)
+  if profile:   # ujian lain: anggap profil telefon sudah dipilih (pemilik = ahli pertama)
+    await pg.evaluate("if(!S.meSet){ S.meSet=true; save(); } if(typeof profClose==='function') profClose()")
 
 def bad_output(html):
   return [w for w in ('undefined', 'NaN', '[object Object]', 'Invalid Date') if w in html]

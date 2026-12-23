@@ -10,7 +10,7 @@ function ck2(){ S.ck2 = Object.assign({open:'', bag:'K', fold:{}, skip:{}}, S.ck
 /* profil item (lelaki/wanita/anak) terus dari keluarga; warga emas kekal pilihan sendiri */
 function ck2Profile(){ const F=S.family, ad=F.filter(f=>!f.kid); const p={m:ad.some(f=>f.g==='m'), f:ad.some(f=>f.g==='f'), k:F.some(f=>f.kid), o:!!(S.profile&&S.profile.o)};
   if(!S.profile || ['m','f','k'].some(k=>S.profile[k]!==p[k])){ S.profile=Object.assign({}, S.profile||{}, p); } }
-const ck2For = () => S.ckFor==null ? '' : String(S.ckFor);
+const ck2For = () => S.ckFor==='all' ? '' : (S.ckFor==null ? (S.meSet && S.family[S.me] ? String(S.me) : '') : (S.family[+S.ckFor] ? String(S.ckFor) : ''));
 function ck2Rel(x, i){ const f=S.family[+i]; if(!f) return false; const w=x.who||'a';
   return w==='a' || (w==='m' && f.g==='m' && !f.kid) || (w==='f' && f.g==='f' && !f.kid) || (w==='k' && !!f.kid) || (w==='o' && !!S.profile.o); }
 /* nampak dalam penapis semasa? */
@@ -116,10 +116,10 @@ VIEWS.check = (r) => {
   if(r.a==='final') return ckFinal(r);
   ck2Profile(); const c=ck2();
   if(r.a==='prep' || r.a==='pack') c.open=r.a; else if(r.a==='leg') c.open='leg:'+(LEGS.some(l=>l.id===r.b)?r.b:(ck2NextLegId()||{id:tripLegs()[0]}).id);
-  if(!c.open || (c.open!=='__none' && !ck2Sections().some(s=>s.k===c.open))) c.open=ck2AutoOpen();
+  const openK = (!c.open || (c.open!=='__none' && !ck2Sections().some(s=>s.k===c.open))) ? ck2AutoOpen() : c.open;   // auto tidak disimpan
   const who=ck2For(), nl=ck2NextLegId();
   const secs=ck2Sections().map(s=>{ let title, sub, st, body='';
-    const open=c.open===s.k;
+    const open=openK===s.k;
     if(s.k==='prep'){ const a=ck2Prep(); st=ck2Stat(a); title=T(L('Sebelum bertolak','Before you go')); const left=st.total-st.done; sub=left?T(L(`${left} lagi`,`${left} left`)):T(L('Siap','Done')); if(open) body=ck2PrepBody(); }
     else if(s.k==='pack'){ const a=ck2Pack(); st=ck2Stat(a); title=T(L('Kemas beg','Packing')); sub=BAGS.slice(0,3).map(b=>{ const x=ck2Stat(ck2Pack(b.id)); return `${T(b.t)} ${x.done}/${x.total}`; }).join(' · '); if(open) body=ck2PackBody(); }
     else { const l=LEG(s.id), a=ck2Leg(s.id), d=legDate(s.id), dd=dayDiff(d); st=ck2Stat(a); title=T(l.t);
@@ -147,8 +147,8 @@ document.addEventListener('click', e=>{ if(CK2_LPFIRED && e.target.closest && e.
 
 /* ---------- kawalan ---------- */
 document.addEventListener('click', e=>{ if(!e.target.closest) return; const q=s=>e.target.closest(s);
-  const o=q('[data-ck2open]'); if(o){ const c=ck2(), k=o.dataset.ck2open; c.open = c.open===k ? '__none' : k; save(); render(); return; }
-  const f=q('[data-ck2for]'); if(f){ S.ckFor = f.dataset.ck2for==='' ? null : +f.dataset.ck2for; save(); render(); return; }
+  const o=q('[data-ck2open]'); if(o){ const c=ck2(), k=o.dataset.ck2open; const cur=(!c.open || (c.open!=='__none' && !ck2Sections().some(s=>s.k===c.open))) ? ck2AutoOpen() : c.open; c.open = cur===k ? '__none' : k; save(); render(); return; }
+  const f=q('[data-ck2for]'); if(f){ S.ckFor = f.dataset.ck2for==='' ? 'all' : +f.dataset.ck2for; save(); render(); return; }
   const fo=q('[data-ck2fold]'); if(fo){ const c=ck2(), k=fo.dataset.ck2fold; c.fold[k]=!c.fold[k]; if(!c.fold[k]) delete c.fold[k]; save(); render(); return; }
   const b=q('[data-ck2bag]'); if(b){ const c=ck2(); c.bag = c.bag===b.dataset.ck2bag ? '' : b.dataset.ck2bag; save(); render(); return; }
   const d=q('[data-ck2done]'); if(d){ S.check[d.dataset.ck2done]=true; vib(15); save(); render(); return; }

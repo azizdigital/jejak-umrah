@@ -148,7 +148,7 @@ document.addEventListener('click', async e=>{ if(!e.target.closest) return; cons
 }, true);
 
 /* ---------- kad di Hari Ini ---------- */
-function amanahHomeCard(){ amInit(); amSyncDoaSalam(); const st=tripDayNow(); if(st.pre) return '';
+function amanahHomeCard(){ if(profIsKid()) return ''; amInit(); amSyncDoaSalam(); const st=tripDayNow(); if(st.pre) return '';
   const city = st.day ? dayCity(st.day) : '', sl=S.salam.filter(x=>!x.ok).length, ds=amDuitSum();
   const parts2=[]; if(sl && (city==='madinah' || st.post)) parts2.push(T(L(`${sl} salam kepada Rasulullah ﷺ`,`${sl} salam to Rasulullah ﷺ`)));
   if(ds.todo) parts2.push(T(L(`${ds.todo} amanah duit (${rm(ds.left)})`,`${ds.todo} money trust(s) (${rm(ds.left)})`)));

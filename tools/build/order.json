@@ -39,6 +39,7 @@
     "doa_crypto.js",
     "app_doa.js",
     "app_amanah.js",
+    "app_profile.js",
     "trip_load.js",
     "pwa.js"
   ]

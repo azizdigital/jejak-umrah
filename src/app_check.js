@@ -26,7 +26,7 @@ const ckBar = st => `<div class="bar" style="flex:1"><i style="width:${st.total?
 const LEG = id => LEGS.find(l=>l.id===id);
 function legDate(id){ return id==='A' ? (S.depart||'') : (S.trip.dates[id]||''); }
 function tripLegs(){ return (TRIP_ORDERS[S.trip.order]||TRIP_ORDERS.mk).legs; }
-function dayDiff(iso){ if(!iso) return null; const d=new Date(iso+'T00:00:00'), t=new Date(); t.setHours(0,0,0,0); return Math.round((d-t)/864e5); }
+function dayDiff(iso){ if(!iso) return null; const d=new Date(iso+'T00:00:00'), t=new Date(now().getTime()); t.setHours(0,0,0,0); return Math.round((d-t)/864e5); }
 function tripDaysAuto(){
   const a=legDate('A'), b=legDate(tripLegs()[2]); if(!a||!b) return null;
   const n=Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5)+1; return n>0&&n<90 ? n : null;

@@ -3,11 +3,11 @@
 function famCard(){ return `<div class="card fam">${S.family.map((f,i)=>`<div class="famrow"><input data-fn="${i}" value="${esc(f.n)}" placeholder="${esc(famName(i))}" aria-label="${T(L('Nama','Name'))}"><input data-fp="${i}" type="tel" inputmode="tel" value="${esc(f.tel||'')}" placeholder="${T(L('No. telefon (WhatsApp/SMS)','Phone (WhatsApp/SMS)'))}" aria-label="${T(L('No. telefon','Phone'))}">
      <select data-fg="${i}" aria-label="${T(L('Jantina','Gender'))}"><option value="m" ${f.g==='m'?'selected':''}>${T(L('Lelaki','Male'))}</option><option value="f" ${f.g==='f'?'selected':''}>${T(L('Perempuan','Female'))}</option></select>
      <label class="kidck"><input type="checkbox" data-fk="${i}" ${f.kid?'checked':''}> ${T(L('Anak','Child'))}</label>
-     <label class="kidck"><input type="radio" name="me" data-me="${i}" ${S.me===i?'checked':''}> ${T(L('Saya','Me'))}</label>
+     ${S.meSet&&S.me===i?`<span class="reltag">${T(L('Telefon ini','This phone'))}</span>`:''}
      <select data-frel="${i}" class="frel" aria-label="${T(L('Hubungan','Relationship'))}"><option value="">${T(L('Auto','Auto'))}: ${esc((REL.find(x=>x[0]===famRelAuto(i))||[0,L('-','-')])[1] ? T((REL.find(x=>x[0]===famRelAuto(i))||[0,L('-','-')])[1]) : '-')}</option>${REL.map(([k,l])=>`<option value="${k}" ${(S.relOv||{})[i]===k?'selected':''}>${esc(T(l))}</option>`).join('')}</select>
      ${S.family.length>1?`<button class="mini" data-fdel="${i}" aria-label="${T(L('Buang','Remove'))}">${ic('x',13)}</button>`:''}</div>`).join('')}
     <button class="btn ghost sm" id="famAdd">${ic('plus',15)} ${T(L('Tambah ahli','Add member'))}</button>
-    <div class="small muted" style="margin-top:6px">${T(L('Tukar "Ayah", "Ibu", "Anak" kepada nama sendiri. "Saya" = pemilik telefon ini. Hubungan (Isteri, Suami, Anak…) diteka ikut "Saya" — tukar jika salah. Nombor telefon digunakan oleh butang "Saya di sini". Nama dan nombor disimpan dalam telefon ini sahaja.','Replace "Dad", "Mum", "Child" with real names. "Me" = the owner of this phone. Relationship (Wife, Husband, Child…) is guessed from "Me" — change it if wrong. Phone numbers are used by the "I\'m here" button. Names and numbers stay on this phone only.'))}</div></div>`; }
+    <div class="small muted" style="margin-top:6px">${T(L('Tukar "Ayah", "Ibu", "Anak" kepada nama sendiri. Pemilik telefon ini dipilih di "Profil saya" di atas. Hubungan (Isteri, Suami, Anak…) diteka ikut profil telefon ini — tukar jika salah. Nombor telefon digunakan oleh butang "Saya di sini". Nama dan nombor disimpan dalam telefon ini sahaja.','Replace "Dad", "Mum", "Child" with real names. The owner of this phone is chosen in "My profile" above. Relationship (Wife, Husband, Child…) is guessed from this phone\'s profile — change it if wrong. Phone numbers are used by the "I\'m here" button. Names and numbers stay on this phone only.'))}</div></div>`; }
 VIEWS.keluarga = () => `${hdr(T(L('Nama & nombor keluarga','Family names & numbers')), T(L('Untuk Tilawah, senarai semak, belanja dan butang "Saya di sini".','Used by Tilawah, checklists, spending and the "I\'m here" button.')))}${famCard()}<button class="btn block" style="margin-top:12px" data-go="home">${ic('check',17)} ${T(L('Siap','Done'))}</button>`;
 function ckApplyProfile(){ const fam=S.family; const me=fam[S.me]||fam[0];
   S.profile = S.ckMode==='A' ? {m:me.g==='m', f:me.g==='f', k:!me.kid && fam.some(f=>f.kid), o:!!S.profile.o}
@@ -17,6 +17,7 @@ if(!S.seen.prof){ ckApplyProfile(); S.seen.prof=1; save(); }
 VIEWS.settings = () => {
   const seg=(k,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button class="${S[k]===v?'on':''}" data-set="${k}|${v}">${esc(T(l))}</button>`).join('')}</div>`;
   return `${hdr(u('settings'))}
+   ${sec(T(L('Profil saya','My profile')))}${profCard()}
    ${sec(T(L('Bahasa','Language')))}${seg('lang',[['bm',L('Bahasa Melayu','Bahasa Melayu')],['en',L('English','English')]])}
    ${sec(T(L('Tema','Theme')))}${seg('theme',[['manuskrip',L('Manuskrip','Manuscript')],['malam',L('Malam','Night')]])}
    ${sec(T(L('Paparan masa','Time display')))}${seg('tzMode',[['auto',L('Ikut telefon','Follow phone')],['KSA',L('Saudi','Saudi')],['KL',L('Malaysia','Malaysia')]])}

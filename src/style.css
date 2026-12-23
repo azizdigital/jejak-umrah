@@ -1092,3 +1092,14 @@ div.scface{display:block;margin-top:4px}
 .ck2na{opacity:.75}.ck2na .txt{text-decoration:line-through;color:var(--tx2)}
 .ck2fold.na{color:var(--tx2)}
 .ck2nabox{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.ck2nabox .small{margin-top:6px}
+
+/* ---------- PROFIL ---------- */
+#profView{position:fixed;inset:0;z-index:400;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.profin{max-width:420px;width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.proflogo{width:72px;height:72px;border-radius:18px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.profin h2{font:700 24px Fraunces,Georgia,serif;color:var(--green);margin:6px 0 0}
+.profpick{display:flex;flex-direction:column;gap:10px;width:100%;margin:8px 0}
+.profbtn{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);font:inherit;color:var(--tx);cursor:pointer;text-align:left}
+.profbtn b{flex:1;font-size:17px}.profbtn:active{background:color-mix(in srgb,var(--green) 10%,var(--card))}
+.profav{font-size:28px;line-height:1}.profav.big{font-size:40px;margin-right:6px}
+.profcard .profnm{font-size:18px}
