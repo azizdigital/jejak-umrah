@@ -40,6 +40,9 @@ function doaTplCard(){ const custom=!!(S.doaTpl && S.doaTpl.trim());
    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" id="doaTplSave">${ic('check',15)} ${T(L('Simpan','Save'))}</button>${custom?`<button class="btn ghost sm" id="doaTplReset">${ic('refresh',15)} ${T(L('Guna templat asal','Use the original'))}</button>`:''}<button class="btn ghost sm" id="doaTplView">${T(L('Lihat mesej','Preview'))}</button></div></div>`; }
 
 /* ---------- penyelarasan ---------- */
+const doaClean = (o, at) => ({n:String(o.n||'').slice(0,80), h:String(o.h||'').slice(0,1500), w:String(o.w||'').replace(/[^\d+]/g,'').slice(0,16), p:!!o.p, s:!!o.s, l:o.l==='en'?'en':'bm', at:String(at||'')});
+const doaOldBoxes = () => [...new Set((S.doaOld||[]).map(o=>o&&o.m).filter(m=>m && m!==S.doa.m && /^[A-Za-z0-9_-]{43}$/.test(m)))].slice(-3);
+let DOA_SAVED = '';
 async function doaSync(force){
   if(!doaOn() || !S.doa.m || !DOA_API || DOA_BUSY) return; if(!force && Date.now()-DOA_LAST<30000) return;
   if(navigator.onLine===false){ DOA_ERR='off'; return; }
@@ -51,10 +54,14 @@ async function doaSync(force){
       S.doa.q.shift(); save(); }
     const j=await doaPost(DOA_API, {a:'list', r:K.r});
     for(const [at,kind,id,data] of j.rows){
-      if(kind==='m' && !S.doa.it[id]){ try{ const o=await doaDec(K.sub, data, K.b); S.doa.it[id]={n:String(o.n||'').slice(0,80), h:String(o.h||'').slice(0,1500), w:String(o.w||'').replace(/[^\d+]/g,'').slice(0,16), p:!!o.p, s:!!o.s, l:o.l==='en'?'en':'bm', at}; }catch(e){} }
+      if(kind==='m' && !S.doa.it[id]){ try{ const o=await doaDec(K.sub, data, K.b); S.doa.it[id]=doaClean(o, at); }catch(e){} }
       else if(kind==='k'){ try{ const o=await doaDec(K.fam, data, K.b+'|'+id); const cur=S.doa.mk[id]; if(!cur || (o.at||'')>=(cur.at||'')) S.doa.mk[id]={d:!!o.d, pl:String(o.pl||''), at:String(o.at||''), by:String(o.by||'').slice(0,40)}; }catch(e){} }
       else if(kind==='x') S.doa.dl[id]=1; }
-    S.doa.at=j.now||new Date().toISOString(); DOA_ERR=''; save();
+    // peti lama keluarga (bila dua telefon pernah cipta peti berbeza): terus ambil kiriman baru dari situ juga
+    for(const o of doaOldBoxes()){ try{ const OK=await doaKeys(o); const jj=await doaPost(DOA_API, {a:'list', r:OK.r});
+      for(const [at,kind,id,data] of jj.rows) if(kind==='m' && !S.doa.it[id]){ try{ const x=await doaDec(OK.sub, data, OK.b); S.doa.it[id]=doaClean(x, at); }catch(e){} } }catch(e){} }
+    S.doa.at=j.now||new Date().toISOString(); DOA_ERR='';
+    const now2=JSON.stringify([S.doa.it,S.doa.mk,S.doa.dl]); if(now2!==DOA_SAVED){ DOA_SAVED=now2; save(); } else { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
   }catch(e){ DOA_ERR = navigator.onLine===false ? 'off' : 'net'; }
   finally{ DOA_BUSY=false; }
   const after=JSON.stringify([S.doa.it,S.doa.mk,S.doa.dl].map(o=>Object.keys(o).length))+JSON.stringify(S.doa.mk);
@@ -70,7 +77,7 @@ function doaStatus(){ if(!DOA_API) return `<div class="doastat warn">${ic('alert
   const pend = S.doa.q.length ? ` · ${S.doa.q.length} ${T(L('tanda menunggu internet','marks waiting for internet'))}` : '';
   return `<div class="doastat">${esc(t)}${pend}<button class="mini" id="doaSync" aria-label="${T(L('Kemas kini','Refresh'))}" ${DOA_BUSY?'disabled':''}>${ic('refresh',15)}</button></div>`; }
 function doaItemHtml(x){ const done=doaDone(x.id), m=S.doa.mk[x.id], hide=x.p && !DOA_OPEN[x.id];
-  return `<div class="card doait ${done?'done':''}" data-doa="${x.id}"><div class="row"><b>${esc(x.n||T(L('Tanpa nama','No name')))}</b>${x.p?`<span class="tag">${ic('lock',12)} ${T(L('Rahsia','Private'))}</span>`:''}<span class="small muted" style="margin-left:auto">${esc(doaWhen(x.at))}</span></div>
+  return `<div class="card doait ${done?'done':''}" data-doaid="${x.id}"><div class="row"><b>${esc(x.n||T(L('Tanpa nama','No name')))}</b>${x.p?`<span class="tag">${ic('lock',12)} ${T(L('Rahsia','Private'))}</span>`:''}<span class="small muted" style="margin-left:auto">${esc(doaWhen(x.at))}</span></div>
    <div class="doah ${hide?'muted':''}">${hide?T(L('Tekan untuk buka','Tap to open')):esc(x.h)}</div>
    ${done?`<div class="doamk">${ic('check',14)} ${esc(doaPlName(m.pl))} · ${esc(doaWhen(m.at))}${m.by?' · '+esc(m.by):''}</div>`:''}</div>`; }
 VIEWS.doa = (r) => {
@@ -115,7 +122,7 @@ function doaJoinView(){ return `${hdr(T(L('Sambung peti doa keluarga','Join the 
     <div class="small muted" style="margin-top:12px">${T(L('Atau tampal kod (bermula "jejakdoa1."):','Or paste the code (starts with "jejakdoa1."):'))}</div>
     <div class="row" style="gap:8px;margin-top:6px"><input id="doaPaste" placeholder="jejakdoa1.…" style="flex:1"><button class="btn sm" id="doaPasteGo">${T(L('Sambung','Join'))}</button></div></div>${footer()}`; }
 const doaParse = t => { const m=/jejakdoa1\.([A-Za-z0-9_-]{43})/.exec(String(t||'')); return m?m[1]:''; };
-function doaJoin(m){ if(!m){ toast(T(L('Kod tidak sah','Invalid code'))); return; }
+function doaJoin(m){ if(!m){ toast(T(L('Kod tidak sah','Invalid code'))); return; } setTimeout(()=>{ if(typeof clSync==='function') clSync('boot'); }, 1500);
   if(S.doa.m && S.doa.m!==m && doaList().length && !S.doa._ok){ S.doa._ok=1; toast(T(L('Telefon ini sudah ada peti lain. Tekan Sambung sekali lagi untuk menggantikannya.','This phone already has another box. Tap Join again to replace it.'))); return; }
   doaStopCam(); S.doa=Object.assign(structuredClone(DEF.doa), {m, nm:S.doa.nm, pl:S.doa.pl}); save(); vib(20); toast(T(L('Peti doa keluarga disambung','Family prayer box connected'))); go('doa'); doaSync(true); }
 function doaStopCam(){ try{ DOA_CAM&&DOA_CAM.getTracks().forEach(t=>t.stop()); }catch(e){} DOA_CAM=null; const c=$('#doaCam'); if(c) c.classList.add('hide'); }
@@ -143,11 +150,11 @@ function doaSheet(id){ const x=S.doa.it[id]; if(!x) return; DOA_OPEN[id]=1; cons
    :`<div class="small muted" style="margin-top:10px">${T(L('Di mana anda mendoakannya?','Where are you praying for it?'))}</div><div class="chips doapl">${DOA_PL.map(([k,t])=>`<button class="chip ${S.doa.pl===k?'on':''}" data-doapl="${k}">${T(t)}</button>`).join('')}</div>
      <button class="btn block" data-doadone="${id}">${ic('check',17)} ${T(L('Sudah didoakan','Prayed for'))}</button>`}
    <button class="btn ghost sm block doadel" data-doadel="${id}" style="margin-top:14px">${ic('x',14)} ${T(L('Buang (spam)','Remove (spam)'))}</button>`);
-  const el=$(`[data-doa="${id}"] .doah`); if(el && x.p) el.textContent=x.h, el.classList.remove('muted'); }
+  const el=$(`[data-doaid="${id}"] .doah`); if(el && x.p) el.textContent=x.h, el.classList.remove('muted'); }
 function doaFamSheet(){ openSheet(`<div class="sheet-h"><div class="h2" style="margin:0">${ic('users',18)}<span>${T(L('Sambung telefon keluarga','Connect family phones'))}</span></div></div>
   <div class="doaqr">${qrSvg('jejakdoa1.'+S.doa.m, 220)}</div>
   <div class="small">${T(L('Di telefon isteri / anak: Lagi › Kiriman doa › Sambung dari telefon keluarga › Imbas QR.','On the spouse / child phone: More › Prayer requests › Join from a family phone › Scan QR.'))}</div>
-  <div class="doastat warn" style="margin-top:10px">${ic('alert',15)} ${T(L('Sesiapa yang ada QR ini boleh membaca semua doa dalam peti. Tunjuk kepada keluarga sahaja; jangan hantar gambarnya.','Anyone with this QR can read every request in the box. Show it to family only; do not send a photo of it.'))}</div>`, {center:true}); }
+  <div class="doastat warn" style="margin-top:10px">${ic('alert',15)} ${T(L('Sesiapa yang ada QR ini boleh membaca semua doa dalam peti dan menyambung ke sync online keluarga. Tunjuk kepada keluarga sahaja; jangan hantar gambarnya.','Anyone with this QR can read every request in the box and join the family online sync. Show it to family only; do not send a photo of it.'))}</div>`, {center:true}); }
 function doaQrSheet(){ openSheet(`<div class="sheet-h"><div class="h2" style="margin:0">${ic('qr',18)}<span>${T(L('QR borang doa','Prayer form QR'))}</span></div></div><div class="doaqr">${qrSvg(doaLink(), 240)}</div><div class="small muted">${T(L('Imbas dengan kamera telefon untuk membuka borang.','Scan with a phone camera to open the form.'))}</div>`, {center:true}); }
 
 /* kad Hari Ini (sebelum & semasa perjalanan; selepas — hanya jika masih ada yang belum) */
@@ -157,10 +164,10 @@ function doaHomeCard(){ if(!doaOn() || (typeof profIsKid==='function' && profIsK
   return `<div class="card row doahome" data-go="${b&&!st.pre?'doa/baca':'doa'}"><span class="ti">${ic('hands',22)}</span><div style="flex:1"><b>${T(L('Kiriman doa','Prayer requests'))}</b><div class="small muted">${b?T(L(`${b} belum didoakan · ${all.length} kiriman`,`${b} to pray for · ${all.length} requests`)):all.length?T(L(`Semua ${all.length} sudah didoakan`,`All ${all.length} prayed for`)):T(L('Belum ada kiriman — kongsi pautan','No requests yet — share the link'))}</div></div>${b?`<span class="doanum">${b}</span>`:''}${ic('chev',18)}</div>`; }
 
 document.addEventListener('click', async e=>{ const t=e.target;
-  if(t.closest('#doaNew')){ S.doa.m=doaB64(crypto.getRandomValues(new Uint8Array(32))); if(!S.doa.nm && S.family[S.me] && S.family[S.me].n) S.doa.nm=S.family[S.me].n; save(); await doaK(); render(); doaSync(true); return; }
+  if(t.closest('#doaNew')){ S.doa.m=doaB64(crypto.getRandomValues(new Uint8Array(32))); S.doa.c=new Date().toISOString(); if(!S.doa.nm && S.family[S.me] && S.family[S.me].n) S.doa.nm=S.family[S.me].n; save(); await doaK(); render(); doaSync(true); return; }
   if(t.closest('#doaSync')){ doaSync(true); render(); return; }
   const tb=t.closest('[data-doatab]'); if(tb){ S.doa.tab=tb.dataset.doatab; save(); render(); return; }
-  const it=t.closest('[data-doa]'); if(it){ doaSheet(it.dataset.doa); return; }
+  const it=t.closest('[data-doaid]'); if(it){ doaSheet(it.dataset.doaid); return; }
   const pl=t.closest('[data-doapl]'); if(pl){ S.doa.pl=pl.dataset.doapl; save(); if(route().a==='baca') render(); else pl.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', c===pl)); return; }
   const dn=t.closest('[data-doadone]'); if(dn){ if(!S.doa.pl){ toast(T(L('Pilih tempat dahulu','Choose the place first'))); return; } doaMark(dn.dataset.doadone, true); vib(20); doaSheet(dn.dataset.doadone); render(); return; }
   const un=t.closest('[data-doaundo]'); if(un){ doaMark(un.dataset.doaundo, false); doaSheet(un.dataset.doaundo); render(); return; }

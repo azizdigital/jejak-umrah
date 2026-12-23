@@ -20,12 +20,12 @@ const r1 = x => { const v=Math.round(x*10)/10; return Number.isInteger(v)?String
 
 /* ---------- keadaan ---------- */
 function TS(){ if(!S.til || typeof S.til!=='object') S.til={}; const t=S.til; t.p=t.p||{}; t.remote=t.remote||{}; if(t.tab==null) t.tab=0; return t; }
-function famId(i){ const f=S.family[i]; if(!f) return 'x'; if(!f.id){ f.id='f'+Math.random().toString(36).slice(2,8); save(); } return f.id; }
+function famId(i){ const f=S.family[i]; if(!f) return 'x'; if(!f.id){ let n=i, id; do{ id='p'+n++; }while(S.family.some(g=>g&&g.id===id)); f.id=id; save(); }   /* boleh diramal: telefon lain beri id sama → progres tidak terpisah */ return f.id; }
 function famIdx(id){ return S.family.findIndex(f=>f.id===id); }
 function tp(id){ const t=TS(); if(!t.p[id]) t.p[id]={pos:0, start:0, log:[], unit:'pg', tg:'juz', own:10, half:true, home:4, rec:'spread', kids:{}, klog:[], kh:[]}; return t.p[id]; }
 function tilWho(){ const t=TS(); let i=famIdx(t.who); if(i<0){ i=Math.min(S.me,S.family.length-1); t.who=famId(i); } return i; }
 const tilName = i => famName(i) || T(L('Saya','Me'));
-const todayISO = () => parts(now(), viewTZ()).iso;
+const todayISO = () => { const st=tripDayNow(); return parts(now(), (st.pre||st.post) ? TZNAME.KL : TZNAME.KSA).iso; };   // bukan ikut paparan masa
 function isoAdd(iso, n){ const d=dObj(iso); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
 const TIL_PL = [['haram',L('Masjidil Haram','Masjidil Haram')],['nabawi',L('Masjid Nabawi',"Prophet's Mosque")],['raudhah',L('Raudhah','Rawdah')],['hotel',L('Hotel','Hotel')],['bas',L('Bas','Bus')],['flight',L('Penerbangan','Flight')],['rumah',L('Rumah','Home')],['lain',L('Lain','Other')]];
 const TIL_PR = ['subuh','zohor','asar','maghrib','isyak','lain'];

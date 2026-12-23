@@ -34,7 +34,7 @@ async def main():
       b=await p.chromium.launch()
       A=await dev(b)   # iPhone Aziz
       await A.evaluate("""S.family[0].n='Aziz'; S.family[1].n='Siti'; S.family[2].n='Umar'; S.check={c1:true,c2:true}; S.money.push({amt:50,cur:'SAR',cat:'food',who:0,note:'kurma',at:'2026-12-28T05:00:00.000Z'});
-        S.gifts.push({w:'Mak',i:'Sejadah',ok:false}); S.doa.m='BOXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'; S.doa.at='2026-12-10T00:00:00.000Z'; S.doa.it={d1:{t:'doakan saya',n:'Ali'}}; save();""")
+        S.gifts.push({w:'Mak',i:'Sejadah',ok:false}); S.doa.m='BOXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'; S.doa.c='2026-12-10T00:00:00.000Z'; S.doa.it={d1:{t:'doakan saya',n:'Ali'}}; save();""")
       # dokumen di iPhone
       await A.evaluate("location.hash='#vault'"); await A.wait_for_selector('#vtPinNew'); await A.wait_for_timeout(600); await A.fill('#vtPinNew','111111'); await A.fill('#vtPinNew2','111111'); await A.click('#vtCreate'); await A.wait_for_selector('.vtbar')
       await A.click('[data-vtadd="0"] >> nth=0'); await A.click('[data-vtmanual]'); await A.click('[data-vttype="passport"]'); await A.fill('#vtExp','2031-01-01'); await A.set_input_files('[data-vtfile="img"]', f'{FX}/passport.jpg'); await A.wait_for_function("VT.add.pages.length==1"); await A.click('#vtSave'); await A.wait_for_function("VT.idx.docs.length==1")
@@ -65,7 +65,7 @@ async def main():
       check(st['h']=='Bilik 1208', 'konflik: perubahan iPhone yang lebih baru kekal')
       check(st['me']==0 and st['lang']=='bm', '"siapa saya" & bahasa iPhone tidak berubah')
       # telefon isteri: ada peti doa sendiri dibuat kemudian → peti iPhone (lebih awal) digunakan
-      C=await dev(b); await C.evaluate("S.doa.m='BOXCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC'; S.doa.at='2026-12-15T00:00:00.000Z'; save()")
+      C=await dev(b); await C.evaluate("S.doa.m='BOXCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC'; S.doa.c='2026-12-15T00:00:00.000Z'; save()")
       f3=await send(A, pin='111111')
       await recv(C, f3, pin='333333', newpin=True); await C.click('[data-syme="1"]')
       st=await C.evaluate("({box:S.doa.m, old:(S.doaOld||[]).map(o=>o.m.slice(0,4)), me:S.me, docs:VT.idx.docs.length, n:S.money.length})")

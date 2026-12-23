@@ -1,5 +1,5 @@
 /* ============ JEJAK UMRAH — TERAS: keadaan, bahasa, laluan, ikon, masa ============ */
-const APP_VER = '3.9';
+const APP_VER = '3.10';
 /* identiti app (satu tempat): kunci simpanan Jejak Umrah dikekalkan supaya data jemaah sedia ada (v1.x) tidak hilang */
 const KEY = 'jejakUmrah.v1', LSP = 'jejakUmrah.', APP_SLUG = 'jejak-umrah', APP_URL = 'https://azizdigital.github.io/jejak-umrah/';
 const $ = (s, r=document) => r.querySelector(s);
@@ -34,7 +34,8 @@ let WAS_RESET = false;
 let S = load();
 function load(){ try{ const o=JSON.parse(localStorage.getItem(KEY)||'{}'); const s=Object.assign(structuredClone(DEF), o); s.trip=Object.assign(structuredClone(DEF.trip), o.trip||{}); s.til=Object.assign(structuredClone(DEF.til), o.til||{}); s.doa=Object.assign(structuredClone(DEF.doa), o.doa||{}); return s; }catch(e){ return structuredClone(DEF); } }
 let SAVE_MASK = 0, SAVE_PEND = false;   // paparan ahli menapis S.* sementara semasa render — jangan simpan salinan bertapis
-function save(){ if(SAVE_MASK){ SAVE_PEND=true; return; } try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} if(typeof syncTrack==='function') syncTrack(); }
+let SAVE_WARN = 0;
+function save(){ if(SAVE_MASK){ SAVE_PEND=true; return; } try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ if(Date.now()-SAVE_WARN>60000){ SAVE_WARN=Date.now(); setTimeout(()=>toast(T(L('⚠️ Storan telefon penuh — data terbaru tidak disimpan. Kosongkan ruang telefon.','⚠️ Phone storage full — latest data not saved. Free up space.'))),0); } } if(typeof syncTrack==='function') syncTrack(); }
 function masked(swap, fn){ const keep={}; for(const k in swap){ keep[k]=S[k]; S[k]=swap[k]; } SAVE_MASK++;
   try{ return fn(); } finally{ for(const k in keep) S[k]=keep[k]; SAVE_MASK--; if(!SAVE_MASK && SAVE_PEND){ SAVE_PEND=false; setTimeout(save,0); } } }
 

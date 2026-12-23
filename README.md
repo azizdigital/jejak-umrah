@@ -66,3 +66,12 @@ Simpanan dokumen › Imbas dokumen / Pilih banyak gambar. Setiap gambar: potong 
 - Sync auto: bila app dibuka / kembali ke depan, ~6 s selepas perubahan, setiap 90 s, bila internet kembali. Butang **Sync sekarang**.
 - Data disulitkan (AES-GCM, gzip) di telefon. Pelayan simpan teks tersulit dalam helaian `sync`. Simpanan dokumen **tidak** disync online.
 - Pasang: tampal `tools/doa/Code.gs` (v2) ke projek Apps Script yang sama › Deploy › Manage deployments › Edit › Version: New version › Deploy (URL kekal).
+
+## Audit v3.10 (24 Dis 2026)
+
+- Keluarga disync sebagai satu unit; log tilawah digabung ikut item; data dari versi lama dinormalkan (`syNormalize`).
+- Padam semua / import ganti mengosongkan rekod masa sync (`syResetMeta`) — tiada tanda padam yang merebak ke keluarga.
+- Skrin keluarga baru diberi masa -1 (`syLowStamp`) — kalah kepada data keluarga sebenar; "siapa saya" dikekalkan ikut nama (`S.meName`).
+- Peti Kiriman doa: tarikh cipta `doa.c` (tetap); `doa.at` kini tempatan; peti lain disimpan dalam `doaOld` dan terus diambil kiriman barunya.
+- Paparan ahli guna `masked()` — `save()` ditangguh semasa S.* ditapis.
+- Kemas kini app: muat semula automatik hanya bila app terbiar (bukan semasa menaip / dokumen dibuka / sync).

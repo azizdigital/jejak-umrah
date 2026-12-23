@@ -6,8 +6,10 @@
 
 const SY_KEY = LSP+'sync', SY_MAGIC = 'JEJAKSYNC1';
 /* data milik peranti sahaja — tidak dihantar */
-const SY_LOCAL = ['meSet','doa.nm','ck2','ckFor','vtUi','relOv','lang','theme','me','kidView','seen','wx','remind','sound','tripId','vaultExp','ckWhoF','doa.tab','doa.q','til.tab','til.remote'];
-const SY_POS = ['family'];   // senarai ikut kedudukan (indeks digunakan di tempat lain)
+const SY_LOCAL = ['meSet','meName','doa.nm','ck2','ckFor','vtUi','relOv','lang','theme','me','kidView','seen','wx','remind','sound','tripId','vaultExp','ckWhoF','doa.tab','doa.q','doa.at','vtShift','til.tab','til.remote'];
+const SY_POS = [];   // (dahulu: family ikut kedudukan — kini satu unit, lihat SY_ATOM)
+const SY_ATOM = ['family'];   // satu unit: indeks ahli digunakan di merata tempat, jadi gabung/padam ikut kedudukan tidak selamat
+const syDeep = segs => segs[0]==='o:til' && segs[1]==='o:p' ? 4 : 3;   // progres tilawah setiap orang: log digabung ikut item
 let SY_NEW = false;
 const SY = (()=>{ let o={}; try{ SY_NEW = !localStorage.getItem(SY_KEY); o=JSON.parse(localStorage.getItem(SY_KEY)||'{}'); }catch(e){}
   return Object.assign({dev:'', name:'', mt:{}, last:{}, sent:'', pass:''}, o); })();
@@ -24,13 +26,22 @@ function syFlat(src){ const out={};
     if(segs.length && syIsLocal(segs)) return;
     if(Array.isArray(v)){ if(!v.length) return;
       const top=segs[0] && segs[0].slice(2);
+      if(SY_ATOM.includes(top) && segs.length===1){ out[segs[0]]=JSON.stringify(v); return; }
       if(SY_POS.includes(top) && segs.length===1){ v.forEach((it,i)=>out[[...segs,'i:'+i].join(SEP)]=JSON.stringify(it)); return; }
       v.forEach(it=>out[[...segs,'a:'+syItemKey(it)].join(SEP)]=JSON.stringify(it)); return; }
-    if(v && typeof v==='object' && depth<3 && Object.keys(v).length){ for(const k of Object.keys(v)) walk(v[k], [...segs,'o:'+k], depth+1); return; }
+    if(v && typeof v==='object' && !Array.isArray(v) && depth<syDeep(segs) && Object.keys(v).length){ for(const k of Object.keys(v)) walk(v[k], [...segs,'o:'+k], depth+1); return; }
     if(v && typeof v==='object' && !Array.isArray(v) && !Object.keys(v).length) return;   // bekas kosong bukan data (dibina semula dari DEF)
     if(segs.length) out[segs.join(SEP)]=JSON.stringify(v===undefined?null:v); };
   for(const k of Object.keys(src)) if(!k.startsWith('_')) walk(src[k], ['o:'+k], 1);
   return out; }
+/* v3.10: pindahkan rekod masa ke bentuk baharu (family satu unit, log tilawah ikut item) */
+if((SY.v||0)<2){ const mt=SY.mt; let fm=0;
+  for(const k of Object.keys(mt)){ const sg=k.split(SEP);
+    if(sg[0]==='o:family' && sg.length>1){ fm=Math.max(fm, mt[k]||0); delete mt[k]; }
+    else if(sg.length===3 && sg[0]==='o:til' && sg[1]==='o:p'){ const t=mt[k]; delete mt[k]; const pre=k+SEP; for(const q of Object.keys(syFlat({til:S.til||{}}))) if(q.startsWith(pre)) mt[q]=Math.max(mt[q]||0, t||0); } }
+  if(fm) mt['o:family']=Math.max(mt['o:family']||0, fm);
+  if(S.doa && S.doa.m && !S.doa.c) S.doa.c='';
+  SY.v=2; sySave(); }
 let SY_PREV = syFlat(S);
 /* perubahan automatik semasa app dibuka (id baru, tarikh dikira, migrasi) tidak dikira sebagai 'lebih baru' —
    hanya perubahan selepas pengguna mula menyentuh app diberi masa */
@@ -57,15 +68,34 @@ function sySet(segs, json, del){ let o=S;
       if(del){ if(j>=0) o.splice(j,1); return; } const v=JSON.parse(json); if(j>=0) o[j]=v; else o.push(v); return; } } }
 
 /* ---------- gabung keadaan dari peranti lain ---------- */
-function syMerge(R){ const L0=syFlat(S), Rm=R.mt||{}, Rs=R.state||{}, n={got:0, del:0, box:false};
+/* data dari versi app lama: family ikut kedudukan (o:family␟i:N) dan progres tilawah satu unit → bentuk baharu */
+function syNormalize(R){ const Rs=Object.assign({}, R.state||{}), Rm=Object.assign({}, R.mt||{});
+  const famKeys=Object.keys(Rs).filter(k=>k.startsWith('o:family'+SEP+'i:'));
+  const famMt=Object.keys(Rm).filter(k=>k.startsWith('o:family'+SEP+'i:'));
+  if(famKeys.length || famMt.length){ const arr=[]; famKeys.forEach(k=>{ arr[+k.split(SEP)[1].slice(2)]=JSON.parse(Rs[k]); delete Rs[k]; });
+    if(famKeys.length && !Rs['o:family']) Rs['o:family']=JSON.stringify(arr.filter(x=>x!=null));
+    const mx=Math.max(0, ...famMt.map(k=>Rm[k]||0)); famMt.forEach(k=>delete Rm[k]); if(mx) Rm['o:family']=Math.max(Rm['o:family']||0, mx); }
+  for(const k of Object.keys(Rs)){ const sg=k.split(SEP); if(sg.length===3 && sg[0]==='o:til' && sg[1]==='o:p'){ let P; try{ P=JSON.parse(Rs[k]); }catch(e){ continue; }
+      if(!P || typeof P!=='object' || Array.isArray(P)) continue; const t=Rm[k]||0; delete Rs[k]; delete Rm[k];
+      const f=syFlat({til:{p:{[sg[2].slice(2)]:P}}}); for(const q in f){ Rs[q]=f[q]; if(t) Rm[q]=Math.max(Rm[q]||0, t); } } }
+  return Object.assign({}, R, {state:Rs, mt:Rm}); }
+/* kosongkan rekod masa (padam semua data / import ganti): JANGAN jadikan data lama sebagai "dipadam" yang menang ke atas keluarga */
+function syResetMeta(low){ SY.mt={}; SY.last={}; SY.cloud={}; if(low){ const f=syFlat(S); for(const p in f) if(f[p]!==SY_DEFFLAT[p]) SY.mt[p]=1; }
+  SY_PREV=syFlat(S); sySave(); if(typeof CL!=='undefined'){ CL.keyOf=''; CL.key=null; } }
+/* data yang ditaip sebelum sync pertama (cth. skrin keluarga baru): beri masa rendah supaya data keluarga sebenar menang */
+function syLowStamp(top){ const pre='o:'+top; SY_PREV=syFlat(S); for(const p in SY_PREV) if(p===pre || p.startsWith(pre+SEP)) SY.mt[p]=-1;   // -1: kalah kepada apa sahaja dari peranti lain (walaupun tanpa masa)
+  for(const p in SY.mt) if((p===pre || p.startsWith(pre+SEP)) && !(p in SY_PREV)) delete SY.mt[p]; sySave(); }
+function syMerge(R0){ const R=syNormalize(R0), L0=syFlat(S), Rm=R.mt||{}, Rs=R.state||{}, n={got:0, del:0, box:false};
   const paths=new Set([...Object.keys(L0), ...Object.keys(Rs), ...Object.keys(Rm)]);
-  const doaM=['o:doa','o:m'].join(SEP), doaAt=['o:doa','o:at'].join(SEP);
-  // peti Kiriman doa: satu unit (kunci + tarikh). Kalau berbeza, kekalkan yang dibuat dahulu (yang sudah dikongsi).
+  const doaM=['o:doa','o:m'].join(SEP), doaC=['o:doa','o:c'].join(SEP);
+  // peti Kiriman doa: satu unit (kunci + tarikh cipta). Kalau berbeza: kekalkan yang dicipta dahulu (jika kedua-dua tarikh diketahui),
+  // jika tidak kekalkan peti sendiri. Peti yang satu lagi disimpan dalam doaOld dan terus diambil kiriman barunya (doaSync).
   const lm=L0[doaM]&&JSON.parse(L0[doaM]), rm=Rs[doaM]&&JSON.parse(Rs[doaM]);
-  if(lm && rm && lm!==rm){ const la=L0[doaAt]?JSON.parse(L0[doaAt]):'', ra=Rs[doaAt]?JSON.parse(Rs[doaAt]):'';
-    if(ra && (!la || ra<la)){ (S.doaOld=S.doaOld||[]).push({m:lm, at:la}); S.doa.m=rm; S.doa.at=ra; n.box=true; } }
-  paths.delete(doaM); paths.delete(doaAt);
-  if(!lm && rm){ S.doa.m=rm; if(Rs[doaAt]) S.doa.at=JSON.parse(Rs[doaAt]); n.got++; }
+  const lc=L0[doaC]?JSON.parse(L0[doaC]):'', rc=Rs[doaC]?JSON.parse(Rs[doaC]):'';
+  const keepOld = m => { S.doaOld=S.doaOld||[]; if(m && !S.doaOld.some(o=>o&&o.m===m)) S.doaOld.push({m}); };
+  if(lm && rm && lm!==rm){ if(lc && rc && rc<lc){ keepOld(lm); S.doa.m=rm; S.doa.c=rc; n.box=true; } else keepOld(rm); }
+  paths.delete(doaM); paths.delete(doaC);
+  if(!lm && rm){ S.doa.m=rm; if(rc) S.doa.c=rc; n.got++; }
   const touched=new Set();
   for(const p of paths){ const segs=p.split(SEP); if(syIsLocal(segs)) continue;
     const lt=SY.mt[p]||0, rt=Rm[p]||0, lHas=p in L0, rHas=p in Rs;
@@ -186,7 +216,7 @@ document.addEventListener('click', async e=>{ const q=s=>e.target.closest(s);
         else { if(p1!==$('#syRPin2').value) return vtErr(T(L('PIN tidak sama.','PINs do not match.'))); await vtSetup(p1); } } }
     btn.disabled=true; btn.textContent=T(L('Menggabung…','Merging…'));
     const first=!S.family.some(f=>f && f.n);
-    const n=syMerge(d); if(d.vault && VT.key) vn=await syVaultMerge(d.vault);
+    const n=syMerge(d); if(d.vault && VT.key) vn=await syVaultMerge(d.vault); if(typeof clSync==='function') setTimeout(()=>clSync('boot'), 500);
     SY.last[d.dev]={name:d.name, at:new Date().toISOString()}; sySave(); SYX.data=null; SYX.file=null;
     if(typeof applyPrefs==='function') applyPrefs();
     const msg=T(L(`Digabung: ${n.got} item dikemas kini${n.del?`, ${n.del} dipadam`:''}${vn?`, dokumen +${vn.added}/${vn.updated} dikemas kini`:''}.`,`Merged: ${n.got} items updated${n.del?`, ${n.del} removed`:''}${vn?`, documents +${vn.added}/${vn.updated} updated`:''}.`));

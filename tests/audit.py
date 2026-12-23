@@ -39,6 +39,32 @@ async def main():
       await pg.evaluate("location.hash='#money'"); await pg.wait_for_selector('#mA')
       fs=await pg.evaluate("[...document.querySelectorAll('input:not([type=checkbox]):not([type=radio]),select,textarea')].map(e=>parseFloat(getComputedStyle(e).fontSize))")
       check(fs and min(fs)>=16, f'input di iPhone ≥ 16px (tiada zum automatik) min={min(fs) if fs else None}')
+      # ketik kiriman doa: buka butiran sahaja, bukan Teman Umrah
+      await pg.evaluate(f"S.family={FAM}; profSet(0); S.doa.m='q8w5HgV1o2mI3c4X9yZt0lR7aKdF6eB1nP2sQ3uJ4vA'; S.doa.it={{'22222222-2222-2222-2222-222222222222':{{n:'Ali',h:'Doakan',w:'',p:false,s:false,l:'bm',at:'2026-12-28T10:00:00Z'}}}}; S.doa.mk={{}}; save(); window.__opened=[]; window.open=(u)=>{{ window.__opened.push(u); return null; }}; location.hash='#doa'; 0")
+      await pg.wait_for_selector('[data-doaid]'); await pg.click('[data-doaid]'); await pg.wait_for_timeout(300)
+      check(await pg.evaluate("window.__opened.length")==0 and await pg.query_selector('#modal.on'), 'ketik kiriman doa: butiran dibuka, Teman Umrah tidak dibuka')
+      # buang ahli: rujukan ikut indeks dianjak
+      await pg.evaluate("closeSheet(); S.family=[{n:'A',g:'m'},{n:'B',g:'f'},{n:'C',g:'m',kid:true}]; profSet(0); S.money=[{amt:1,cur:'SAR',cat:'makan',who:2,by:2,at:'m1'},{amt:1,cur:'SAR',cat:'makan',who:1,at:'m2'}]; S.duit=[{id:'d',n:'x',rm:1,tujuan:'sedekah',bal:{},by:2}]; S.salam=[{id:'s',n:'y',by0:2}]; S.ckWho={i1:2,i2:1}; S.ckNa={i3:{p:[1,2]}}; S.head=0; save(); location.hash='#settings'; 0")
+      await pg.wait_for_selector('[data-fdel="1"]'); await pg.click('[data-fdel="1"]'); await pg.wait_for_timeout(200)
+      st=await pg.evaluate("({m:S.money.map(m=>[m.who,m.by]), d:S.duit[0].by, s:S.salam[0].by0, w:S.ckWho, na:S.ckNa.i3.p, sh:S.vtShift})")
+      check(st['m']==[[1,1],[None,None]] and st['d']==1 and st['s']==1 and st['w']=={'i1':1} and st['na']==[1] and st['sh']==[1], f'buang ahli B: rekod C dianjak ke indeks baharu ({st})')
+      # data dari versi lama (family ikut kedudukan, tilawah satu unit) digabung dengan betul
+      await pg.evaluate("S.family=[{n:'A',g:'m'},{n:'B',g:'f'}]; save(); 0")
+      n=await pg.evaluate("""(()=>{ const SEPc=String.fromCharCode(31), k=(...a)=>a.join(SEPc); const R={state:{}, mt:{}};
+        R.state[k('o:family','i:0')]=JSON.stringify({n:'A',g:'m'}); R.state[k('o:family','i:1')]=JSON.stringify({n:'B2',g:'f'}); R.state[k('o:family','i:2')]=JSON.stringify({n:'C',g:'m',kid:true});
+        R.mt[k('o:family','i:1')]=Date.now()+5000;
+        R.state[k('o:til','o:p','o:p9')]=JSON.stringify({pos:30, log:[{d:'2026-12-28',a:0,b:30}], kh:[]}); R.mt[k('o:til','o:p','o:p9')]=Date.now()+5000;
+        syMerge(R); return {fam:S.family.map(f=>f.n).join(), til:(S.til.p.p9||{}).pos, logs:((S.til.p.p9||{}).log||[]).length}; })()""")
+      check(n=={'fam':'A,B2,C','til':30,'logs':1}, f'gabung data versi lama: keluarga & tilawah betul ({n})')
+      # padam semua data: tiada tanda padam dihantar
+      await pg.evaluate("window.confirm=()=>true; location.hash='#settings'"); await pg.wait_for_selector('#wipeBtn'); await pg.click('#wipeBtn'); await pg.wait_for_timeout(300)
+      tomb=await pg.evaluate("(()=>{ const f=syFlat(S); return Object.keys(SY.mt).filter(p=>!(p in f)).length; })()")
+      check(tomb==0, f'padam semua data: tiada tanda padam yang boleh memadam data keluarga ({tomb})')
+      await pg.evaluate("S.meSet=true; profClose(); 0")
+      # eksport data tidak membawa kunci rahsia
+      await pg.evaluate("S.doa.m='q8w5HgV1o2mI3c4X9yZt0lR7aKdF6eB1nP2sQ3uJ4vA'; S.cloud={k:'SECRETKEY'}; save(); window.__dl=''; const _b=window.Blob; window.Blob=function(p,o){ window.__dl+=p.join(''); return new _b(p,o); }; location.hash='#settings'; 0")
+      await pg.wait_for_selector('#expBtn'); await pg.click('#expBtn'); await pg.wait_for_timeout(200)
+      dl=await pg.evaluate("window.__dl"); check(dl and 'q8w5HgV1' not in dl and 'SECRETKEY' not in dl, 'eksport JSON tidak mengandungi kunci Kiriman doa / sync')
       check(not errs, 'tiada ralat JS '+'; '.join(errs[:3]))
       await b.close()
   finally: srv.terminate()

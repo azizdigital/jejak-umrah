@@ -7,7 +7,7 @@
 
 const profIsKid = () => !!(S.family[S.me] && S.family[S.me].kid);
 function profName(){ return famName(S.me) || ''; }
-function profSet(i){ if(S.doa && S.doa.nm && S.family.some((f,k)=>k!==i && (f.n||'').trim()===S.doa.nm.trim())) S.doa.nm='';
+function profSet(i){ S.meName=((S.family[i]||{}).n||'').trim(); if(S.doa && S.doa.nm && S.family.some((f,k)=>k!==i && (f.n||'').trim()===S.doa.nm.trim())) S.doa.nm='';
   S.me=i; S.meSet=true; const f=S.family[i]||{}; S.kidView=!!f.kid; S.ckFor=undefined; if(S.ck2) S.ck2.open='';
   if(typeof ckApplyProfile==='function') ckApplyProfile(); save(); }
 
@@ -52,7 +52,7 @@ function profConfirm(i){ openSheet(`<div class="h2" style="margin-top:0">${T(L('
 document.addEventListener('click', e=>{ if(!e.target.closest) return; const q=s=>e.target.closest(s);
   if(q('[data-psadd]')){ profReadSetup(); S.family.push({n:'',g:'m',kid:true}); $('#profView').innerHTML=profSetupHtml(); return; }
   const pd=q('[data-psdel]'); if(pd){ profReadSetup(); S.family.splice(+pd.dataset.psdel,1); $('#profView').innerHTML=profSetupHtml(); return; }
-  if(q('[data-psgo]')){ profReadSetup(); if(!S.family.some(f=>f.n)) return toast(T(L('Isi sekurang-kurangnya satu nama','Enter at least one name'))); S.family=S.family.filter((f,i)=>f.n || i===0); save(); profClose(); profPrompt(true); const c=$('[data-profclose]'); if(c) c.remove(); return; }
+  if(q('[data-psgo]')){ profReadSetup(); if(!S.family.some(f=>f.n)) return toast(T(L('Isi sekurang-kurangnya satu nama','Enter at least one name'))); S.family=S.family.filter((f,i)=>f.n || i===0); save(); if(typeof syLowStamp==='function') syLowStamp('family'); profClose(); profPrompt(true); const c=$('[data-profclose]'); if(c) c.remove(); return; }
   if(q('[data-pssync]')){ profClose(); S.meSet=false; go('sync'); return; }
   const pk=q('[data-profpick]'); if(pk){ const i=+pk.dataset.profpick;
     if(S.meSet && i!==S.me){ profClose(); return profConfirm(i); }   // tukar profil: sahkan kali ke-2
@@ -90,12 +90,12 @@ const restNote = () => `<div class="restnote small">${ic('users',13)} ${T(L('Pap
 const amMineWrap = fn => function(){ if(!restricted()) return fn.apply(this, arguments); amInit(); amSyncDoaSalam(); const a=arguments, t=this;
   return masked({duit:myDuit(), salam:mySalam()}, ()=>fn.apply(t, a)); };
 amanahHomeCard = amMineWrap(amanahHomeCard);
-/* rekod baru: siapa yang masukkan */
-document.addEventListener('click', e=>{ if(!e.target.closest) return;
-  if(e.target.closest('#mSave')) setTimeout(()=>{ (S.money||[]).forEach(m=>{ if(m.by==null) m.by = S.me; }); save(); render(); }, 0);
-  if(e.target.closest('#dSave')) setTimeout(()=>{ (S.duit||[]).forEach(d=>{ if(d.by==null) d.by = S.me; }); save(); }, 0);
-  if(e.target.closest('#salAdd')) setTimeout(()=>{ (S.salam||[]).forEach(x=>{ if(x.src!=='doa' && x.by0==null) x.by0 = S.me; }); save(); }, 0);
-}, false);
+/* rekod baru: siapa yang masukkan — hanya rekod yang BARU dicipta oleh tekanan ini (bukan rekod lama / dari telefon lain) */
+window.addEventListener('click', e=>{ if(!e.target.closest) return;   // window + capture: sebelum pengendali lain (sesetengahnya capture di document)
+  const spec = e.target.closest('#mSave') ? ['money','by'] : e.target.closest('#dSave') ? ['duit','by'] : e.target.closest('#salAdd') ? ['salam','by0'] : null;
+  if(!spec) return; const [k,f]=spec, before=new Set(S[k]||[]);
+  setTimeout(()=>{ let ch=false; (S[k]||[]).forEach(x=>{ if(!before.has(x) && x[f]==null && x.src!=='doa'){ x[f]=S.me; ch=true; } }); if(ch){ save(); if(k==='money') render(); } }, 0);
+}, true);
 
 /* kad di Tetapan: ketua / lihat semua */
 function headCard(){ const h=headIdx();
@@ -117,3 +117,11 @@ document.addEventListener('click', e=>{ if(!e.target.closest) return; const q=s=
       <div class="row" style="gap:8px"><button class="btn" data-headyes="${i}">${T(L('Ya, tukar','Yes, change'))}</button><button class="btn ghost" data-profno="1">${T(L('Batal','Cancel'))}</button></div>`); return; }
   const hy=q('[data-headyes]'); if(hy){ S.head=+hy.dataset.headyes; save(); closeSheet(); toast(T(L('Ketua keluarga ditukar','Head of family changed'))); render(); return; }
 });
+
+/* keluarga berubah melalui sync (cth. telefon baru menerima keluarga penuh): kekalkan "siapa saya" ikut nama, bukan kedudukan */
+(function(){ const _m=syMerge; syMerge = function(R){ const n=_m(R);
+  if(S.meSet && S.meName){ const cur=((S.family[S.me]||{}).n||'').trim();
+    if(cur!==S.meName){ const k=S.family.findIndex(f=>(f.n||'').trim().toLowerCase()===S.meName.toLowerCase());
+      if(k>=0){ S.me=k; S.kidView=!!S.family[k].kid; } else { S.meSet=false; } save(); } }
+  return n; }; })();
+if(S.meSet && !S.meName && S.family[S.me] && S.family[S.me].n) S.meName=S.family[S.me].n.trim();

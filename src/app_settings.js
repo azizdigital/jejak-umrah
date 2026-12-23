@@ -50,9 +50,9 @@ VIEWS.settings = () => {
 document.addEventListener('click', e=>{
   const s=e.target.closest('[data-set]'); if(s){ const [k,v]=s.dataset.set.split('|'); S[k]=v; save(); applyPrefs(); if(k==='lang') $('#bnav').innerHTML=[['home','home'],['plan','cal'],['places','pin'],['check','check'],['kids','star'],['more','menu']].map(([a,i])=>`<a href="#${a}" data-go="${a}">${ic(i,21)}<span>${u(a)}</span></a>`).join(''); render(); return; }
   if(e.target.closest('#famAdd')){ S.family.push({n:'',g:'m',kid:false}); ckApplyProfile(); save(); render(); return; }
-  const fd=e.target.closest('[data-fdel]'); if(fd){ const i=+fd.dataset.fdel; S.family.splice(i,1); if(S.head!=null){ if(S.head===i) S.head=0; else if(S.head>i) S.head--; } if(S.relOv){ const o={}; Object.entries(S.relOv).forEach(([k,v])=>{ k=+k; if(k<i) o[k]=v; else if(k>i) o[k-1]=v; }); S.relOv=o; } if(S.me>i) S.me--; else if(S.me>=S.family.length) S.me=0; ckApplyProfile(); save(); render(); return; }
-  if(e.target.closest('#expBtn')){ const o=Object.assign({}, S, {wx:{}}); dl(`${APP_SLUG}-data-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify({app:APP_SLUG, v:1, data:o}, null, 1), 'application/json'); return; }
-  if(e.target.closest('#wipeBtn')){ if(confirm(T(L('Padam SEMUA data app dalam telefon ini? Tindakan ini tidak boleh dibatalkan.','Erase ALL app data on this phone? This cannot be undone.')))){ localStorage.removeItem(KEY); S=load(); ckApplyProfile(); S.tripId=groupKey(TRIP_KEY); legDefaults(); save(); go('home'); toast(T(L('Data dipadam','Data erased'))); } return; }
+  const fd=e.target.closest('[data-fdel]'); if(fd){ const i=+fd.dataset.fdel; S.family.splice(i,1); if(S.head!=null){ if(S.head===i) S.head=0; else if(S.head>i) S.head--; } if(S.relOv){ const o={}; Object.entries(S.relOv).forEach(([k,v])=>{ k=+k; if(k<i) o[k]=v; else if(k>i) o[k-1]=v; }); S.relOv=o; } if(S.me>i) S.me--; else if(S.me>=S.family.length) S.me=0; famShift(i); ckApplyProfile(); save(); render(); return; }
+  if(e.target.closest('#expBtn')){ const o=Object.assign({}, S, {wx:{}, cloud:{}, doaOld:[], doa:Object.assign({}, S.doa, {m:'', q:[]})}); dl(`${APP_SLUG}-data-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify({app:APP_SLUG, v:1, data:o}, null, 1), 'application/json'); return; }
+  if(e.target.closest('#wipeBtn')){ if(confirm(T(L('Padam SEMUA data app dalam telefon ini? Tindakan ini tidak boleh dibatalkan.','Erase ALL app data on this phone? This cannot be undone.')))){ localStorage.removeItem(KEY); S=load(); ckApplyProfile(); S.tripId=groupKey(TRIP_KEY); legDefaults(); if(typeof syResetMeta==='function') syResetMeta(false); save(); go('home'); toast(T(L('Data dipadam','Data erased'))); } return; }
   if(e.target.closest('#credBtn')){ const used=new Set(ZIARAH.map(z=>z.f).concat(Object.values(ATLAS).map(a=>a.img)));
     openSheet(`<div class="h2" style="margin-top:0">${T(L('Kredit foto','Photo credits'))}</div><div class="small credits">${(typeof FOTO_CREDIT!=='undefined'?FOTO_CREDIT:[]).filter(c=>used.has(c[0])).map(c=>`<div class="crd"><b>${esc(c[0])}</b> — ${esc(c[1])} · ${esc(c[2])} · ${c[4]?`<a href="${esc(c[4])}" target="_blank" rel="noopener">${esc(c[3])}</a>`:esc(c[3])}</div>`).join('')}</div>`); return; }
 });
@@ -66,6 +66,15 @@ document.addEventListener('change', e=>{ const t=e.target;
   if(t.matches('[data-frel]')){ const i=+t.dataset.frel; S.relOv=S.relOv||{}; if(t.value) S.relOv[i]=t.value; else delete S.relOv[i]; save(); render(); return; }
   if(t.id==='impF' && t.files[0]){ const rd=new FileReader(); rd.onload=()=>{ try{ const j=JSON.parse(rd.result); const d=j.data||j;
       if(j.app==='travelog-umrah-lists' || j.app==='jejak-umrah-lists'){ ckMerge(d); toast(T(L('Senarai keluarga digabungkan','Family list merged'))); }
-      else { if(!confirm(T(L('Ganti semua data dalam telefon ini dengan fail ini?','Replace all data on this phone with this file?')))) return; const keep=S.tripId; S=Object.assign(structuredClone(DEF), d); S.tripId=keep; save(); applyPrefs(); toast(T(L('Data diimport','Data imported'))); }
+      else { if(!confirm(T(L('Ganti semua data dalam telefon ini dengan fail ini?','Replace all data on this phone with this file?')))) return; const keep=S.tripId, kd=S.doa||{}, kc=S.cloud||{}; S=Object.assign(structuredClone(DEF), d); S.tripId=keep; if(!(S.doa&&S.doa.m) && kd.m) S.doa=Object.assign({}, S.doa, {m:kd.m, c:kd.c||''}); if(!(S.cloud&&S.cloud.k) && kc.k) S.cloud=kc; if(typeof syResetMeta==='function') syResetMeta(true); save(); applyPrefs(); toast(T(L('Data diimport','Data imported'))); }
       render(); }catch(x){ toast(T(L('Fail tidak sah','Invalid file'))); } }; rd.readAsText(t.files[0]); t.value=''; }
 });
+
+/* buang ahli ke-i: anjak semua rujukan ikut indeks (belanja, amanah, salam, tugasan, N/A, dokumen) */
+function famShift(i){ const sh=v=>{ v=+v; return v<i ? v : v>i ? v-1 : null; };
+  (S.money||[]).forEach(m=>{ if(m.who!=null) m.who=sh(m.who); if(m.by!=null) m.by=sh(m.by); });
+  (S.duit||[]).forEach(d=>{ if(d.by!=null) d.by=sh(d.by); });
+  (S.salam||[]).forEach(x=>{ if(x.by0!=null) x.by0=sh(x.by0); });
+  if(S.ckWho){ for(const k of Object.keys(S.ckWho)){ const v=sh(S.ckWho[k]); if(v==null) delete S.ckWho[k]; else S.ckWho[k]=v; } }
+  if(S.ckNa){ for(const k of Object.keys(S.ckNa)){ const v=S.ckNa[k]; if(v && v.p){ v.p=v.p.map(sh).filter(x=>x!=null); if(!v.p.length) delete S.ckNa[k]; } } }
+  (S.vtShift=S.vtShift||[]).push(i); }

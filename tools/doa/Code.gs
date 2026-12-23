@@ -78,9 +78,12 @@ function syncOp_(q, b) {
   }
   if (!owner) return { ok: 0, e: 'free' };
   if (owner !== b) return { ok: 0, e: 'closed' };
-  if (q.a === 'sget') {
-    var ver = +(P.getProperty('SYNC_VER') || 0);
-    return { ok: 1, ver: ver, at: P.getProperty('SYNC_AT') || '', d: ver ? syncRead_() : '' };
+  if (q.a === 'sget') {   // baca di bawah kunci yang sama dengan sput — tiada bacaan separuh tulis
+    var lg = LockService.getScriptLock(); lg.waitLock(25000);
+    try {
+      var ver = +(P.getProperty('SYNC_VER') || 0);
+      return { ok: 1, ver: ver, at: P.getProperty('SYNC_AT') || '', d: ver ? syncRead_() : '' };
+    } finally { lg.releaseLock(); }
   }
   if (q.a === 'sput') {
     var d = String(q.d || '');

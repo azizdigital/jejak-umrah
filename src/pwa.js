@@ -91,7 +91,7 @@ function pwaShowUpdate(){
 }
 function pwaApplyUpdate(){
   const w=PWA.reg && PWA.reg.waiting;
-  if(w){ pwaBar('⏳ '+PL('Mengemas kini…','Updating…')); w.postMessage('SKIP_WAITING'); }
+  PWA.manual=true; if(w){ pwaBar('⏳ '+PL('Mengemas kini…','Updating…')); w.postMessage('SKIP_WAITING'); }
   else location.reload();
 }
 async function pwaCheckUpdate(manual){
@@ -124,7 +124,7 @@ async function pwaHardRefresh(){
   pwaBar('⏳ '+PL('Memuat semula versi terkini…','Reloading the latest version…'));
   // selamat offline: minta SW baru dulu; buang cache lama hanya jika versi baru berjaya dimuat
   if(!navigator.onLine){ return; }
-  try{ if(PWA.reg){ await PWA.reg.update(); const w=PWA.reg.waiting||PWA.reg.installing; if(w){ w.postMessage&&w.postMessage('SKIP_WAITING'); return; } } }catch(e){ return; }
+  try{ if(PWA.reg){ await PWA.reg.update(); const w=PWA.reg.waiting||PWA.reg.installing; if(w){ PWA.manual=true; w.postMessage&&w.postMessage('SKIP_WAITING'); return; } } }catch(e){ return; }
   try{ const r=await fetch('index.html',{cache:'reload'}); if(!r.ok) return; }catch(e){ return; }
   for(const k of await caches.keys()) if(k.startsWith('ju-core')) await caches.delete(k);
   location.reload();
@@ -193,7 +193,7 @@ if(PWA.on){
       if(PWA.reg.waiting && navigator.serviceWorker.controller) pwaShowUpdate();
       PWA.reg.addEventListener('updatefound',()=>{ const nw=PWA.reg.installing; nw && nw.addEventListener('statechange',()=>{ if(nw.state==='installed' && navigator.serviceWorker.controller) pwaShowUpdate(); }); });
       let reloaded=false; const hadCtl=!!navigator.serviceWorker.controller;
-      navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(reloaded || !hadCtl) return; reloaded=true; location.reload(); });
+      navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(reloaded || !hadCtl) return; reloaded=true; pwaReloadWhenIdle(); });
       // muat turun automatik hanya bila app dibuka sebagai app yang dipasang
       if(pwaAutoOK()){ const st=await pwaStatus(); if(st && st.need.length) pwaDownload(); }
       // semak versi baru setiap kali app dibuka semula
@@ -202,3 +202,11 @@ if(PWA.on){
     }catch(e){ console.warn('SW', e); }
   });
 }
+
+/* versi baru aktif: muat semula hanya bila selamat — bukan semasa menaip, sheet terbuka, dokumen dibuka atau sync berjalan */
+function pwaIdle(){ const a=document.activeElement; return !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && !document.querySelector('#modal.on, #profView, #salView')
+  && !(typeof VT!=='undefined' && VT.key) && !(typeof CL!=='undefined' && CL.busy) && !(typeof SCAN!=='undefined' && SCAN && SCAN.busy); }
+function pwaReloadWhenIdle(){ if(PWA.manual){ location.reload(); return; }
+  const go=()=>{ if(document.visibilityState==='hidden' || pwaIdle()){ location.reload(); return true; } return false; };
+  if(go()) return; const t=setInterval(()=>{ if(go()) clearInterval(t); }, 4000);
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') location.reload(); }); }
