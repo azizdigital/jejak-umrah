@@ -79,7 +79,7 @@ function syMerge(R){ const L0=syFlat(S), Rm=R.mt||{}, Rs=R.state||{}, n={got:0, 
   for(const k of Object.keys(DEF)) if(S[k]==null) S[k]=structuredClone(DEF[k]);
   // susun semula senarai yang ada masa (belanja, tempat jumpa…)
   for(const t of touched){ const k=t.slice(2), v=S[k]; if(Array.isArray(v) && v.length && v.every(x=>x && x.at)) v.sort((a,b)=>String(a.at).localeCompare(String(b.at))); }
-  save(); SY_PREV=syFlat(S); sySave(); return n; }
+  SY_PREV=syFlat(S); save(); SY_PREV=syFlat(S); sySave(); return n; }
 
 /* ---------- dokumen dalam fail sync ---------- */
 async function syVaultPack(){ if(!VT.key || !VT.idx) return null; const docs=VT.idx.docs.map(d=>Object.assign({}, d, {whoName: d.who===VT_SHARED?'':famName(+d.who)}));

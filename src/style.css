@@ -1108,3 +1108,5 @@ div.scface{display:block;margin-top:4px}
 .profrow{display:flex;gap:6px;align-items:center}.profrow input[data-psn]{flex:1;min-width:0;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--tx)}
 .profrow select{font:inherit;padding:9px 6px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--tx)}
 .profsetup .profrow{width:100%}.profrow input[data-psn]{flex:1 1 0;width:0}.profrow select{flex:0 0 auto;width:auto}
+.cl-ti{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--muted) 14%,transparent);color:var(--muted)}.cl-ti.on{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green)}
+.cl-ti.off{background:var(--line);color:var(--tx)}

@@ -1,0 +1,112 @@
+/* ============ SYNC ONLINE KELUARGA (v3.9) ============
+   Satu keluarga sahaja (pemilik Apps Script Kiriman doa). Ketua menekan "Hidupkan sync online" sekali → pelayan
+   menuntut peti; keluarga lain ditolak ('closed') dan tidak nampak apa-apa.
+   Kunci keluarga ck: S.cloud.k (disync), atau diterbitkan dari rahsia Kiriman doa S.doa.m yang sudah dikongsi
+   melalui Sync peranti — jadi telefon isteri & anak bersambung sendiri tanpa langkah tambahan.
+     r   = HKDF(ck,'cloud-read')  → dihantar ke pelayan (peti = H(r))
+     enc = HKDF(ck,'cloud-enc')   → AES-GCM, tidak pernah keluar dari telefon
+   Data: sama seperti fail .jejak (semua kecuali tetapan peranti), TANPA Simpanan dokumen. */
+const CL = { busy:false, again:false, timer:0, key:null, keyOf:'', merging:false, delay:6000, iv:90000 };
+SY.cloud = SY.cloud || {};
+async function clKey(){ const k0=S.cloud && S.cloud.k, src = k0 ? 'k:'+k0 : (S.doa && S.doa.m ? 'd:'+S.doa.m : ''); if(!src) return null;
+  if(CL.keyOf===src) return CL.key;
+  const ck = k0 || doaB64(await doaHkdf(S.doa.m, 'cloud'));
+  CL.key = { ck, r: doaB64(await doaHkdf(ck, 'cloud-read')), enc: await doaAesKey(await doaHkdf(ck, 'cloud-enc')) }; CL.keyOf=src; return CL.key; }
+const clIsLocal = p => syIsLocal(p.split(SEP));
+function clPack(){ syncTrack(); const st=syFlat(S), state={}, mt={};
+  for(const p in st) if(!clIsLocal(p)) state[p]=st[p];
+  for(const p in SY.mt) if(!clIsLocal(p)) mt[p]=SY.mt[p];
+  return {v:1, dev:SY.dev, name:syDevName(), at:new Date().toISOString(), state, mt}; }
+async function clGz(u8, de){ const cs = de ? new DecompressionStream('gzip') : new CompressionStream('gzip');
+  return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(cs)).arrayBuffer()); }
+async function clSeal(K, obj){ let u=DOA_ENC.encode(JSON.stringify(obj)), z='p';
+  if(typeof CompressionStream==='function'){ try{ u=await clGz(u); z='g'; }catch(e){} }
+  const iv=crypto.getRandomValues(new Uint8Array(12)), ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv, additionalData:DOA_ENC.encode('jejak-cloud/'+z)}, K.enc, u));
+  const o=new Uint8Array(12+ct.length); o.set(iv); o.set(ct,12); return z+vtB64(o); }
+async function clOpen(K, d){ const z=d[0], u=vtUnb64(d.slice(1)); let p;
+  try{ p=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM', iv:u.slice(0,12), additionalData:DOA_ENC.encode('jejak-cloud/'+z)}, K.enc, u.slice(12))); }catch(e){ throw new Error('key'); }
+  if(z==='g') p=await clGz(p, true); return JSON.parse(DOA_DEC.decode(p)); }
+/* ada apa-apa di telefon ini yang belum ada di pelayan? (perubahan lebih baru, atau item yang pelayan tiada) */
+function clNeedPush(R){ const Rs=R?R.state:{}, Rm=R?R.mt:{}, st=syFlat(S);
+  for(const p in st) if(!clIsLocal(p) && !(p in Rs) && st[p]!==SY_DEFFLAT[p]) return true;
+  for(const p in SY.mt) if(!clIsLocal(p) && (SY.mt[p]||0)>(Rm[p]||0)) return true;
+  return false; }
+const clOk = () => SY.cloud.st==='ok' || (SY.cloud.st==='err' && SY.cloud.was);
+async function clSync(why){
+  if(!DOA_API) return; if(CL.busy){ CL.again=true; return; }
+  const c=SY.cloud, quiet = why!=='manual' && why!=='claim';
+  if(quiet && c.st==='closed' && why!=='boot') return;                            // keluarga lain: jangan ganggu pelayan
+  if(quiet && c.st==='closed' && Date.now()-(c.tried||0)<12*3600e3) return;
+  if(quiet && c.st==='free' && why!=='boot') return;
+  if(!navigator.onLine){ if(!quiet) toast(T(L('Tiada internet','No internet'))); return; }
+  const K=await clKey(); if(!K) return;
+  CL.busy=true; clPaint(); let changed=false, got=0;
+  try{
+    for(let tries=0; tries<3; tries++){
+      const g=await doaPost(DOA_API, {a:'sget', r:K.r}, 30000); let R=null;
+      if(g.d){ R=await clOpen(K, g.d); CL.merging=true; try{ const n=syMerge(R); got=n.got+n.del; if(got) changed=true; } finally{ CL.merging=false; } }
+      if(!clNeedPush(R)){ c.ver=g.ver; break; }
+      try{ const p=await doaPost(DOA_API, {a:'sput', r:K.r, base:g.ver, d:await clSeal(K, clPack())}, 60000); c.ver=p.ver; break; }
+      catch(e){ if(e.message!=='stale' || tries===2) throw e; } }
+    if(!(S.cloud && S.cloud.k)){ CL.merging=true; S.cloud=Object.assign({}, S.cloud, {k:K.ck}); save(); CL.merging=false; }
+    Object.assign(c, {st:'ok', was:true, at:new Date().toISOString(), err:''});
+    if(why==='manual') toast(got ? T(L(`Sync siap · ${got} perubahan diterima`,`Synced · ${got} change(s) received`)) : T(L('Sync siap · semua terkini','Synced · all up to date')));
+  }catch(e){ const m=String(e && e.message || e);
+    if(m==='free' || m==='closed'){ c.st=m; c.tried=Date.now(); } else { c.st='err'; c.err=m; if(!quiet) toast(T(L('Sync online gagal — cuba lagi nanti','Online sync failed — try again later'))); } }
+  finally{ CL.busy=false; sySave(); if(changed) clRender(); else clPaint();
+    if(CL.again){ CL.again=false; clSchedule(1500); } } }
+function clSchedule(ms){ clearTimeout(CL.timer); CL.pend=true; CL.timer=setTimeout(()=>{ CL.pend=false; clSync('edit'); }, ms==null?CL.delay:ms); }
+/* data baru diterima: lukis semula, tetapi jangan ganggu orang yang sedang menaip / sheet terbuka */
+function clRender(){ const a=document.activeElement, typing=a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type!=='checkbox' && a.type!=='radio';
+  if(typing || document.querySelector('#modal.on') || document.querySelector('#profView')){ CL.pending=true; return; } CL.pending=false; render(); }
+document.addEventListener('focusout', ()=>{ if(CL.pending) setTimeout(()=>{ if(CL.pending) clRender(); }, 300); });
+/* semak sama ada pelayan masih terbuka (untuk butang Hidupkan pada telefon ketua) */
+async function clProbe(){ if(!DOA_API || CL.busy || SY.cloud.st) return; const K=await clKey();
+  const r = K ? K.r : doaB64(crypto.getRandomValues(new Uint8Array(32)));
+  try{ await doaPost(DOA_API, {a:'sget', r}, 20000); SY.cloud.st='ok'; SY.cloud.was=true; sySave(); clSync('boot'); }
+  catch(e){ const m=String(e.message); if(m==='free'||m==='closed'){ SY.cloud.st=m; SY.cloud.tried=Date.now(); sySave(); } else if(m==='op'){ SY.cloud.st='err'; SY.cloud.err='op'; sySave(); } }
+  clPaint(); }
+async function clClaim(){ if(!(S.cloud && S.cloud.k) && !(S.doa && S.doa.m)){ S.cloud={k:doaB64(crypto.getRandomValues(new Uint8Array(32)))}; save(); }
+  const K=await clKey();
+  try{ await doaPost(DOA_API, {a:'sclaim', r:K.r}, 30000); }
+  catch(e){ const m=String(e.message); if(m==='closed'){ SY.cloud.st='closed'; sySave(); toast(T(L('Sync online ini milik keluarga lain','This online sync belongs to another family'))); render(); return; }
+    toast(T(L('Tidak dapat sambung — semak internet','Could not connect — check internet'))); return; }
+  SY.cloud.st='ok'; SY.cloud.was=true; sySave(); await clSync('claim'); toast(T(L('Sync online dihidupkan','Online sync turned on'))); render(); }
+
+/* ---------- kad dalam Sync peranti ---------- */
+function clCard(){ const c=SY.cloud;
+  if(!DOA_API) return '';
+  if(clOk()) return `<div class="card clcard" id="clCard">
+     <div class="row" style="gap:10px;align-items:center"><span class="ti cl-ti ${c.st==='ok'?'on':'off'}">${ic('wifi',20)}</span><div style="flex:1"><b>${T(L('Sync online keluarga','Family online sync'))}</b>
+       <div class="small muted" id="clStat">${clStatTxt()}</div></div></div>
+     <button class="btn block" id="clNow" style="margin-top:10px" ${CL.busy?'disabled':''}>${ic('refresh',16)} ${CL.busy?T(L('Sedang sync…','Syncing…')):T(L('Sync sekarang','Sync now'))}</button>
+     <div class="small muted" style="margin-top:8px">${T(L('Sync sendiri bila app dibuka dan selepas ada perubahan (perlu internet). Semua telefon keluarga bersambung sendiri.','Syncs automatically when the app opens and after changes (needs internet). All family phones connect on their own.'))}</div>
+     <div class="small muted vtnote" style="margin-top:6px">${ic('lock',13)} <span>${T(L('Disulitkan di telefon sebelum dihantar. Simpanan dokumen <b>tidak</b> disync online — guna <b>Hantar ke peranti lain</b> di bawah.','Encrypted on the phone before sending. Documents are <b>not</b> synced online — use <b>Send to another device</b> below.'))}</span></div></div>`;
+  if(c.st==='err' && c.err==='op' && isHead()) return `<div class="card clcard" id="clCard"><b>${T(L('Sync online keluarga','Family online sync'))}</b>
+     <div class="small muted" style="margin-top:4px">${T(L('Apps Script Kiriman doa masih versi lama. Tampal Code.gs baharu, kemudian Deploy › Manage deployments › Edit › Version: New version › Deploy. Buka semula skrin ini.','The Kiriman doa Apps Script is still the old version. Paste the new Code.gs, then Deploy › Manage deployments › Edit › Version: New version › Deploy. Reopen this screen.'))}</div>
+     <button class="btn ghost block sm" id="clRetry" style="margin-top:8px">${ic('refresh',15)} ${T(L('Cuba lagi','Try again'))}</button></div>`;
+  if(c.st==='free' && isHead()) return `<div class="card clcard" id="clCard"><div class="row" style="gap:10px;align-items:center"><span class="ti cl-ti off">${ic('wifi',20)}</span><div style="flex:1"><b>${T(L('Sync online keluarga','Family online sync'))}</b>
+     <div class="small muted">${T(L('Semua telefon keluarga sync sendiri melalui internet — tak perlu AirDrop lagi. Dokumen kekal manual.','All family phones sync on their own over the internet — no more AirDrop. Documents stay manual.'))}</div></div></div>
+     <button class="btn block" id="clOn" style="margin-top:10px">${ic('wifi',16)} ${T(L('Hidupkan sync online','Turn on online sync'))}</button>
+     ${!(S.doa && S.doa.m) && !(S.cloud && S.cloud.k) ? `<div class="small muted" style="margin-top:6px">${T(L('Selepas hidupkan, hantar sekali fail sync ke telefon isteri & anak (butang di bawah). Lepas itu semuanya auto.','After turning on, send one sync file to your family\'s phones (button below). After that it is automatic.'))}</div>`:''}</div>`;
+  return ''; }
+function clStatTxt(){ const c=SY.cloud;
+  if(CL.busy) return T(L('Sedang sync…','Syncing…'));
+  if(c.st==='err') return `${T(L('Tiada sambungan · terakhir berjaya','Offline · last success'))} ${esc(syAgo(c.at))}`;
+  return `${T(L('Bersambung · terakhir sync','Connected · last sync'))} ${esc(syAgo(c.at))}`; }
+function clPaint(){ if(/^#sync/.test(location.hash) && !!clCard() !== !!document.getElementById('clCard') && !document.querySelector('#modal.on')){ render(); return; }
+  const s=document.getElementById('clStat'), b=document.getElementById('clNow');
+  if(s) s.textContent=clStatTxt().replace(/<[^>]+>/g,''); if(b){ b.disabled=CL.busy; b.innerHTML=`${ic('refresh',16)} ${CL.busy?T(L('Sedang sync…','Syncing…')):T(L('Sync sekarang','Sync now'))}`; } }
+(function(){ const _v=VIEWS.sync; VIEWS.sync = (r) => { if(!SY.cloud.st) setTimeout(clProbe, 50); let h=_v(r); if(clOk()) h=h.replace(T(L('melalui AirDrop / WhatsApp · tanpa pelayan','via AirDrop / WhatsApp · no server')), T(L('online (auto) · AirDrop / WhatsApp untuk dokumen','online (auto) · AirDrop / WhatsApp for documents'))); const i=h.indexOf('<div class="card">'); const c=clCard();
+  return i<0 ? c+h : h.slice(0,i)+c+(c?sec(T(L('Manual (AirDrop / fail)','Manual (AirDrop / file)'))):'')+h.slice(i); }; })();
+document.addEventListener('click', e=>{ if(!e.target.closest) return;
+  if(e.target.closest('#clNow')){ clSync('manual'); return; }
+  if(e.target.closest('#clRetry')){ SY.cloud={}; sySave(); clProbe(); return; }
+  const on=e.target.closest('#clOn'); if(on){ on.disabled=true; on.textContent=T(L('Menyambung…','Connecting…')); clClaim(); return; } });
+
+/* ---------- bila sync ---------- */
+(function(){ const _save=save; save = function(){ _save.apply(this, arguments); if(SY_USER && !CL.merging && clOk()) clSchedule(); }; })();
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') clSync('show'); });
+window.addEventListener('online', ()=>clSync('online'));
+setInterval(()=>{ if(document.visibilityState==='visible' && clOk()) clSync('tick'); }, CL.iv);
+setTimeout(()=>clSync('boot'), 1200);

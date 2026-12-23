@@ -57,3 +57,12 @@ Lagi › Sync peranti. Manual melalui AirDrop / WhatsApp / Files — tiada pelay
 
 ## Imbas dokumen — isi auto (v3.3)
 Simpanan dokumen › Imbas dokumen / Pilih banyak gambar. Setiap gambar: potong tepi kad auto (latar rata), OCR, kenal jenis (IC depan/belakang, pasport/visa MRZ, surat beranak, pengangkatan, nikah, vaksin, insurans, tiket), keluarkan butiran (nama, no. IC, alamat, tarikh/negeri lahir dari no. IC, jantina, ibu bapa, no. daftar, tarikh luput…), gambar wajah (IC & pasport), padan pemilik (no. IC → nama → profil kosong ikut jantina/umur). Senarai semakan sebelum simpan. Profil keluarga diisi jika kosong; jika bercanggah, ditanya. Borang sunting ada "Isi auto dari gambar". Cip MyKad/pasport tidak boleh dibaca oleh app web di iPhone.
+
+## Sync online keluarga (v3.9)
+
+- Untuk **satu keluarga sahaja** (pemilik Apps Script Kiriman doa). Ketua keluarga: Lagi › Sync peranti › **Hidupkan sync online** (sekali).
+  Pelayan menuntut peti itu; keluarga lain ditolak dan tidak nampak butang. Buka semula: Apps Script › Project Settings › Script properties › padam `SYNC_BOX`.
+- Kunci keluarga diterbitkan dari rahsia Kiriman doa (sudah dikongsi melalui Sync peranti) atau `S.cloud.k` — telefon isteri & anak bersambung sendiri.
+- Sync auto: bila app dibuka / kembali ke depan, ~6 s selepas perubahan, setiap 90 s, bila internet kembali. Butang **Sync sekarang**.
+- Data disulitkan (AES-GCM, gzip) di telefon. Pelayan simpan teks tersulit dalam helaian `sync`. Simpanan dokumen **tidak** disync online.
+- Pasang: tampal `tools/doa/Code.gs` (v2) ke projek Apps Script yang sama › Deploy › Manage deployments › Edit › Version: New version › Deploy (URL kekal).

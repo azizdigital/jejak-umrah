@@ -40,6 +40,7 @@
     "app_doa.js",
     "app_amanah.js",
     "app_profile.js",
+    "app_cloud.js",
     "trip_load.js",
     "pwa.js"
   ]
