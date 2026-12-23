@@ -6,7 +6,7 @@
 
 const SY_KEY = LSP+'sync', SY_MAGIC = 'JEJAKSYNC1';
 /* data milik peranti sahaja — tidak dihantar */
-const SY_LOCAL = ['meSet','meName','doa.nm','ck2','ckFor','vtUi','relOv','lang','theme','me','kidView','seen','wx','remind','sound','tripId','vaultExp','ckWhoF','doa.tab','doa.q','doa.at','vtShift','til.tab','til.remote'];
+const SY_LOCAL = ['meSet','meName','doa.nm','ck2','ckFor','vtUi','relOv','lang','theme','me','kidView','seen','wx','remind','sound','tripId','vaultExp','ckWhoF','doa.tab','doa.q','doa.at','vtShift','vtMap','til.tab','til.remote'];
 const SY_POS = [];   // (dahulu: family ikut kedudukan — kini satu unit, lihat SY_ATOM)
 const SY_ATOM = ['family'];   // satu unit: indeks ahli digunakan di merata tempat, jadi gabung/padam ikut kedudukan tidak selamat
 const syDeep = segs => segs[0]==='o:til' && segs[1]==='o:p' ? 4 : 3;   // progres tilawah setiap orang: log digabung ikut item
@@ -34,6 +34,8 @@ function syFlat(src){ const out={};
     if(segs.length) out[segs.join(SEP)]=JSON.stringify(v===undefined?null:v); };
   for(const k of Object.keys(src)) if(!k.startsWith('_')) walk(src[k], ['o:'+k], 1);
   return out; }
+/* id ahli dibuat awal (boleh diramal, sama di semua telefon) — elak perubahan "id baru" semasa paparan yang mencetuskan sync */
+(S.family||[]).forEach((f,i)=>{ if(f && !f.id){ let n=i, id; do{ id='p'+n++; }while(S.family.some(g=>g&&g.id===id)); f.id=id; } });
 /* v3.10: pindahkan rekod masa ke bentuk baharu (family satu unit, log tilawah ikut item) */
 if((SY.v||0)<2){ const mt=SY.mt; let fm=0;
   for(const k of Object.keys(mt)){ const sg=k.split(SEP);
@@ -85,7 +87,57 @@ function syResetMeta(low){ SY.mt={}; SY.last={}; SY.cloud={}; if(low){ const f=s
 /* data yang ditaip sebelum sync pertama (cth. skrin keluarga baru): beri masa rendah supaya data keluarga sebenar menang */
 function syLowStamp(top){ const pre='o:'+top; SY_PREV=syFlat(S); for(const p in SY_PREV) if(p===pre || p.startsWith(pre+SEP)) SY.mt[p]=-1;   // -1: kalah kepada apa sahaja dari peranti lain (walaupun tanpa masa)
   for(const p in SY.mt) if((p===pre || p.startsWith(pre+SEP)) && !(p in SY_PREV)) delete SY.mt[p]; sySave(); }
-function syMerge(R0){ const R=syNormalize(R0), L0=syFlat(S), Rm=R.mt||{}, Rs=R.state||{}, n={got:0, del:0, box:false};
+/* ---------- keluarga dari telefon berbeza: gabung IKUT NAMA, bukan kedudukan ----------
+   Setiap telefon mungkin menyusun keluarga berbeza (cth. isteri letak nama sendiri dahulu). Rekod merujuk ahli ikut indeks
+   (belanja.who, amanah.by, salam.by0, tugasan, N/A, ketua, dokumen) — jadi sebelum gabung, kedua-dua belah dipetakan ke satu
+   senarai bersama: susunan pihak yang menang (lebih baru), ditambah nama yang hanya ada di pihak lain. Progres tilawah
+   orang yang sama (id berbeza) disatukan di bawah id yang menang. */
+const syNm = f => ((f && f.n) || '').trim().toLowerCase();
+function syMapRec(o, map){ const m=v=>{ if(v==null || v==='') return v; const r=map[+v]; return r==null ? v : r; };
+  if(o && typeof o==='object'){ if('who' in o) o.who=m(o.who); if('by' in o) o.by=m(o.by); if('by0' in o) o.by0=m(o.by0); if(o.p && Array.isArray(o.p)) o.p=o.p.map(m); } return o; }
+function syFamUnion(R){ const FK='o:family', Rs=R.state, Rm=R.mt; if(!Rs[FK]) return;
+  let RF; try{ RF=JSON.parse(Rs[FK]); }catch(e){ return; } if(!Array.isArray(RF)) return;
+  const LF=S.family||[], rt=Rm[FK]||0, lt=SY.mt[FK]||0, defF=SY_DEFFLAT[FK];
+  const lDef=JSON.stringify(LF)===defF, rDef=JSON.stringify(RF)===defF;
+  let rWins = rt>lt || (rt===lt && lDef && !rDef);
+  // susunan: utamakan senarai yang meletakkan ketua keluarga di atas (biasanya telefon ketua) — lebih mudah difahami semua
+  const hd = A => { const h=(S.headName||'').trim().toLowerCase(); if(h) return h; const f=A.find(x=>x && !x.kid && x.g==='m') || A.find(x=>x && !x.kid); return syNm(f); };
+  if(!lDef && !rDef){ const lF=syNm(LF[0])===hd(LF) && !!hd(LF), rF=syNm(RF[0])===hd(RF) && !!hd(RF); if(lF!==rF) rWins=rF; }
+  const W=rWins?RF:LF, X=rWins?LF:RF, res=W.map(f=>Object.assign({}, f));
+  X.forEach((f,i)=>{ const n=syNm(f); if(n){ if(res.some(g=>syNm(g)===n)) return;
+      if(res[i] && !syNm(res[i])){ res[i]=Object.assign({}, f); return; }   // tempat kosong (nama belum diisi) pada kedudukan sama
+      if(res[i] && W[i] && !X.some(g=>syNm(g)===syNm(W[i])) && !!res[i].kid===!!f.kid) return;   // nama ditukar (orang sama, kedudukan sama): kekalkan versi yang menang
+      res.push(Object.assign({}, f)); } });
+  const mapOf = A => A.map((f,i)=>{ const n=syNm(f); if(n){ const k=res.findIndex(g=>syNm(g)===n); return k<0 ? (i<res.length ? i : null) : k; } return i<res.length ? i : null; });
+  const mL=mapOf(LF), mR=mapOf(RF), idL=mL.every((v,i)=>v===i), idR=mR.every((v,i)=>v===i);
+  const names = A => A.map(syNm).join('|');
+  if(idL && idR && names(res)===names(LF) && names(res)===names(RF)) return;   // orang & susunan sama: gabung biasa (terbaru menang)
+  // tilawah: orang yang sama dengan id berbeza → satukan di bawah id dalam senarai bersama
+  const idRen = (A, map) => { const ren={}; A.forEach((f,i)=>{ const k=map[i]; if(k!=null && f && f.id && res[k] && res[k].id && res[k].id!==f.id) ren[f.id]=res[k].id; }); return ren; };
+  const renL=idRen(LF, mL), renR=idRen(RF, mR);
+  // pihak tempatan
+  const before=syFlat(S);
+  if(!idL){ (S.money||[]).forEach(x=>syMapRec(x, mL)); (S.duit||[]).forEach(x=>syMapRec(x, mL)); (S.salam||[]).forEach(x=>syMapRec(x, mL));
+    if(S.ckWho) for(const k in S.ckWho){ const v=mL[+S.ckWho[k]]; if(v!=null) S.ckWho[k]=v; }
+    if(S.ckNa) for(const k in S.ckNa){ const v=S.ckNa[k]; if(v && v.p) syMapRec(v, mL); }
+    if(S.head!=null && mL[+S.head]!=null) S.head=mL[+S.head]; if(S.me!=null && mL[+S.me]!=null) S.me=mL[+S.me];
+    (S.vtMap=S.vtMap||[]).push(mL); }
+  const P=(S.til&&S.til.p)||{}; for(const [a,b] of Object.entries(renL)){ if(!P[a]) continue;
+    if(!P[b]) P[b]=P[a]; else { const x=P[a], y=P[b]; y.log=[...(y.log||[]), ...(x.log||[]).filter(e=>!(y.log||[]).some(z=>JSON.stringify(z)===JSON.stringify(e)))]; y.pos=Math.max(y.pos||0, x.pos||0); y.kh=[...(y.kh||[]), ...(x.kh||[])]; }
+    delete P[a]; }
+  S.family=res.map(f=>Object.assign({}, f));
+  const after=syFlat(S), t=Date.now(); for(const p of new Set([...Object.keys(before), ...Object.keys(after)])) if(before[p]!==after[p]) SY.mt[p]=Math.max(t, (SY.mt[p]||0)+1);
+  if(JSON.stringify(res)!==JSON.stringify(RF)) SY.mt[FK]=Math.max(t, rt+1, lt+1);   // telefon lain perlu senarai bersama ini
+  // pihak luar (dalam R)
+  for(const k of Object.keys(Rs)){ const sg=k.split(SEP), top=sg[0];
+    if(!idR && (top==='o:money' || top==='o:duit' || top==='o:salam') && sg.length===2){ try{ Rs[k]=JSON.stringify(syMapRec(JSON.parse(Rs[k]), mR)); }catch(e){} }
+    else if(!idR && top==='o:ckWho' && sg.length===2){ const v=mR[+JSON.parse(Rs[k])]; if(v!=null) Rs[k]=JSON.stringify(v); }
+    else if(!idR && top==='o:ckNa' && sg.length===2){ try{ Rs[k]=JSON.stringify(syMapRec(JSON.parse(Rs[k]), mR)); }catch(e){} }
+    else if(!idR && k==='o:head'){ const v=mR[+JSON.parse(Rs[k])]; if(v!=null) Rs[k]=JSON.stringify(v); }
+    else if(top==='o:til' && sg[1]==='o:p' && sg[2] && renR[sg[2].slice(2)]){ const nk=[sg[0], sg[1], 'o:'+renR[sg[2].slice(2)], ...sg.slice(3)].join(SEP);
+      if(!(nk in Rs)) Rs[nk]=Rs[k]; if(Rm[k]) Rm[nk]=Math.max(Rm[nk]||0, Rm[k]); delete Rs[k]; delete Rm[k]; } }
+  Rs[FK]=JSON.stringify(res); Rm[FK]=SY.mt[FK]||0; }
+function syMerge(R0){ const R=syNormalize(R0); syFamUnion(R); const L0=syFlat(S), Rm=R.mt||{}, Rs=R.state||{}, n={got:0, del:0, box:false};
   const paths=new Set([...Object.keys(L0), ...Object.keys(Rs), ...Object.keys(Rm)]);
   const doaM=['o:doa','o:m'].join(SEP), doaC=['o:doa','o:c'].join(SEP);
   // peti Kiriman doa: satu unit (kunci + tarikh cipta). Kalau berbeza: kekalkan yang dicipta dahulu (jika kedua-dua tarikh diketahui),

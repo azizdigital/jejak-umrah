@@ -56,6 +56,7 @@ async function vtChangePin(oldPin, newPin){ const m=await vtGet('meta'); const p
   m.salt=salt; m.iter=VT_ITER; m.wrap=await vtSeal(nk, raw, 'jejak-vault/master'); raw.fill(0); await vtPut('meta', m); }
 async function vtSaveIdx(){ await vtPut('idx', await vtSeal(VT.key, vtEncTxt.encode(JSON.stringify(VT.idx)), 'jejak-vault/idx')); vtExpSummary(); }
 async function vtLoadIdx(){ const b=await vtGet('idx'); VT.idx = b ? JSON.parse(vtDecTxt.decode(await vtOpen(VT.key, b, 'jejak-vault/idx'))) : {docs:[]}; if(!VT.idx.docs) VT.idx.docs=[];
+  if(S.vtMap && S.vtMap.length){ for(const mp of S.vtMap) VT.idx.docs.forEach(d=>{ if(d.who===VT_SHARED || d.who==null) return; const v=mp[+d.who]; if(v!=null) d.who=String(v); }); S.vtMap=[]; await vtSaveIdx(); }
   if(S.vtShift && S.vtShift.length){ for(const i of S.vtShift) VT.idx.docs.forEach(d=>{ if(d.who===VT_SHARED || d.who==null) return; const w=+d.who; if(w>i) d.who=String(w-1); else if(w===i) d.who=VT_SHARED; }); S.vtShift=[]; await vtSaveIdx(); }
   vtExpSummary(); }
 async function vtPutBlob(bytes){ const id='p'+Array.from(vtRand(9)).map(x=>x.toString(16).padStart(2,'0')).join(''); await vtPut('b:'+id, await vtSeal(VT.key, bytes, 'jejak-vault/b:'+id)); return id; }

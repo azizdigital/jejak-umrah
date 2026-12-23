@@ -58,7 +58,7 @@ document.addEventListener('click', e=>{
 });
 document.addEventListener('change', e=>{ const t=e.target;
   if(t.id==='sndOn'){ S.sound=t.checked; save(); if(S.sound && typeof snd==='function') snd('ok'); return; }
-  if(t.matches('[data-fn]')){ S.family[+t.dataset.fn].n=t.value.trim(); save(); return; }
+  if(t.matches('[data-fn]')){ const f=S.family[+t.dataset.fn], old=(f.n||'').trim(); f.n=t.value.trim(); if(S.headName && old && old.toLowerCase()===S.headName.trim().toLowerCase()) S.headName=f.n; if(S.meName && old && old.toLowerCase()===S.meName.trim().toLowerCase()) S.meName=f.n; save(); return; }
   if(t.matches('[data-fp]')){ S.family[+t.dataset.fp].tel=t.value.replace(/[^\d+]/g,''); save(); return; }
   if(t.matches('[data-fg]')){ S.family[+t.dataset.fg].g=t.value; ckApplyProfile(); save(); render(); return; }
   if(t.matches('[data-fk]')){ S.family[+t.dataset.fk].kid=t.checked; ckApplyProfile(); save(); render(); return; }

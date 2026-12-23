@@ -123,8 +123,9 @@ function doaJoinView(){ return `${hdr(T(L('Sambung peti doa keluarga','Join the 
     <div class="row" style="gap:8px;margin-top:6px"><input id="doaPaste" placeholder="jejakdoa1.…" style="flex:1"><button class="btn sm" id="doaPasteGo">${T(L('Sambung','Join'))}</button></div></div>${footer()}`; }
 const doaParse = t => { const m=/jejakdoa1\.([A-Za-z0-9_-]{43})/.exec(String(t||'')); return m?m[1]:''; };
 function doaJoin(m){ if(!m){ toast(T(L('Kod tidak sah','Invalid code'))); return; } setTimeout(()=>{ if(typeof clSync==='function') clSync('boot'); }, 1500);
-  if(S.doa.m && S.doa.m!==m && doaList().length && !S.doa._ok){ S.doa._ok=1; toast(T(L('Telefon ini sudah ada peti lain. Tekan Sambung sekali lagi untuk menggantikannya.','This phone already has another box. Tap Join again to replace it.'))); return; }
-  doaStopCam(); S.doa=Object.assign(structuredClone(DEF.doa), {m, nm:S.doa.nm, pl:S.doa.pl}); save(); vib(20); toast(T(L('Peti doa keluarga disambung','Family prayer box connected'))); go('doa'); doaSync(true); }
+  if(S.doa.m && S.doa.m!==m && doaList().length && !S.doa._ok){ S.doa._ok=1; toast(T(L('Telefon ini sudah ada peti lain. Tekan Sambung sekali lagi — kiriman sedia ada dikekalkan.','This phone already has another box. Tap Join again — existing requests are kept.'))); return; }
+  doaStopCam(); const o=S.doa; if(o.m && o.m!==m){ S.doaOld=S.doaOld||[]; if(!S.doaOld.some(x=>x&&x.m===o.m)) S.doaOld.push({m:o.m}); }
+  S.doa=Object.assign(structuredClone(DEF.doa), {m, nm:o.nm, pl:o.pl, it:o.it||{}, mk:o.mk||{}, dl:o.dl||{}}); save(); /* peti lama: kiriman dikekalkan & terus diambil */ vib(20); toast(T(L('Peti doa keluarga disambung','Family prayer box connected'))); go('doa'); doaSync(true); }
 function doaStopCam(){ try{ DOA_CAM&&DOA_CAM.getTracks().forEach(t=>t.stop()); }catch(e){} DOA_CAM=null; const c=$('#doaCam'); if(c) c.classList.add('hide'); }
 async function doaScan(){ const box=$('#doaCam'), v=$('#doaVid'); if(!box||!v) return;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ toast(T(L('Kamera tidak tersedia — guna tampal kod','Camera unavailable — paste the code'))); return; }

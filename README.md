@@ -75,3 +75,5 @@ Simpanan dokumen › Imbas dokumen / Pilih banyak gambar. Setiap gambar: potong 
 - Peti Kiriman doa: tarikh cipta `doa.c` (tetap); `doa.at` kini tempatan; peti lain disimpan dalam `doaOld` dan terus diambil kiriman barunya.
 - Paparan ahli guna `masked()` — `save()` ditangguh semasa S.* ditapis.
 - Kemas kini app: muat semula automatik hanya bila app terbiar (bukan semasa menaip / dokumen dibuka / sync).
+- Keluarga dari telefon berbeza digabung **ikut nama** (`syFamUnion`): susunan bersama (senarai yang meletakkan ketua di atas diutamakan), rekod ikut indeks (belanja, amanah, salam, tugasan, N/A, ketua, dokumen) dipetakan semula, progres tilawah orang sama disatukan.
+- Ketua keluarga ikut nama (`S.headName`); asal: lelaki dewasa pertama, kemudian dewasa pertama — bukan orang pertama dalam senarai.

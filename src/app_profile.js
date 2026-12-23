@@ -71,7 +71,12 @@ document.addEventListener('click', e=>{ if(!e.target.closest) return; const q=s=
    Senarai, Simpanan dokumen, Amanah (duit & salam ditaip), Belanja & Budget, Tilawah & Hari Ini.
    Tetapan › "Lihat semua ahli" (sahkan 2 kali) membuka paparan semua sehingga app ditutup. */
 let VIEWALL = false;
-const headIdx = () => (S.head!=null && S.family[S.head]) ? S.head : 0;
+/* ketua ikut NAMA (sama di semua telefon walaupun susunan keluarga berbeza); asal: lelaki dewasa pertama, kemudian dewasa pertama */
+const famKey = f => ((f && f.n) || '').trim().toLowerCase();
+function headIdx(){ const F=S.family||[];
+  if(S.headName){ const k=F.findIndex(f=>famKey(f)===S.headName.trim().toLowerCase()); if(k>=0) return k; }
+  if(S.head!=null && F[S.head] && !S.headName) return S.head;
+  let k=F.findIndex(f=>f && !f.kid && f.g==='m'); if(k<0) k=F.findIndex(f=>f && !f.kid); return k<0 ? 0 : k; }
 const isHead = () => !S.meSet || S.me===headIdx();
 const restricted = () => !isHead() && !VIEWALL;
 const mine = w => String(w)===String(S.me);
@@ -115,7 +120,7 @@ document.addEventListener('click', e=>{ if(!e.target.closest) return; const q=s=
   const hp=q('[data-headpick]'); if(hp){ const i=+hp.dataset.headpick; if(i===headIdx()){ closeSheet(); return; }
     openSheet(`<div class="h2" style="margin-top:0">${T(L('Pasti?','Are you sure?'))}</div><p>${T(L(`${esc(famName(i))} akan jadi ketua dan nampak semua ahli. Telefon ini akan nampak milik sendiri sahaja.`,`${esc(famName(i))} will become head and see everyone. This phone will see only its own items.`))}</p>
       <div class="row" style="gap:8px"><button class="btn" data-headyes="${i}">${T(L('Ya, tukar','Yes, change'))}</button><button class="btn ghost" data-profno="1">${T(L('Batal','Cancel'))}</button></div>`); return; }
-  const hy=q('[data-headyes]'); if(hy){ S.head=+hy.dataset.headyes; save(); closeSheet(); toast(T(L('Ketua keluarga ditukar','Head of family changed'))); render(); return; }
+  const hy=q('[data-headyes]'); if(hy){ S.head=+hy.dataset.headyes; S.headName=((S.family[S.head]||{}).n||'').trim(); save(); closeSheet(); toast(T(L('Ketua keluarga ditukar','Head of family changed'))); render(); return; }
 });
 
 /* keluarga berubah melalui sync (cth. telefon baru menerima keluarga penuh): kekalkan "siapa saya" ikut nama, bukan kedudukan */

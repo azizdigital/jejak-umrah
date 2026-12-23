@@ -91,7 +91,7 @@ async def main():
       check(fa=='Aziz,Nor Zulaikha,Umar' and fu==fa, f'keluarga ketua tidak ditimpa oleh skrin keluarga telefon baru ({fa} | {fu})')
       check(await U.evaluate("[S.me, S.kidView]")==[2,True], 'telefon Umar: "siapa saya" kekal Umar selepas terima keluarga penuh')
       # ---- tiada ribut sync: Kiriman doa berkala tidak memuat naik apa-apa ----
-      await settle(A); v=props()['SYNC_VER']
+      await A.evaluate("S.family.forEach((f,i)=>famId(i)); 0"); await settle(U); await settle(Z); await settle(A); await A.wait_for_timeout(1500); await settle(U); await settle(A); v=props()['SYNC_VER']
       for _ in range(3): await A.evaluate("doaSync(true)"); await A.evaluate("location.hash='#home'; render(); 0"); await A.wait_for_timeout(500)
       await settle(A); check(props()['SYNC_VER']==v, f'semakan Kiriman doa berkala tidak mencetuskan muat naik (ver {v} → {props()["SYNC_VER"]})')
       # ---- padam semua data di telefon isteri tidak memadam data keluarga ----
