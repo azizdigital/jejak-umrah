@@ -52,7 +52,7 @@ async def main():
       await pg.evaluate("S.family=[{n:'A',g:'m'},{n:'B',g:'f'}]; save(); 0")
       n=await pg.evaluate("""(()=>{ const SEPc=String.fromCharCode(31), k=(...a)=>a.join(SEPc); const R={state:{}, mt:{}};
         R.state[k('o:family','i:0')]=JSON.stringify({n:'A',g:'m'}); R.state[k('o:family','i:1')]=JSON.stringify({n:'B2',g:'f'}); R.state[k('o:family','i:2')]=JSON.stringify({n:'C',g:'m',kid:true});
-        R.mt[k('o:family','i:1')]=Date.now()+5000;
+        R.mt[k('o:family','i:1')]=Date.now()+5000; R.state[k('o:famGone','o:b')]=JSON.stringify({at:Date.now(), to:'B2'});
         R.state[k('o:til','o:p','o:p9')]=JSON.stringify({pos:30, log:[{d:'2026-12-28',a:0,b:30}], kh:[]}); R.mt[k('o:til','o:p','o:p9')]=Date.now()+5000;
         syMerge(R); return {fam:S.family.map(f=>f.n).join(), til:(S.til.p.p9||{}).pos, logs:((S.til.p.p9||{}).log||[]).length}; })()""")
       check(n=={'fam':'A,B2,C','til':30,'logs':1}, f'gabung data versi lama: keluarga & tilawah betul ({n})')

@@ -38,6 +38,40 @@ async def main():
       check(fa==fz=='Aziz,Nor Zulaikha,Umar', f'susunan keluarga sama di kedua-dua telefon, ketua di atas ({fa} | {fz})')
       check(await A.evaluate("(S.family[S.me]||{}).n")=='Aziz' and await Z.evaluate("(S.family[S.me]||{}).n")=='Nor Zulaikha', '"siapa saya" kekal betul di kedua-dua telefon')
       check(await Z.evaluate("isHead()")==False and await A.evaluate("isHead()")==True, 'selepas sync: hanya telefon Aziz ketua')
+      # ---- nama dibuang/digabung di satu telefon TIDAK kembali semula selepas sync ----
+      A2=await phone("S.family=[{n:'Aziz Mohamad',g:'m',kid:false,id:'p0'},{n:'Nor Zulaikha Che Mohamad',g:'f',kid:false,id:'p1'},{n:'Umar',g:'m',kid:true,id:'p2'}]; save(); profSet(0); "
+                     "S.money=[{amt:9,cur:'SAR',cat:'makan',who:1,note:'isteri (A2)',at:'2026-12-22T01:00:00Z'}]; save()")
+      Z2=await phone("S.family=[{n:'Nor Zulaikha Che Mohamad',g:'f',kid:false,id:'q0'},{n:'Nor Zulaikha',g:'f',kid:false,id:'q1'},{n:'Umar',g:'m',kid:true,id:'q2'}]; save(); profSet(1); "
+                     "S.money=[{amt:4,cur:'SAR',cat:'makan',who:1,note:'isteri (Z2)',at:'2026-12-22T02:00:00Z'}]; save(); location.hash='#settings'; render()")
+      await Z2.evaluate("document.querySelector('[data-fopt=\"0\"]').click(); 0"); await Z2.wait_for_timeout(200); await Z2.evaluate("document.querySelector('[data-fmerge=\"0|1\"]').click(); 0"); await Z2.wait_for_timeout(200)
+      check(await Z2.evaluate("S.family.map(f=>f.n).join()")=='Nor Zulaikha,Umar', 'isteri gabung "Nor Zulaikha Che Mohamad" → "Nor Zulaikha"')
+      for _ in range(3):
+        pz=await Z2.evaluate("JSON.stringify(clPack())"); await A2.evaluate(f"syMerge({pz}); 0")
+        pa=await A2.evaluate("JSON.stringify(clPack())"); await Z2.evaluate(f"syMerge({pa}); 0")
+      fa=await A2.evaluate("S.family.map(f=>f.n).join()"); fz=await Z2.evaluate("S.family.map(f=>f.n).join()")
+      check('Che Mohamad' not in fa and 'Che Mohamad' not in fz and fa==fz and fa.startswith('Aziz Mohamad') and sorted(fa.split(','))==['Aziz Mohamad','Nor Zulaikha','Umar'], f'selepas 3 kali sync: nama lama tidak kembali di mana-mana telefon ({fa} | {fz})')
+      for nm,pg in (('Aziz',A2),('isteri',Z2)):
+        mo=await pg.evaluate("S.money.map(m=>m.note+'→'+(S.family[m.who]||{}).n).sort().join(' | ')")
+        check(mo=='isteri (A2)→Nor Zulaikha | isteri (Z2)→Nor Zulaikha', f'{nm}: belanja isteri dari kedua-dua telefon kini milik "Nor Zulaikha" ({mo})')
+      # tukar nama di telefon Aziz: Umar → Umar Aziz (tidak jadi dua orang)
+      await A2.bring_to_front(); await A2.evaluate("location.hash='#settings'; render(); 0"); 
+      await A2.wait_for_selector('[data-fn]', state='attached'); ui=await A2.evaluate("S.family.findIndex(f=>f.n==='Umar')")
+      await A2.fill(f'[data-fn="{ui}"]','Umar Aziz'); await A2.click('#famSave'); await A2.wait_for_timeout(200)
+      for _ in range(2):
+        pa=await A2.evaluate("JSON.stringify(clPack())"); await Z2.evaluate(f"syMerge({pa}); 0")
+        pz=await Z2.evaluate("JSON.stringify(clPack())"); await A2.evaluate(f"syMerge({pz}); 0")
+      fa=await A2.evaluate("S.family.map(f=>f.n).join()"); fz=await Z2.evaluate("S.family.map(f=>f.n).join()")
+      check(fa==fz and fa.count('Umar')==1 and 'Umar Aziz' in fa, f'tukar nama tersebar, tiada pendua ({fa} | {fz})')
+      # ahli dibuang tersebar
+      await A2.bring_to_front(); await A2.evaluate("location.hash='#settings'; render(); 0"); await A2.wait_for_selector('#famAdd'); await A2.click('#famAdd'); await A2.wait_for_timeout(200); ti=await A2.evaluate("S.family.length-1")
+      await A2.fill(f'[data-fn="{ti}"]','Tok Wan'); await A2.click('#famSave'); pa=await A2.evaluate("JSON.stringify(clPack())"); await Z2.evaluate(f"syMerge({pa}); 0")
+      check('Tok Wan' in await Z2.evaluate("S.family.map(f=>f.n).join()"), 'ahli baru sampai ke telefon isteri')
+      await Z2.bring_to_front(); await Z2.evaluate("location.hash='#settings'; render(); 0"); i=await Z2.evaluate("S.family.findIndex(f=>f.n==='Tok Wan')")
+      await Z2.click(f'[data-fopt="{i}"]'); await Z2.click(f'#modal.on [data-fdel="{i}"]'); await Z2.wait_for_timeout(200)
+      for _ in range(2):
+        pz=await Z2.evaluate("JSON.stringify(clPack())"); await A2.evaluate(f"syMerge({pz}); 0")
+        pa=await A2.evaluate("JSON.stringify(clPack())"); await Z2.evaluate(f"syMerge({pa}); 0")
+      check('Tok Wan' not in await A2.evaluate("S.family.map(f=>f.n).join()") and 'Tok Wan' not in await Z2.evaluate("S.family.map(f=>f.n).join()"), 'ahli dibuang di telefon isteri → hilang juga di telefon Aziz (tidak kembali)')
       check(not errs, 'tiada ralat JS '+'; '.join(errs[:3]))
       await b.close()
   finally: srv.terminate()

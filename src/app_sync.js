@@ -93,7 +93,7 @@ function syLowStamp(top){ const pre='o:'+top; SY_PREV=syFlat(S); for(const p in 
    senarai bersama: susunan pihak yang menang (lebih baru), ditambah nama yang hanya ada di pihak lain. Progres tilawah
    orang yang sama (id berbeza) disatukan di bawah id yang menang. */
 const syNm = f => ((f && f.n) || '').trim().toLowerCase();
-function syMapRec(o, map){ const m=v=>{ if(v==null || v==='') return v; const r=map[+v]; return r==null ? v : r; };
+function syMapRec(o, map){ const m=v=>{ if(v==null || v==='') return v; const r=map[+v]; return r===undefined ? v : r; };   // null = ahli dibuang
   if(o && typeof o==='object'){ if('who' in o) o.who=m(o.who); if('by' in o) o.by=m(o.by); if('by0' in o) o.by0=m(o.by0); if(o.p && Array.isArray(o.p)) o.p=o.p.map(m); } return o; }
 function syFamUnion(R){ const FK='o:family', Rs=R.state, Rm=R.mt; if(!Rs[FK]) return;
   let RF; try{ RF=JSON.parse(Rs[FK]); }catch(e){ return; } if(!Array.isArray(RF)) return;
@@ -101,14 +101,18 @@ function syFamUnion(R){ const FK='o:family', Rs=R.state, Rm=R.mt; if(!Rs[FK]) re
   const lDef=JSON.stringify(LF)===defF, rDef=JSON.stringify(RF)===defF;
   let rWins = rt>lt || (rt===lt && lDef && !rDef);
   // susunan: utamakan senarai yang meletakkan ketua keluarga di atas (biasanya telefon ketua) — lebih mudah difahami semua
-  const hd = A => { const h=(S.headName||'').trim().toLowerCase(); if(h) return h; const f=A.find(x=>x && !x.kid && x.g==='m') || A.find(x=>x && !x.kid); return syNm(f); };
+  const BOTH=[...LF, ...RF]; const hd = () => { const h=(S.headName||'').trim().toLowerCase(); if(h) return h; const f=BOTH.find(x=>x && !x.kid && x.g==='m' && syNm(x)) || BOTH.find(x=>x && !x.kid && syNm(x)); return syNm(f); };   // ketua dikira dari KEDUA-DUA senarai
   if(!lDef && !rDef){ const lF=syNm(LF[0])===hd(LF) && !!hd(LF), rF=syNm(RF[0])===hd(RF) && !!hd(RF); if(lF!==rF) rWins=rF; }
-  const W=rWins?RF:LF, X=rWins?LF:RF, res=W.map(f=>Object.assign({}, f));
+  // nama yang dibuang / digabung / ditukar di mana-mana telefon (S.famGone, disync): jangan dimasukkan semula
+  const G=Object.assign({}, S.famGone||{}); for(const k of Object.keys(Rs)){ const sg=k.split(SEP); if(sg.length===2 && sg[0]==='o:famGone'){ try{ const v=JSON.parse(Rs[k]), n=sg[1].slice(2); if(!G[n] || (v.at||0)>(G[n].at||0)) G[n]=v; }catch(e){} } }
+  S.famGone=G; const gone = f => { const g=G[syNm(f)]; return !!(g && !g.back); };
+  const W0=rWins?RF:LF, X0=rWins?LF:RF, W=W0.filter(f=>!gone(f)), X=X0.filter(f=>!gone(f)), res=W.map(f=>Object.assign({}, f));
   X.forEach((f,i)=>{ const n=syNm(f); if(n){ if(res.some(g=>syNm(g)===n)) return;
       if(res[i] && !syNm(res[i])){ res[i]=Object.assign({}, f); return; }   // tempat kosong (nama belum diisi) pada kedudukan sama
-      if(res[i] && W[i] && !X.some(g=>syNm(g)===syNm(W[i])) && !!res[i].kid===!!f.kid) return;   // nama ditukar (orang sama, kedudukan sama): kekalkan versi yang menang
       res.push(Object.assign({}, f)); } });
-  const mapOf = A => A.map((f,i)=>{ const n=syNm(f); if(n){ const k=res.findIndex(g=>syNm(g)===n); return k<0 ? (i<res.length ? i : null) : k; } return i<res.length ? i : null; });
+  { const h=hd(), k=res.findIndex(g=>syNm(g)===h); if(h && k>0){ const [m]=res.splice(k,1); res.unshift(m); } }   // ketua sentiasa di atas
+  const mapOf = A => A.map((f,i)=>{ let n=syNm(f); if(n && gone(f)){ const to=(G[n].to||'').trim().toLowerCase(); const k=to ? res.findIndex(g=>syNm(g)===to) : -1; return k<0 ? null : k; }
+    if(n){ const k=res.findIndex(g=>syNm(g)===n); return k<0 ? (i<res.length ? i : null) : k; } return i<res.length ? i : null; });
   const mL=mapOf(LF), mR=mapOf(RF), idL=mL.every((v,i)=>v===i), idR=mR.every((v,i)=>v===i);
   const names = A => A.map(syNm).join('|');
   if(idL && idR && names(res)===names(LF) && names(res)===names(RF)) return;   // orang & susunan sama: gabung biasa (terbaru menang)
@@ -118,7 +122,7 @@ function syFamUnion(R){ const FK='o:family', Rs=R.state, Rm=R.mt; if(!Rs[FK]) re
   // pihak tempatan
   const before=syFlat(S);
   if(!idL){ (S.money||[]).forEach(x=>syMapRec(x, mL)); (S.duit||[]).forEach(x=>syMapRec(x, mL)); (S.salam||[]).forEach(x=>syMapRec(x, mL));
-    if(S.ckWho) for(const k in S.ckWho){ const v=mL[+S.ckWho[k]]; if(v!=null) S.ckWho[k]=v; }
+    if(S.ckWho) for(const k in S.ckWho){ const v=mL[+S.ckWho[k]]; if(v===null) delete S.ckWho[k]; else if(v!=null) S.ckWho[k]=v; }
     if(S.ckNa) for(const k in S.ckNa){ const v=S.ckNa[k]; if(v && v.p) syMapRec(v, mL); }
     if(S.head!=null && mL[+S.head]!=null) S.head=mL[+S.head]; if(S.me!=null && mL[+S.me]!=null) S.me=mL[+S.me];
     (S.vtMap=S.vtMap||[]).push(mL); }
