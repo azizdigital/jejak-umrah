@@ -1,5 +1,5 @@
 /* ============ JEJAK UMRAH — TERAS: keadaan, bahasa, laluan, ikon, masa ============ */
-const APP_VER = '3.15';
+const APP_VER = '3.16';
 /* identiti app (satu tempat): kunci simpanan Jejak Umrah dikekalkan supaya data jemaah sedia ada (v1.x) tidak hilang */
 const KEY = 'jejakUmrah.v1', LSP = 'jejakUmrah.', APP_SLUG = 'jejak-umrah', APP_URL = 'https://azizdigital.github.io/jejak-umrah/';
 const $ = (s, r=document) => r.querySelector(s);
@@ -194,7 +194,7 @@ function render(){
   const key=FORCED||location.hash; const same = render._h===key, y=window.scrollY; render._h=key;
   const fit = typeof isFit==='function' && isFit(Object.assign({}, r, {v}));
   document.documentElement.style.setProperty('--topH', ($('.topbar')?.offsetHeight||57)+'px');
-  $('#view').classList.toggle('fit', fit); document.body.classList.toggle('fitmode', fit);
+  $('#view').classList.toggle('fit', fit); document.body.classList.toggle('fitmode', fit); $('#view').dataset.v=v;
   $('#view').innerHTML = html; window.scrollTo(0, same&&!fit?y:0);
   const root = ROOTS.includes(v) && !(v==='tilawah' && r.a);
   $('#back').classList.toggle('hide', root); $('#ttl').textContent = u(TITLES[v]||'home');
