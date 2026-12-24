@@ -45,7 +45,7 @@ async def main():
       check(await pg.evaluate("window.__opened.length")==0 and await pg.query_selector('#modal.on'), 'ketik kiriman doa: butiran dibuka, Teman Umrah tidak dibuka')
       # buang ahli: rujukan ikut indeks dianjak
       await pg.evaluate("closeSheet(); S.family=[{n:'A',g:'m'},{n:'B',g:'f'},{n:'C',g:'m',kid:true}]; profSet(0); S.money=[{amt:1,cur:'SAR',cat:'makan',who:2,by:2,at:'m1'},{amt:1,cur:'SAR',cat:'makan',who:1,at:'m2'}]; S.duit=[{id:'d',n:'x',rm:1,tujuan:'sedekah',bal:{},by:2}]; S.salam=[{id:'s',n:'y',by0:2}]; S.ckWho={i1:2,i2:1}; S.ckNa={i3:{p:[1,2]}}; S.head=0; save(); location.hash='#settings'; 0")
-      await pg.wait_for_selector('[data-fdel="1"]'); await pg.click('[data-fdel="1"]'); await pg.wait_for_timeout(200)
+      await pg.wait_for_selector('[data-fopt="1"]'); await pg.click('[data-fopt="1"]'); await pg.wait_for_selector('#modal.on [data-fdel="1"]'); await pg.click('#modal.on [data-fdel="1"]'); await pg.wait_for_timeout(200)
       st=await pg.evaluate("({m:S.money.map(m=>[m.who,m.by]), d:S.duit[0].by, s:S.salam[0].by0, w:S.ckWho, na:S.ckNa.i3.p, sh:S.vtShift})")
       check(st['m']==[[1,1],[None,None]] and st['d']==1 and st['s']==1 and st['w']=={'i1':1} and st['na']==[1] and st['sh']==[1], f'buang ahli B: rekod C dianjak ke indeks baharu ({st})')
       # data dari versi lama (family ikut kedudukan, tilawah satu unit) digabung dengan betul
@@ -65,6 +65,18 @@ async def main():
       await pg.evaluate("S.doa.m='q8w5HgV1o2mI3c4X9yZt0lR7aKdF6eB1nP2sQ3uJ4vA'; S.cloud={k:'SECRETKEY'}; save(); window.__dl=''; const _b=window.Blob; window.Blob=function(p,o){ window.__dl+=p.join(''); return new _b(p,o); }; location.hash='#settings'; 0")
       await pg.wait_for_selector('#expBtn'); await pg.click('#expBtn'); await pg.wait_for_timeout(200)
       dl=await pg.evaluate("window.__dl"); check(dl and 'q8w5HgV1' not in dl and 'SECRETKEY' not in dl, 'eksport JSON tidak mengandungi kunci Kiriman doa / sync')
+      # keluarga: nama disimpan semasa menaip; gabung orang yang ditulis dua kali
+      await pg.evaluate("S.family=[{n:'Nor Zulaikha Che Mohamad',g:'f',kid:false,id:'p0'},{n:'Nor Zulaikha',g:'f',kid:false,id:'p1'},{n:'Umar',g:'m',kid:true,id:'p2'}]; profSet(1); S.head=1; S.money=[{amt:3,cur:'SAR',cat:'makan',who:0,at:'x0'},{amt:4,cur:'SAR',cat:'makan',who:2,at:'x2'}]; S.til.p={p0:{pos:20,log:[{d:'2026-12-20',a:0,b:20}],kh:[]}}; save(); location.hash='#settings'; render(); 0")
+      await pg.evaluate("document.querySelectorAll('[data-fn]').forEach(e=>e.value=''); 0"); await pg.click('#famSave'); await pg.wait_for_timeout(100)
+      check(await pg.evaluate("S.family[0].n")=='Nor Zulaikha Che Mohamad', 'Simpan tidak menimpa nama dengan kotak lama yang tidak disentuh (cth. selepas sync)')
+      await pg.evaluate("render(); 0")
+      await pg.wait_for_selector('[data-fn="2"]'); await pg.fill('[data-fn="2"]','Umar Aziz'); await pg.wait_for_timeout(800)
+      check(await pg.evaluate("S.family[2].n")=='Umar Aziz', 'nama keluarga disimpan semasa menaip (tanpa perlu keluar dari kotak)')
+      await pg.fill('[data-fn="2"]','Umar'); await pg.click('#famSave'); await pg.wait_for_timeout(200)
+      check(await pg.evaluate("S.family[2].n")=='Umar' and 'Disimpan' in await pg.inner_text('#famSaved'), 'butang Simpan menyimpan & menunjukkan "Disimpan"')
+      await pg.click('[data-fopt="0"]'); await pg.wait_for_selector('[data-fmerge="0|1"]'); await pg.click('[data-fmerge="0|1"]'); await pg.wait_for_timeout(300)
+      st=await pg.evaluate("({fam:S.family.map(f=>f.n).join(), me:S.family[S.me].n, money:S.money.map(m=>S.family[m.who].n).join(), til:(S.til.p.p1||{}).pos})")
+      check(st=={'fam':'Nor Zulaikha,Umar','me':'Nor Zulaikha','money':'Nor Zulaikha,Umar','til':20}, f'gabung "Nor Zulaikha Che Mohamad" ke "Nor Zulaikha": rekod & tilawah dipindah ({st})')
       check(not errs, 'tiada ralat JS '+'; '.join(errs[:3]))
       await b.close()
   finally: srv.terminate()

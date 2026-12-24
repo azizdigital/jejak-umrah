@@ -30,7 +30,7 @@ async def main():
       # buang ahli: label tidak beralih ke orang lain
       await pg.evaluate("location.hash='#settings'"); await pg.wait_for_selector('[data-frel]'); await pg.select_option('[data-frel="2"]','anakangkat'); await pg.wait_for_timeout(150)
       await pg.evaluate("S.family.splice(1,0,{n:'Ahmad',g:'m',kid:false}); S.relOv={3:'anakangkat'}; save(); render()"); await pg.wait_for_timeout(150)
-      await pg.click('[data-fdel="1"]'); await pg.wait_for_timeout(200)
+      await pg.click('[data-fopt="1"]'); await pg.click('#modal.on [data-fdel="1"]'); await pg.wait_for_timeout(200)
       check(await pg.evaluate("famRel(2)")=='Anak angkat' and await pg.evaluate("S.family[2].n")=='Umar', 'buang ahli: label kekal pada orang yang betul')
       check(not errs, 'tiada ralat JS '+'; '.join(errs[:3]))
       await b.close()

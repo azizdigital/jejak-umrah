@@ -68,7 +68,7 @@ async def main():
       await go(pg,'money','.restnote'); check(True, 'telefon Aziz kini tunjuk nota milik sendiri')
       await pg.evaluate("S.head=0; save(); 0")
       # padam ahli: indeks ketua dikemas kini
-      await pg.evaluate("S.head=2; save(); 0"); await go(pg,'settings','[data-fdel="1"]'); await pg.click('[data-fdel="1"]'); await pg.wait_for_timeout(150)
+      await pg.evaluate("S.head=2; save(); 0"); await go(pg,'settings','[data-fopt="1"]'); await pg.click('[data-fopt="1"]'); await pg.click('#modal.on [data-fdel="1"]'); await pg.wait_for_timeout(150)
       check(await pg.evaluate("S.head")==1, 'buang ahli: indeks ketua dianjak')
       await ctx.close()
       # ---- jemaah baru: setup keluarga pantas ----
