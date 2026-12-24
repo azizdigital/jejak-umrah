@@ -1118,20 +1118,3 @@ div.scface{display:block;margin-top:4px}
 @supports (height:100dvh){ .cropstage img{max-height:calc(100dvh - 140px)} body{min-height:100dvh} }
 .clpend{display:flex;gap:6px;align-items:center;color:var(--gold,#9a6b12);font-weight:600;margin-top:8px}
 [data-theme="malam"] .tkt .btn:not(.ghost){color:var(--green)}
-
-/* ---- iPad / skrin lebar: guna seluruh skrin, kad dalam 2 lajur ---- */
-@media (min-width:740px){
-  main, .sw-page>.in, .ck-top, .til-top, .til-body>.in{max-width:1240px}
-  main{padding:18px 28px 28px}
-  .sw-page>.in{column-count:2; column-gap:20px; padding:16px 28px 20px}
-  .sw-page>.in>*{break-inside:avoid; -webkit-column-break-inside:avoid}
-  .sw-page>.in>.th-row, .sw-page>.in>.clock, .sw-page>.in>.ttop{column-span:all; -webkit-column-span:all}
-  .sw-page>.in>.h2, .sw-page>.in>.h3, .sw-page>.in>.lbl{break-after:avoid; -webkit-column-break-after:avoid}
-  .sw-page>.in>.card, .sw-page>.in>a, .sw-page>.in>div{margin-top:0}
-  main[data-v="more"] .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
-  main:is([data-v="settings"],[data-v="money"],[data-v="budget"],[data-v="amanah"],[data-v="sync"],[data-v="doa"],[data-v="keluarga"],[data-v="vault"]){column-count:2; column-gap:20px}
-  main:is([data-v="settings"],[data-v="money"],[data-v="budget"],[data-v="amanah"],[data-v="sync"],[data-v="doa"],[data-v="keluarga"],[data-v="vault"])>*{break-inside:avoid; -webkit-column-break-inside:avoid}
-  main:is([data-v="settings"],[data-v="money"],[data-v="budget"],[data-v="amanah"],[data-v="sync"],[data-v="doa"],[data-v="keluarga"],[data-v="vault"])>:is(.h1,.sub1,.amseg,.restnote,.footer){column-span:all; -webkit-column-span:all}
-  main:is([data-v="settings"],[data-v="money"],[data-v="budget"],[data-v="amanah"],[data-v="sync"],[data-v="doa"],[data-v="keluarga"],[data-v="vault"])>.h2{break-after:avoid; -webkit-column-break-after:avoid}
-  .sheet{max-width:760px}
-}
