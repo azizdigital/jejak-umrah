@@ -15,10 +15,12 @@ async def main():
     print(('ok   ' if c else 'FAIL ')+m)
     if not c: fails.append(m)
   q=f"?now=2026-12-28T20:00:00%2B03:00&doaapi={urllib.parse.quote(api, safe='')}"
-  async def phone(b, setup, who):
+  async def phone(b, setup, who, auto=True):
     ctx=await b.new_context(viewport={'width':390,'height':844}); pg=await ctx.new_page(); pg.on('pageerror',lambda e: errs.append(who+': '+str(e)))
     for pat in ['**/api.open-meteo.com/**','**/ocr/**']: await pg.route(pat, lambda r: r.abort())
-    await pg.goto(url+q+'#home'); await login(pg); await pg.evaluate(setup+"; CL.delay=300; render(); 0"); return ctx,pg
+    await pg.goto(url+q+'#home'); await login(pg); await pg.evaluate(("SY.clAuto=true; sySave(); " if auto else "")+setup+"; CL.delay=300; render(); 0")
+    if auto: await pg.evaluate("clSync('boot'); 0")
+    return ctx,pg
   async def settle(pg): await pg.wait_for_timeout(150); await pg.wait_for_function("!CL.busy && !CL.pend && !CL.again", timeout=15000)
   async def sync(pg, why='manual'):
     await settle(pg)
@@ -70,6 +72,19 @@ async def main():
       await sync(Z); st=await Z.evaluate("SY.cloud"); check(st['st']=='err' and await Z.evaluate("S.money.some(m=>m.note==='Teh')"), 'tiada internet: status ralat, data tempatan kekal')
       await Z.unroute(api.replace('/exec','')+'/**'); await sync(Z,'online'); await sync(A,'show')
       check(await A.evaluate("S.money.some(m=>m.note==='Teh')"), 'internet kembali → perubahan tertangguh dihantar')
+      # ---- mod asal: sync HANYA bila ditekan ----
+      _,Z2=await phone(b, f"S.family={FAM}; profSet(1); S.doa.m='{M}'; save()", 'Isteri2', auto=False)
+      await Z2.wait_for_timeout(2500); check(await Z2.evaluate("S.money.length")==0, 'mod asal: buka app TIDAK sync sendiri')
+      await Z2.evaluate("location.hash='#sync'"); await Z2.wait_for_selector('#clNow', timeout=10000)
+      check(await Z2.evaluate("S.money.length")==0, 'buka skrin Sync: butang Sync sekarang muncul, belum ada data ditarik')
+      await Z2.click('#clNow'); await Z2.wait_for_function("!CL.busy && SY.cloud.at", timeout=15000)
+      check(await Z2.evaluate("S.money.length")>0, 'tekan Sync sekarang: data keluarga diterima')
+      v0=props()['SYNC_VER']; await Z2.evaluate("S.money.push({amt:3,cur:'SAR',cat:'makan',who:1,note:'Manual',at:'2026-12-30T01:00:00Z'}); save(); render(); 0"); await Z2.wait_for_timeout(1500)
+      check(props()['SYNC_VER']==v0, 'perubahan baru tidak dihantar sendiri')
+      await Z2.evaluate("location.hash='#sync'; render(); 0"); await Z2.wait_for_selector('#clCard')
+      check('belum di-sync' in await Z2.inner_text('#clCard'), 'kad Sync tunjuk "ada perubahan belum di-sync"')
+      await Z2.click('#clNow'); await Z2.wait_for_function("!CL.busy", timeout=15000); await Z2.wait_for_timeout(300)
+      check(int(props()['SYNC_VER'])==int(v0)+1, 'tekan Sync sekarang: perubahan dihantar')
       # ---- keluarga lain ----
       _,O=await phone(b, "S.family=[{n:'Hassan',g:'m',kid:false}]; profSet(0); S.doa.m='Zz9yX8wV7uT6sR5qP4oN3mL2kJ1iH0gF9eD8cB7aA6b'; save()", 'Lain')
       await O.wait_for_function("SY.cloud.st==='closed'", timeout=15000); check(True, 'keluarga lain (ada Kiriman doa sendiri): ditolak pelayan')

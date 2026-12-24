@@ -122,7 +122,7 @@ function doaJoinView(){ return `${hdr(T(L('Sambung peti doa keluarga','Join the 
     <div class="small muted" style="margin-top:12px">${T(L('Atau tampal kod (bermula "jejakdoa1."):','Or paste the code (starts with "jejakdoa1."):'))}</div>
     <div class="row" style="gap:8px;margin-top:6px"><input id="doaPaste" placeholder="jejakdoa1.…" style="flex:1"><button class="btn sm" id="doaPasteGo">${T(L('Sambung','Join'))}</button></div></div>${footer()}`; }
 const doaParse = t => { const m=/jejakdoa1\.([A-Za-z0-9_-]{43})/.exec(String(t||'')); return m?m[1]:''; };
-function doaJoin(m){ if(!m){ toast(T(L('Kod tidak sah','Invalid code'))); return; } setTimeout(()=>{ if(typeof clSync==='function') clSync('boot'); }, 1500);
+function doaJoin(m){ if(!m){ toast(T(L('Kod tidak sah','Invalid code'))); return; } setTimeout(()=>{ if(typeof clSync==='function' && typeof clAuto==='function' && clAuto()) clSync('boot'); }, 1500);
   if(S.doa.m && S.doa.m!==m && doaList().length && !S.doa._ok){ S.doa._ok=1; toast(T(L('Telefon ini sudah ada peti lain. Tekan Sambung sekali lagi — kiriman sedia ada dikekalkan.','This phone already has another box. Tap Join again — existing requests are kept.'))); return; }
   doaStopCam(); const o=S.doa; if(o.m && o.m!==m){ S.doaOld=S.doaOld||[]; if(!S.doaOld.some(x=>x&&x.m===o.m)) S.doaOld.push({m:o.m}); }
   S.doa=Object.assign(structuredClone(DEF.doa), {m, nm:o.nm, pl:o.pl, it:o.it||{}, mk:o.mk||{}, dl:o.dl||{}}); save(); /* peti lama: kiriman dikekalkan & terus diambil */ vib(20); toast(T(L('Peti doa keluarga disambung','Family prayer box connected'))); go('doa'); doaSync(true); }

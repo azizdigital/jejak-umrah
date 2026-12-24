@@ -268,7 +268,7 @@ document.addEventListener('click', async e=>{ const q=s=>e.target.closest(s);
         else { if(p1!==$('#syRPin2').value) return vtErr(T(L('PIN tidak sama.','PINs do not match.'))); await vtSetup(p1); } } }
     btn.disabled=true; btn.textContent=T(L('Menggabung…','Merging…'));
     const first=!S.family.some(f=>f && f.n);
-    const n=syMerge(d); if(d.vault && VT.key) vn=await syVaultMerge(d.vault); if(typeof clSync==='function') setTimeout(()=>clSync('boot'), 500);
+    const n=syMerge(d); if(d.vault && VT.key) vn=await syVaultMerge(d.vault); if(typeof clSync==='function' && clAuto()) setTimeout(()=>clSync('boot'), 500);
     SY.last[d.dev]={name:d.name, at:new Date().toISOString()}; sySave(); SYX.data=null; SYX.file=null;
     if(typeof applyPrefs==='function') applyPrefs();
     const msg=T(L(`Digabung: ${n.got} item dikemas kini${n.del?`, ${n.del} dipadam`:''}${vn?`, dokumen +${vn.added}/${vn.updated} dikemas kini`:''}.`,`Merged: ${n.got} items updated${n.del?`, ${n.del} removed`:''}${vn?`, documents +${vn.added}/${vn.updated} updated`:''}.`));
