@@ -18,6 +18,22 @@ const VT_TYPES = [
   {k:'other',   t:L('Lain-lain','Other'), custom:true}];
 const vtType = k => VT_TYPES.find(x=>x.k===k) || VT_TYPES[VT_TYPES.length-1];
 const VT_SHARED = 'fam';   // dokumen bersama (cth. sijil nikah)
+/* ---- cari pemilik dokumen ikut nama (nama dalam app mungkin pendek / penuh / ditukar di telefon lain) ---- */
+const VT_PERSONAL = new Set(['ic','passport','visa','birth','adopt','vaccine','ticket','insure']);
+const vtTok = s => String(s||'').toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(w=>w && !['bin','binti','bt','bte','al','ap'].includes(w));
+function vtMatchName(nm){ const dt=' '+vtTok(nm).join(' ')+' ', dj=vtTok(nm).join(''); if(dt.trim()==='') return -1; let best=-1, sc=0, tie=false;
+  (S.family||[]).forEach((f,i)=>{ const ft=vtTok(f.n); if(!ft.length) return; const hit=ft.filter(w=>dt.includes(' '+w+' ') || (w.length>=4 && dj.includes(w))).length;
+    if(hit===ft.length){ if(hit>sc){ sc=hit; best=i; tie=false; } else if(hit===sc) tie=true; } });
+  return tie ? -1 : best; }
+function vtWhoByName(name){ const n=String(name||'').trim().toLowerCase(); if(!n) return -1; const F=S.family||[];
+  let i=F.findIndex(f=>(f.n||'').trim().toLowerCase()===n); if(i>=0) return i;
+  let x=n, k=0; while(S.famGone && S.famGone[x] && S.famGone[x].to && k++<6){ x=S.famGone[x].to.trim().toLowerCase(); i=F.findIndex(f=>(f.n||'').trim().toLowerCase()===x); if(i>=0) return i; }
+  i=vtMatchName(name); if(i>=0) return i;
+  const wt=vtTok(name); if(wt.length<2) return -1; const c=F.map((f,k)=>{ const ft=' '+vtTok(f.n).join(' ')+' '; return wt.every(w=>ft.includes(' '+w+' ')) ? k : -1; }).filter(k=>k>=0);
+  return c.length===1 ? c[0] : -1; }   // nama pendek ⊂ nama penuh (cth. "Nor Zulaikha" ↔ "Nor Zulaikha Che Mohamad")
+const vtDocName = d => ((d.data||[]).find(q=>q.k==='name')||{}).v || '';
+/* dokumen peribadi yang tersasar ke "Bersama" (nama berubah / ahli digabung): kembalikan kepada pemiliknya ikut nama pada dokumen */
+function vtRepairOwners(){ let ch=0; (VT.idx&&VT.idx.docs||[]).forEach(d=>{ if(d.who!==VT_SHARED || d.ownFix || !VT_PERSONAL.has(d.type)) return; const nm=vtDocName(d); if(!nm) return; const i=vtMatchName(nm); if(i>=0){ d.who=String(i); d.ownFix=1; ch++; } }); return ch; }
 const VT_ITER = 310000, VT_DB = 'jejakVault', VT_LOCK_IDLE = 5*60000, VT_LOCK_BG = 60000;
 const VT = { key:null, idx:null, urls:{}, sel:new Set(), selMode:false, idleT:0, hiddenAt:0, add:null, view:null, wake:null };
 
@@ -59,6 +75,7 @@ async function vtSaveIdx(){ await vtPut('idx', await vtSeal(VT.key, vtEncTxt.enc
 async function vtLoadIdx(){ const b=await vtGet('idx'); VT.idx = b ? JSON.parse(vtDecTxt.decode(await vtOpen(VT.key, b, 'jejak-vault/idx'))) : {docs:[]}; if(!VT.idx.docs) VT.idx.docs=[];
   if(S.vtMap && S.vtMap.length){ for(const mp of S.vtMap) VT.idx.docs.forEach(d=>{ if(d.who===VT_SHARED || d.who==null) return; const v=mp[+d.who]; if(v!=null) d.who=String(v); }); S.vtMap=[]; await vtSaveIdx(); }
   if(S.vtShift && S.vtShift.length){ for(const i of S.vtShift) VT.idx.docs.forEach(d=>{ if(d.who===VT_SHARED || d.who==null) return; const w=+d.who; if(w>i) d.who=String(w-1); else if(w===i) d.who=VT_SHARED; }); S.vtShift=[]; await vtSaveIdx(); }
+  if(vtRepairOwners()) await vtSaveIdx();   // selepas peta semula indeks
   vtExpSummary(); }
 async function vtPutBlob(bytes){ const id='p'+Array.from(vtRand(9)).map(x=>x.toString(16).padStart(2,'0')).join(''); await vtPut('b:'+id, await vtSeal(VT.key, bytes, 'jejak-vault/b:'+id)); return id; }
 async function vtGetBlob(id){ const b=await vtGet('b:'+id); if(!b) throw new Error('missing'); return vtOpen(VT.key, b, 'jejak-vault/b:'+id); }
@@ -257,7 +274,7 @@ async function vtImport(file, pass){ const buf=new Uint8Array(await file.arrayBu
   let added=0, updated=0;
   for(const d of data.docs||[]){ const mine=VT.idx.docs.find(x=>x.id===d.id);
     if(mine && (mine.at||0)>=(d.at||0)) continue;
-    let who=d.who; if(d.whoName){ const i=S.family.findIndex(f=>(famName(S.family.indexOf(f))||'').trim().toLowerCase()===d.whoName.trim().toLowerCase()); if(i>=0) who=String(i); }
+    let who=d.who; if(d.whoName){ const i=vtWhoByName(d.whoName); if(i>=0) who=String(i); }
     if(who!==VT_SHARED && !S.family[+who]) who=VT_SHARED;
     const pages=[]; for(const p of d.pages){ const id=await vtPutBlob(vtUnb64(data.blobs[p.id])); pages.push({id, mime:p.mime, lbl:p.lbl}); }
     if(mine){ for(const p of mine.pages) await vtDel('b:'+p.id).catch(()=>{}); Object.assign(mine, {who, type:d.type, label:d.label, exp:d.exp, note:d.note, at:d.at, pages, ocr:d.ocr||null, data:d.data||[], face: d.face&&data.blobs[d.face] ? await vtPutBlob(vtUnb64(data.blobs[d.face])) : null}); updated++; }

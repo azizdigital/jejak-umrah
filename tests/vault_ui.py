@@ -78,6 +78,15 @@ async def main():
       async with pg.expect_download() as dl: await pg.click('[data-vtpdftype="passport"]')
       pdf=open(await (await dl.value).path(),'rb').read(); check(pdf.count(b'/DCTDecode')==3, 'PDF semua pasport')
       check(await pg.evaluate("VT.idx.docs.length")==7, 'dokumen sedia ada tidak berubah')
+      # dokumen peribadi tersasar ke Bersama (nama ahli ditukar / digabung) → dikembalikan ikut nama pada dokumen
+      r=await pg.evaluate("""async()=>{ S.family=[{n:'Aziz',g:'m'},{n:'Nor Zulaikha Che Mohamad',g:'f'},{n:'Umar',g:'m',kid:true}]; save();
+        const bytes=new Uint8Array([1,2,3]); const pid=await vtPutBlob(bytes);
+        VT.idx.docs.push({id:'z1',who:'fam',type:'passport',data:[{k:'name',v:'NOR ZULAIKHA BINTI CHE MOHAMAD'}],pages:[{id:pid,mime:'image/jpeg'}],at:9});
+        VT.idx.docs.push({id:'z2',who:'fam',type:'ic',data:[{k:'name',v:'NOR ZULAIKHA BINTI CHE MOHAMAD'}],pages:[{id:pid,mime:'image/jpeg'}],at:10});
+        const n=vtRepairOwners(); return {n, w:VT.idx.docs.filter(d=>d.id[0]==='z').map(d=>d.who).join(), m:VT.idx.docs.find(d=>d.id==='d5').who,
+          byShort:vtWhoByName('Nor Zulaikha'), byFull:vtWhoByName('NOR ZULAIKHA CHE MOHAMAD'), none:vtWhoByName('Siti Aminah') }; }""")
+      check(r['w']=='1,1' and r['m']=='fam', f'pasport & IC isteri di Bersama dikembalikan kepada "Nor Zulaikha Che Mohamad"; sijil nikah kekal Bersama ({r})')
+      check(r['byShort']==1 and r['byFull']==1 and r['none']==-1, f'padanan nama pendek/penuh untuk dokumen dari telefon lain ({r})')
       check(not errs, 'tiada ralat JS '+'; '.join(errs[:3]))
       await b.close()
   finally: srv.terminate()

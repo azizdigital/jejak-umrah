@@ -190,8 +190,9 @@ async function syVaultMerge(V){ const n={added:0, updated:0, removed:0}; VT.idx.
   for(const d of V.docs||[]){ await new Promise(r=>setTimeout(r,0));   // beri peluang skrin bergerak antara dokumen
     if((VT.idx.del[d.id]||0)>=(d.at||0)) continue; const mine=VT.idx.docs.find(x=>x.id===d.id);
     if(mine && (mine.at||0)>=(d.at||0)) continue;
-    let who=String(d.who); if(d.whoName){ const i=S.family.findIndex((f,ix)=>(famName(ix)||'').trim().toLowerCase()===d.whoName.trim().toLowerCase()); if(i>=0) who=String(i); }
+    let who=String(d.who); if(d.whoName){ const i=vtWhoByName(d.whoName); who = i>=0 ? String(i) : VT_SHARED; }   // ikut nama, bukan indeks telefon lain
     if(who!==VT_SHARED && !S.family[+who]) who=VT_SHARED;
+    if(who===VT_SHARED && d.whoName && VT_PERSONAL.has(d.type)){ const i=vtMatchName(vtDocName(d)); if(i>=0) who=String(i); }
     const pages=[]; for(const p of d.pages){ if(!V.blobs[p.id]) continue; const id=await vtPutBlob(vtUnb64(V.blobs[p.id])); pages.push({id, mime:p.mime, lbl:p.lbl}); }
     const face = d.face && V.blobs[d.face] ? await vtPutBlob(vtUnb64(V.blobs[d.face])) : null;
     const doc={id:d.id, who, type:d.type, label:d.label, exp:d.exp, note:d.note, at:d.at, pages, ocr:d.ocr||null, data:d.data||[], face};
