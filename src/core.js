@@ -174,7 +174,7 @@ function probeMedia(){}
 /* ---------- LALUAN & PAPARAN ---------- */
 let FORCED=null; // laluan dalaman jika hash tidak boleh ditukar (cth dalam bingkai pratonton)
 function route(){ const h=(FORCED || (location.hash||'#home').slice(1)).split('/'); return {v:h[0]||'home', a:decodeURIComponent(h[1]||''), b:decodeURIComponent(h[2]||'')}; }
-function go(h){ FORCED=null; if(location.hash==='#'+h){ render(); return; } try{ location.hash = h; }catch(e){} setTimeout(()=>{ if(location.hash!=='#'+h){ FORCED=h; render(); } },80); }
+function go(h){ FORCED=null; window.ROUTE_AT=Date.now(); if(location.hash==='#'+h){ render(); return; } try{ location.hash = h; }catch(e){} setTimeout(()=>{ if(location.hash!=='#'+h){ FORCED=h; render(); } },80); }
 const VIEWS = {};
 const TITLES = {amanah:'more', sync:'more', vault:'more', budget:'more', doa:'more', loc:'home', keluarga:'settings', home:'home', plan:'plan', day:'plan', places:'places', place:'places', check:'check', kids:'kids', more:'more', settings:'settings', contacts:'more', hotel:'more', money:'more', meet:'more', lost:'more', weather:'more', remind:'more', gifts:'more', titip:'more', atlas:'places', flight:'plan', tu:'more', tilawah:'tilawah'};
 const ROOTS = ['home','plan','places','check','tilawah','kids','more'];
@@ -218,7 +218,11 @@ document.addEventListener('click', e=>{
   const tu=e.target.closest('[data-tu]'); if(tu){ e.preventDefault(); window.open(TU_URL+'#'+tu.dataset.tu,'_blank','noopener'); return; }
   const dz=e.target.closest('[data-doa]'); if(dz){ e.preventDefault(); e.stopPropagation(); window.open(TU_URL+'#doa','_blank','noopener'); return; }
 });
-window.addEventListener('hashchange', ()=>{ FORCED=null; render(); });
+window.addEventListener('hashchange', ()=>{ FORCED=null; window.ROUTE_AT=Date.now(); render(); });
+/* skrin baru muncul di bawah jari: jangan biar ketikan yang sama membuka pemilih fail (cth. "Terima dari peranti lain") */
+['pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev, ()=>{ window.LAST_TAP=Date.now(); }, {capture:true, passive:true}));
+document.addEventListener('click', e=>{ const t=e.target; if(!t || !t.closest) return; const fileHit=t.closest('input[type=file]') || (t.closest('label') && t.closest('label').querySelector('input[type=file]'));
+  if(fileHit && Date.now()-(window.ROUTE_AT||0)<700){ e.preventDefault(); e.stopPropagation(); } }, true);
 
 const navHTML = () => [['home','home'],['plan','cal'],['places','pin'],['check','check'],...(F('til')?[['tilawah','book']]:[]),['kids','star'],['more','menu']].map(([k,i])=>`<a href="#${k}" data-go="${k}">${ic(i,21)}<span>${u(k)}</span></a>`).join('');
 /* jenama dalam bar atas: logo agensi + nama app */

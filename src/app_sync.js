@@ -261,9 +261,10 @@ document.addEventListener('click', async e=>{ const q=s=>e.target.closest(s);
     try{ const f=await syExport(pass, withDocs); SYX.lastFile=f; SY.sent=new Date().toISOString(); sySave(); closeSheet(); const r=await vtShareFiles([f], APP_NAME);
       toast(r==='download'?T(L('Fail sync dimuat turun','Sync file downloaded')):T(L('Fail sync sedia','Sync file ready'))); render(); }
     catch(err){ console.error(err); btn.disabled=false; vtErr(T(L('Gagal menyediakan fail.','Could not prepare the file.'))); } return; }
-  if(q('#syOpen') && SYX.file){ const pass=SY.pass || ($('#syP1')&&$('#syP1').value) || '';
+  if(q('#syOpen') && SYX.file){ const pass=SY.pass || ($('#syP1')&&$('#syP1').value) || ''; const ob=q('#syOpen'); if(ob.disabled) return; ob.disabled=true; ob.innerHTML=T(L('Sedang membuka… (fail besar mungkin ambil masa)','Opening… (large files may take a while)'));
+    await new Promise(r=>setTimeout(r,60));
     try{ SYX.data=await syRead(SYX.file, pass); if(!SY.pass && $('#syRem') && $('#syRem').checked){ SY.pass=pass; sySave(); } return syPreview(); }
-    catch(err){ if(err.message==='pass' && SY.pass){ SY.pass=''; sySave(); return syRecvSheet(); }
+    catch(err){ ob.disabled=false; ob.innerHTML=T(L('Buka fail','Open file')); if(err.message==='pass' && SY.pass){ SY.pass=''; sySave(); return syRecvSheet(); }
       vtErr(err.message==='pass'?T(L('Kata laluan salah.','Wrong password.')) : err.message==='vault'?T(L('Ini fail dokumen sahaja — terima di Simpanan dokumen.','This is a documents-only file — receive it in the document vault.')) : T(L('Fail ini bukan fail sync Jejak Umrah.','Not a Jejak Umrah sync file.'))); } return; }
   if(q('#syMerge') && SYX.data){ const btn=q('#syMerge'), d=SYX.data; let vn=null;
     if(d.vault && d.vault.docs.length){

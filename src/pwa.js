@@ -207,6 +207,5 @@ if(PWA.on){
 function pwaIdle(){ const a=document.activeElement; return !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && !document.querySelector('#modal.on, #profView, #salView')
   && !(typeof VT!=='undefined' && VT.key) && !(typeof CL!=='undefined' && CL.busy) && !(typeof SCAN!=='undefined' && SCAN && SCAN.busy); }
 function pwaReloadWhenIdle(){ if(PWA.manual){ location.reload(); return; }
-  const go=()=>{ if(document.visibilityState==='hidden' || pwaIdle()){ location.reload(); return true; } return false; };
-  if(go()) return; const t=setInterval(()=>{ if(go()) clearInterval(t); }, 4000);
-  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') location.reload(); }); }
+  const go=()=>{ if(document.visibilityState==='visible' && Date.now()-(window.LAST_TAP||0)>8000 && !document.querySelector('#view input[type=file]:focus') && pwaIdle()){ location.reload(); return true; } return false; };
+  if(go()) return; const t=setInterval(()=>{ if(go()) clearInterval(t); }, 4000); }   // tidak lagi muat semula bila app ke belakang (pemilih fail / AirDrop membuat app 'tersembunyi')

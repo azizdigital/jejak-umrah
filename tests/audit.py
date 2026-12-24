@@ -77,6 +77,14 @@ async def main():
       await pg.click('[data-fopt="0"]'); await pg.wait_for_selector('[data-fmerge="0|1"]'); await pg.click('[data-fmerge="0|1"]'); await pg.wait_for_timeout(300)
       st=await pg.evaluate("({fam:S.family.map(f=>f.n).join(), me:S.family[S.me].n, money:S.money.map(m=>S.family[m.who].n).join(), til:(S.til.p.p1||{}).pos})")
       check(st=={'fam':'Nor Zulaikha,Umar','me':'Nor Zulaikha','money':'Nor Zulaikha,Umar','til':20}, f'gabung "Nor Zulaikha Che Mohamad" ke "Nor Zulaikha": rekod & tilawah dipindah ({st})')
+      # buka Sync peranti: ketikan yang sama tidak membuka pemilih fail; ketikan biasa selepas itu masih boleh
+      opened=[]; pg.on('filechooser', lambda fc: opened.append(1))
+      await pg.evaluate("location.hash='#more'; 0"); await pg.wait_for_selector('[data-go="sync"]'); await pg.click('[data-go="sync"]'); await pg.wait_for_selector('#syFile', state='attached')
+      await pg.evaluate("document.querySelector('#syFile').closest('label').click(); 0"); await pg.wait_for_timeout(400)
+      check(not opened, 'buka Sync peranti: pemilih fail TIDAK terbuka sendiri')
+      await pg.wait_for_timeout(900); 
+      async with pg.expect_file_chooser(timeout=3000) as fc: await pg.click('label:has(#syFile)')
+      check(True, 'tekan "Terima dari peranti lain" selepas itu: pemilih fail dibuka seperti biasa')
       check(not errs, 'tiada ralat JS '+'; '.join(errs[:3]))
       await b.close()
   finally: srv.terminate()
