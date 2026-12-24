@@ -44,7 +44,7 @@ async function clSync(why){
   if(quiet && c.st==='closed' && Date.now()-(c.tried||0)<12*3600e3) return out();
   if(quiet && c.st==='free' && why!=='boot') return out();
   if(!navigator.onLine){ if(!quiet) toast(T(L('Tiada internet','No internet'))); return out(); }
-  clPaint(); let changed=false, got=0;
+  clPaint(); let changed=false, got=0; const t0=Date.now();
   try{
     for(let tries=0; tries<3; tries++){
       const g=await doaPost(DOA_API, {a:'sget', r:K.r}, 30000); let R=null;
@@ -53,7 +53,7 @@ async function clSync(why){
       try{ const p=await doaPost(DOA_API, {a:'sput', r:K.r, base:g.ver, d:await clSeal(K, clPack())}, 60000); c.ver=p.ver; break; }
       catch(e){ if(e.message!=='stale' || tries===2) throw e; } }
     if(!(S.cloud && S.cloud.k)){ CL.merging=true; S.cloud=Object.assign({}, S.cloud, {k:K.ck}); save(); CL.merging=false; }
-    Object.assign(c, {st:'ok', was:true, at:new Date().toISOString(), err:''});
+    Object.assign(c, {st:'ok', was:true, at:new Date().toISOString(), err:''}); if((SY.dirtyAt||0)<=t0) SY.cleanAt=Date.now(); else SY.cleanAt=t0;
     if(why==='manual') toast(got ? T(L(`Sync siap · ${got} perubahan diterima`,`Synced · ${got} change(s) received`)) : T(L('Sync siap · semua terkini','Synced · all up to date')));
   }catch(e){ const m=String(e && e.message || e);
     if(m==='free' || m==='closed'){ c.st=m; c.tried=Date.now(); } else { c.st='err'; c.err=m; if(!quiet) toast(T(L('Sync online gagal — cuba lagi nanti','Online sync failed — try again later'))); } }
@@ -100,12 +100,12 @@ function clCard(){ const c=SY.cloud;
      ${!(S.doa && S.doa.m) && !(S.cloud && S.cloud.k) ? `<div class="small muted" style="margin-top:6px">${T(L('Selepas hidupkan, hantar sekali fail sync ke telefon isteri & anak (butang di bawah). Lepas itu semuanya auto.','After turning on, send one sync file to your family\'s phones (button below). After that it is automatic.'))}</div>`:''}</div>`;
   return ''; }
 /* ada perubahan tempatan selepas sync terakhir? */
-function clPending(){ const t=Date.parse(SY.cloud.at||'')||0; for(const p in SY.mt) if((SY.mt[p]||0)>t && !clIsLocal(p)) return true; return false; }
+function clPending(){ return (SY.dirtyAt||0) > (SY.cleanAt||0); }   // jam telefon ini sahaja — tidak terjejas oleh jam telefon lain
 function clStatTxt(){ const c=SY.cloud;
   if(CL.busy) return T(L('Sedang sync…','Syncing…'));
   if(c.st==='err') return `${T(L('Tiada sambungan · terakhir berjaya','Offline · last success'))} ${esc(syAgo(c.at))}`;
   return `${T(L('Bersambung · terakhir sync','Connected · last sync'))} ${esc(syAgo(c.at))}`; }
-function clPaint(){ if(/^#sync/.test(location.hash) && !!clCard() !== !!document.getElementById('clCard') && !document.querySelector('#modal.on')){ render(); return; }
+function clPaint(){ const cc=document.getElementById('clCard'); if(/^#sync/.test(location.hash) && !document.querySelector('#modal.on') && (!!clCard() !== !!cc || (cc && !CL.busy && !!cc.querySelector('.clpend') !== clPending()))){ render(); return; }
   const s=document.getElementById('clStat'), b=document.getElementById('clNow');
   if(s) s.textContent=clStatTxt().replace(/<[^>]+>/g,''); if(b){ b.disabled=CL.busy; b.innerHTML=`${ic('refresh',16)} ${CL.busy?T(L('Sedang sync…','Syncing…')):T(L('Sync sekarang','Sync now'))}`; } }
 (function(){ const _v=VIEWS.sync; VIEWS.sync = (r) => { if(!SY.cloud.st) setTimeout(clProbe, 50); let h=_v(r); if(clOk()) h=h.replace(T(L('melalui AirDrop / WhatsApp · tanpa pelayan','via AirDrop / WhatsApp · no server')), (clAuto()?T(L('online (auto) · AirDrop / WhatsApp untuk dokumen','online (auto) · AirDrop / WhatsApp for documents')):T(L('online (tekan Sync sekarang) · AirDrop / WhatsApp untuk dokumen','online (tap Sync now) · AirDrop / WhatsApp for documents')))); const i=h.indexOf('<div class="card">'); const c=clCard();
@@ -117,7 +117,7 @@ document.addEventListener('click', e=>{ if(!e.target.closest) return;
   const on=e.target.closest('#clOn'); if(on){ on.disabled=true; on.textContent=T(L('Menyambung…','Connecting…')); clClaim(); return; } });
 
 /* ---------- bila sync ---------- */
-(function(){ const _save=save; save = function(){ _save.apply(this, arguments); if(clAuto() && SY_USER && !CL.merging && clOk()) clSchedule(); }; })();
+(function(){ const _save=save; save = function(){ _save.apply(this, arguments); if(clAuto() && SY_USER && !CL.merging && clOk() && !(document.activeElement && document.activeElement.matches && document.activeElement.matches('[data-fn],[data-psn]'))) clSchedule(); }; })();
 document.addEventListener('visibilitychange', ()=>{ if(clAuto() && document.visibilityState==='visible') clSync('show'); });
 window.addEventListener('online', ()=>{ if(clAuto()) clSync('online'); });
 setInterval(()=>{ if(clAuto() && document.visibilityState==='visible' && clOk()) clSync('tick'); }, CL.iv);

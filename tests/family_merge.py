@@ -72,6 +72,20 @@ async def main():
         pz=await Z2.evaluate("JSON.stringify(clPack())"); await A2.evaluate(f"syMerge({pz}); 0")
         pa=await A2.evaluate("JSON.stringify(clPack())"); await Z2.evaluate(f"syMerge({pa}); 0")
       check('Tok Wan' not in await A2.evaluate("S.family.map(f=>f.n).join()") and 'Tok Wan' not in await Z2.evaluate("S.family.map(f=>f.n).join()"), 'ahli dibuang di telefon isteri → hilang juga di telefon Aziz (tidak kembali)')
+      # ---- C2: tukar nama kepada nama yang sudah ada → digabung terus, tiada rekod "dibuang" untuk nama sebenar ----
+      C=await phone("S.family=[{n:'Nor Zulaikha Che Mohamad',g:'f',kid:false,id:'c0'},{n:'Nor Zulaikha',g:'f',kid:false,id:'c1'}]; save(); profSet(1); S.money=[{amt:2,cur:'SAR',cat:'makan',who:0,at:'cm'}]; save(); location.hash='#settings'; render()")
+      await C.bring_to_front(); await C.wait_for_selector('[data-fn="0"]', state='attached'); await C.fill('[data-fn="0"]','Nor Zulaikha'); await C.click('#famSave'); await C.wait_for_timeout(300)
+      st=await C.evaluate("({fam:S.family.map(f=>f.n).join(), g:JSON.stringify(S.famGone||{}), m:(S.family[S.money[0].who]||{}).n})")
+      check(st['fam']=='Nor Zulaikha' and 'nor zulaikha"' not in st['g'].replace('che mohamad"','') and st['m']=='Nor Zulaikha', f'tukar nama jadi pendua → digabung, nama sebenar selamat ({st})')
+      # ---- H1: tekan Simpan tanpa ubah nama tidak "menghidupkan semula" nama dibuang ----
+      await C.evaluate("S.famGone={'umar lama':{at:1, to:'Umar'}}; S.family.push({n:'Umar',g:'m',kid:true}); save(); render(); 0"); await C.wait_for_selector('[data-fn="1"]', state='attached')
+      await C.fill('[data-fn="1"]','Umarx'); await C.fill('[data-fn="1"]','Umar'); await C.click('#famSave'); await C.wait_for_timeout(200)
+      check('back' not in await C.evaluate("JSON.stringify(S.famGone)"), 'Simpan tanpa perubahan nama: tiada rekod "kembali" palsu')
+      # ---- H3: telefon baru taip nama penuh di skrin keluarga, kemudian terima keluarga dari telefon ketua ----
+      N=await phone("S.family=[{n:'Nor Zulaikha Che Mohamad',g:'f',kid:false}]; save(); syLowStamp('family'); profSet(0)")
+      pa=await A2.evaluate("JSON.stringify(clPack())"); await N.evaluate(f"syMerge({pa}); 0")
+      fn=await N.evaluate("S.family.map(f=>f.n).join()"); fa=await A2.evaluate("S.family.map(f=>f.n).join()")
+      check(fn==fa and 'Che Mohamad' not in fn, f'telefon baru: nama yang ditaip di skrin keluarga tidak ditambah ke keluarga ({fn})')
       check(not errs, 'tiada ralat JS '+'; '.join(errs[:3]))
       await b.close()
   finally: srv.terminate()

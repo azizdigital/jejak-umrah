@@ -9,7 +9,7 @@ const SY_KEY = LSP+'sync', SY_MAGIC = 'JEJAKSYNC1';
 const SY_LOCAL = ['meSet','meName','doa.nm','ck2','ckFor','vtUi','relOv','lang','theme','me','kidView','seen','wx','remind','sound','tripId','vaultExp','ckWhoF','doa.tab','doa.q','doa.at','vtShift','vtMap','til.tab','til.remote'];
 const SY_POS = [];   // (dahulu: family ikut kedudukan — kini satu unit, lihat SY_ATOM)
 const SY_ATOM = ['family'];   // satu unit: indeks ahli digunakan di merata tempat, jadi gabung/padam ikut kedudukan tidak selamat
-const syDeep = segs => segs[0]==='o:til' && segs[1]==='o:p' ? 4 : 3;   // progres tilawah setiap orang: log digabung ikut item
+const syDeep = segs => segs[0]==='o:til' && segs[1]==='o:p' ? 4 : segs[0]==='o:famGone' ? 2 : 3;   // famGone: satu rekod setiap nama   // progres tilawah setiap orang: log digabung ikut item
 let SY_NEW = false;
 const SY = (()=>{ let o={}; try{ SY_NEW = !localStorage.getItem(SY_KEY); o=JSON.parse(localStorage.getItem(SY_KEY)||'{}'); }catch(e){}
   return Object.assign({dev:'', name:'', mt:{}, last:{}, sent:'', pass:''}, o); })();
@@ -44,6 +44,7 @@ if((SY.v||0)<2){ const mt=SY.mt; let fm=0;
   if(fm) mt['o:family']=Math.max(mt['o:family']||0, fm);
   if(S.doa && S.doa.m && !S.doa.c) S.doa.c='';
   SY.v=2; sySave(); }
+if((SY.v||0)<3){ const mt=SY.mt; for(const k of Object.keys(mt)){ const sg=k.split(SEP); if(sg[0]==='o:famGone' && sg.length===3){ const key=sg[0]+SEP+sg[1]; mt[key]=Math.max(mt[key]||0, mt[k]||0); delete mt[k]; } } SY.v=3; sySave(); }
 let SY_PREV = syFlat(S);
 /* perubahan automatik semasa app dibuka (id baru, tarikh dikira, migrasi) tidak dikira sebagai 'lebih baru' —
    hanya perubahan selepas pengguna mula menyentuh app diberi masa */
@@ -58,7 +59,7 @@ if(SY_NEW && (S.family.some(f=>f&&f.n) || S.money.length || Object.keys(S.check|
 function syncTrack(){ try{ const cur=syFlat(S), t=Date.now(); let ch=false;
   if(SY_USER){ for(const p in cur) if(cur[p]!==SY_PREV[p]){ SY.mt[p]=t; ch=true; }
     for(const p in SY_PREV) if(!(p in cur)){ SY.mt[p]=t; ch=true; } }   // tanda padam
-  SY_PREV=cur; if(ch) sySave(); }catch(e){ console.error(e); } }
+  SY_PREV=cur; if(ch){ SY.dirtyAt=t; sySave(); } }catch(e){ console.error(e); } }
 
 /* ---------- tulis / padam satu laluan dalam S ---------- */
 function sySet(segs, json, del){ let o=S;
@@ -80,6 +81,9 @@ function syNormalize(R){ const Rs=Object.assign({}, R.state||{}), Rm=Object.assi
   for(const k of Object.keys(Rs)){ const sg=k.split(SEP); if(sg.length===3 && sg[0]==='o:til' && sg[1]==='o:p'){ let P; try{ P=JSON.parse(Rs[k]); }catch(e){ continue; }
       if(!P || typeof P!=='object' || Array.isArray(P)) continue; const t=Rm[k]||0; delete Rs[k]; delete Rm[k];
       const f=syFlat({til:{p:{[sg[2].slice(2)]:P}}}); for(const q in f){ Rs[q]=f[q]; if(t) Rm[q]=Math.max(Rm[q]||0, t); } } }
+  const fg={}; for(const k of Object.keys(Rs)){ const sg=k.split(SEP); if(sg[0]==='o:famGone' && sg.length===3){ const n=sg[1]; (fg[n]=fg[n]||{v:{},t:0}); try{ fg[n].v[sg[2].slice(2)]=JSON.parse(Rs[k]); }catch(e){} fg[n].t=Math.max(fg[n].t, Rm[k]||0); delete Rs[k]; delete Rm[k]; } }
+  for(const n in fg){ const key='o:famGone'+SEP+n; if(!(key in Rs)){ Rs[key]=JSON.stringify(fg[n].v); if(fg[n].t) Rm[key]=fg[n].t; } }
+  for(const k of Object.keys(Rm)){ const sg=k.split(SEP); if(sg[0]==='o:famGone' && sg.length===3) delete Rm[k]; }
   return Object.assign({}, R, {state:Rs, mt:Rm}); }
 /* kosongkan rekod masa (padam semua data / import ganti): JANGAN jadikan data lama sebagai "dipadam" yang menang ke atas keluarga */
 function syResetMeta(low){ SY.mt={}; SY.last={}; SY.cloud={}; if(low){ const f=syFlat(S); for(const p in f) if(f[p]!==SY_DEFFLAT[p]) SY.mt[p]=1; }
@@ -105,13 +109,21 @@ function syFamUnion(R){ const FK='o:family', Rs=R.state, Rm=R.mt; if(!Rs[FK]) re
   if(!lDef && !rDef){ const lF=syNm(LF[0])===hd(LF) && !!hd(LF), rF=syNm(RF[0])===hd(RF) && !!hd(RF); if(lF!==rF) rWins=rF; }
   // nama yang dibuang / digabung / ditukar di mana-mana telefon (S.famGone, disync): jangan dimasukkan semula
   const G=Object.assign({}, S.famGone||{}); for(const k of Object.keys(Rs)){ const sg=k.split(SEP); if(sg.length===2 && sg[0]==='o:famGone'){ try{ const v=JSON.parse(Rs[k]), n=sg[1].slice(2); if(!G[n] || (v.at||0)>(G[n].at||0)) G[n]=v; }catch(e){} } }
-  S.famGone=G; const gone = f => { const g=G[syNm(f)]; return !!(g && !g.back); };
-  const W0=rWins?RF:LF, X0=rWins?LF:RF, W=W0.filter(f=>!gone(f)), X=X0.filter(f=>!gone(f)), res=W.map(f=>Object.assign({}, f));
+  S.famGone=G; for(const n in G){ const key='o:famGone'+SEP+'o:'+n; Rs[key]=JSON.stringify(G[n]); Rm[key]=Math.max(Rm[key]||0, SY.mt[key]||0); }   // gelung biasa tidak boleh memulihkan rekod lama
+  const gone = f => { const n=syNm(f), g=G[n]; return !!(g && !g.back && (g.to||'').trim().toLowerCase()!==n); };   // 'to' menunjuk diri sendiri = bukan dibuang
+  // ke mana nama yang dibuang pergi (ikut rantai A→B→C, had 6 langkah)
+  const follow = n => { let x=n, k=0; while(G[x] && !G[x].back && G[x].to && k++<6){ const y=G[x].to.trim().toLowerCase(); if(!y || y===x) break; x=y; } return x; };
+  // telefon baru (skrin keluarga, masa -1) menerima senarai keluarga sebenar: jangan tambah nama yang hanya ditaip di telefon baru
+  const lowL = lt<0 && RF.some(f=>syNm(f)), lowR = rt<0 && LF.some(f=>syNm(f));
+  if(lowL) rWins=true; if(lowR) rWins=false;
+  const W0=rWins?RF:LF, X0=rWins?LF:RF, W=W0.filter(f=>!gone(f)), X=(lowL||lowR)?[]:X0.filter(f=>!gone(f)), res=[];
+  W.forEach(f=>{ const n=syNm(f); if(n && res.some(g=>syNm(g)===n)) return; res.push(Object.assign({}, f)); });   // nama sama dua kali dalam satu senarai → satu
   X.forEach((f,i)=>{ const n=syNm(f); if(n){ if(res.some(g=>syNm(g)===n)) return;
       if(res[i] && !syNm(res[i])){ res[i]=Object.assign({}, f); return; }   // tempat kosong (nama belum diisi) pada kedudukan sama
       res.push(Object.assign({}, f)); } });
   { const h=hd(), k=res.findIndex(g=>syNm(g)===h); if(h && k>0){ const [m]=res.splice(k,1); res.unshift(m); } }   // ketua sentiasa di atas
-  const mapOf = A => A.map((f,i)=>{ let n=syNm(f); if(n && gone(f)){ const to=(G[n].to||'').trim().toLowerCase(); const k=to ? res.findIndex(g=>syNm(g)===to) : -1; return k<0 ? null : k; }
+  const near = f => { const n=syNm(f), w=n.split(/\s+/).slice(0,2).join(' '); if(w.split(' ').length<2) return -1; return res.findIndex(g=>{ const m=syNm(g); return m && m!==n && (m.startsWith(w) || n.startsWith(m.split(/\s+/).slice(0,2).join(' '))) && (g.g||'')===(f.g||'') && !!g.kid===!!f.kid; }); };
+  const mapOf = A => A.map((f,i)=>{ let n=syNm(f); if(n && gone(f)){ const to=follow(n); let k=to && to!==n ? res.findIndex(g=>syNm(g)===to) : -1; if(k<0) k=near(f); return k<0 ? null : k; }
     if(n){ const k=res.findIndex(g=>syNm(g)===n); return k<0 ? (i<res.length ? i : null) : k; } return i<res.length ? i : null; });
   const mL=mapOf(LF), mR=mapOf(RF), idL=mL.every((v,i)=>v===i), idR=mR.every((v,i)=>v===i);
   const names = A => A.map(syNm).join('|');
@@ -131,6 +143,7 @@ function syFamUnion(R){ const FK='o:family', Rs=R.state, Rm=R.mt; if(!Rs[FK]) re
     delete P[a]; }
   S.family=res.map(f=>Object.assign({}, f));
   const after=syFlat(S), t=Date.now(); for(const p of new Set([...Object.keys(before), ...Object.keys(after)])) if(before[p]!==after[p]) SY.mt[p]=Math.max(t, (SY.mt[p]||0)+1);
+  if(!(typeof CL!=='undefined' && CL.merging)) SY.dirtyAt=t;   // dalam Sync sekarang: dihantar terus, bukan 'belum di-sync'
   if(JSON.stringify(res)!==JSON.stringify(RF)) SY.mt[FK]=Math.max(t, rt+1, lt+1);   // telefon lain perlu senarai bersama ini
   // pihak luar (dalam R)
   for(const k of Object.keys(Rs)){ const sg=k.split(SEP), top=sg[0];

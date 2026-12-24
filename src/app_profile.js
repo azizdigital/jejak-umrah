@@ -127,6 +127,7 @@ document.addEventListener('click', e=>{ if(!e.target.closest) return; const q=s=
 (function(){ const _m=syMerge; syMerge = function(R){ const n=_m(R);
   if(S.meSet && S.meName){ const cur=((S.family[S.me]||{}).n||'').trim();
     if(cur!==S.meName){ const k=S.family.findIndex(f=>(f.n||'').trim().toLowerCase()===S.meName.toLowerCase());
-      if(k>=0){ S.me=k; S.kidView=!!S.family[k].kid; } else { S.meSet=false; } save(); } }
+      let kk=k; if(kk<0 && S.famGone){ let x=S.meName.toLowerCase(), n=0; while(S.famGone[x] && S.famGone[x].to && n++<6) x=S.famGone[x].to.trim().toLowerCase(); kk=S.family.findIndex(f=>(f.n||'').trim().toLowerCase()===x); if(kk>=0) S.meName=S.family[kk].n; }
+      if(kk>=0){ S.me=kk; S.kidView=!!S.family[kk].kid; } else { S.meSet=false; } save(); } }
   return n; }; })();
 if(S.meSet && !S.meName && S.family[S.me] && S.family[S.me].n) S.meName=S.family[S.me].n.trim();
