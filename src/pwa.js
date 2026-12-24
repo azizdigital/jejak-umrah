@@ -76,27 +76,31 @@ async function pwaDownload(force=false){
   if(fail || stopped){ pwaBar(`⚠️ ${PL(`${fail} fail belum disimpan. Akan dicuba lagi bila ada internet.`,`${fail} files not saved yet. Will retry when online.`)} <button class="mini" id="pwaRetry">${PL('Cuba lagi','Retry')}</button>`,null,'warn');
     const b=document.getElementById('pwaRetry'); if(b) b.onclick=()=>pwaDownload(); }
   else { pwaBar(`✅ <b>${PL('Siap! App boleh digunakan tanpa internet.','Done! The app now works offline.')}</b>`,100,'ok'); setTimeout(()=>pwaBar(null),4000); if(typeof probeMedia==='function'){ probeMedia(); } }
-  if(route().v==='settings') render();
+  if(route().v==='settings' && !typingNow()) render();
 }
 window.addEventListener('online',()=>{ if(!pwaAutoOK()) return; pwaStatus().then(s=>{ if(s && s.need.length) pwaDownload(); }); });
 
 /* ---- kemas kini versi ---- */
 function pwaShowUpdate(){
   // FORCE UPDATE: semua pengguna (termasuk app di skrin utama) terus dikemas kini
-  if(PWA.reg && PWA.reg.waiting){ pwaApplyUpdate(); return; }
+  if(PWA.reg && PWA.reg.waiting){ pwaApplyUpdate(false); return; }   // automatik: muat semula bila terbiar
   if(pwaForceOnce()) return;
   pwaBar(`🆕 <b>${PL('Versi baru Jejak Umrah tersedia.','A new version of Jejak Umrah is available.')}</b> <button class="mini" id="pwaUpd">${PL('Kemas kini sekarang','Update now')}</button>`,null,'upd');
   const b=document.getElementById('pwaUpd'); if(b) b.onclick=pwaApplyUpdate;
-  if(route().v==='settings') render();
+  if(route().v==='settings' && !typingNow()) render();
 }
-function pwaApplyUpdate(){
+function pwaApplyUpdate(manual){
   const w=PWA.reg && PWA.reg.waiting;
-  PWA.manual=true; if(w){ pwaBar('⏳ '+PL('Mengemas kini…','Updating…')); w.postMessage('SKIP_WAITING'); }
-  else location.reload();
+  if(manual===false && w){ pwaActivateWhenIdle(); return; }
+  if(manual!==false) PWA.manual=true; if(w){ pwaBar('⏳ '+PL('Mengemas kini…','Updating…')); w.postMessage('SKIP_WAITING'); }
+  else if(manual!==false) location.reload(); else pwaReloadWhenIdle();
 }
+/* automatik: tunggu app terbiar, baru aktifkan versi baru (controllerchange → muat semula bila terbiar) */
+function pwaActivateWhenIdle(){ if(PWA.actT) return; const go=()=>{ const w=PWA.reg && PWA.reg.waiting; if(!w){ clearInterval(PWA.actT); PWA.actT=0; return true; } if(document.visibilityState==='visible' && Date.now()-(window.LAST_TAP||0)>8000 && pwaIdle()){ clearInterval(PWA.actT); PWA.actT=0; w.postMessage('SKIP_WAITING'); return true; } return false; };
+  if(!go()) PWA.actT=setInterval(go, 4000); }
 async function pwaCheckUpdate(manual){
   if(!PWA.on || !PWA.reg) return;
-  if(manual) toast('🔎 '+PL('Menyemak versi baru…','Checking for updates…'));
+  if(manual){ PWA.manual=true; toast('🔎 '+PL('Menyemak versi baru…','Checking for updates…')); }
   try{ await PWA.reg.update(); }catch(e){ if(manual) toast('📴 '+PL('Tiada internet','No internet')); return; }
   await new Promise(r=>setTimeout(r,1500));
   if(PWA.reg.waiting || PWA.reg.installing){ if(PWA.reg.installing) await new Promise(r=>PWA.reg.installing.addEventListener('statechange',e=>{ if(e.target.state==='installed'||e.target.state==='redundant') r(); })); pwaShowUpdate(); return; }
@@ -124,10 +128,10 @@ async function pwaHardRefresh(){
   pwaBar('⏳ '+PL('Memuat semula versi terkini…','Reloading the latest version…'));
   // selamat offline: minta SW baru dulu; buang cache lama hanya jika versi baru berjaya dimuat
   if(!navigator.onLine){ return; }
-  try{ if(PWA.reg){ await PWA.reg.update(); const w=PWA.reg.waiting||PWA.reg.installing; if(w){ PWA.manual=true; w.postMessage&&w.postMessage('SKIP_WAITING'); return; } } }catch(e){ return; }
+  try{ if(PWA.reg){ await PWA.reg.update(); const w=PWA.reg.waiting||PWA.reg.installing; if(w){ if(PWA.manual) w.postMessage&&w.postMessage('SKIP_WAITING'); else pwaActivateWhenIdle(); return; } } }catch(e){ return; }
   try{ const r=await fetch('index.html',{cache:'reload'}); if(!r.ok) return; }catch(e){ return; }
   for(const k of await caches.keys()) if(k.startsWith('ju-core')) await caches.delete(k);
-  location.reload();
+  if(PWA.manual) location.reload(); else pwaReloadWhenIdle();
 }
 
 /* ---- pasang ke skrin utama ---- */
@@ -204,7 +208,7 @@ if(PWA.on){
 }
 
 /* versi baru aktif: muat semula hanya bila selamat — bukan semasa menaip, sheet terbuka, dokumen dibuka atau sync berjalan */
-function pwaIdle(){ const a=document.activeElement; return !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && !document.querySelector('#modal.on, #profView, #salView')
+function pwaIdle(){ const a=document.activeElement, rv=(typeof route==='function'?route().v:''); return !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && !document.querySelector('#modal.on, #profView, #salView') && rv!=='sync' && !(typeof SYX!=='undefined' && (SYX.file||SYX.data)) && Date.now()-((typeof VT!=='undefined' && VT.pickAt)||0)>60000
   && !(typeof VT!=='undefined' && VT.key) && !(typeof CL!=='undefined' && CL.busy) && !(typeof SCAN!=='undefined' && SCAN && SCAN.busy); }
 function pwaReloadWhenIdle(){ if(PWA.manual){ location.reload(); return; }
   const go=()=>{ if(document.visibilityState==='visible' && Date.now()-(window.LAST_TAP||0)>8000 && !document.querySelector('#view input[type=file]:focus') && pwaIdle()){ location.reload(); return true; } return false; };

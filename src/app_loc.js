@@ -27,7 +27,7 @@ function locMsg(kid){ const p=LOC.pos; if(!p) return ''; const who=locWho(kid), 
   if(mt) lines.push(T(L(`🤝 Titik berkumpul kami: ${mt.n}`,`🤝 Our meeting point: ${mt.n}`)) + (mt.ll?` https://maps.google.com/?q=${mt.ll}`:''));
   lines.push(`— ${APP_NAME}`); return lines.join('\n'); }
 /* nombor: buang selain digit/+; 0xx (Malaysia) → +60xx */
-function locNum(t){ let n=String(t||'').replace(/[^\d+]/g,''); if(!n) return ''; if(n.startsWith('00')) n='+'+n.slice(2); else if(n.startsWith('0')) n='+60'+n.slice(1); else if(!n.startsWith('+')) n='+'+n; return n; }
+function locNum(t){ let n=String(t||'').replace(/[^\d+]/g,''); if(!n) return ''; if(n.startsWith('00')) n='+'+n.slice(2); else if(/^05\d{8}$/.test(n)) n='+966'+n.slice(1); else if(n.startsWith('0')) n='+60'+n.slice(1); else if(!n.startsWith('+')) n='+'+n; return n; }
 const locWa = (num, msg) => `https://wa.me/${num?num.replace(/\D/g,''):''}?text=${encodeURIComponent(msg)}`;
 const locSms = (num, msg) => `sms:${num||''}${/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)?'&':'?'}body=${encodeURIComponent(msg)}`;
 

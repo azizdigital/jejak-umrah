@@ -59,7 +59,7 @@ async def main():
       # sampaikan amanah sedekah
       mid=await pg.evaluate("S.duit.find(d=>d.n==='Mak Long').id"); await pg.click(f'[data-duitopen="{mid}"] .amt'); await pg.wait_for_selector('[data-duitdone]')
       await pg.click('[data-dwhere="haram"]'); await pg.click('[data-duitdone]'); await pg.wait_for_timeout(200)
-      m=await pg.evaluate(f"S.money.find(x=>x.amanah==='{mid}')"); check(m and m['amt']==50 and m['cur']=='MYR' and m['cat']=='sedekah', 'amanah disampaikan → direkod dalam Belanja (sedekah, RM)')
+      m=await pg.evaluate(f"S.money.find(x=>x.amanah==='{mid}')"); check(m and m['amt']==50 and m['cur']=='RM' and m['cat']=='sedekah', 'amanah disampaikan → direkod dalam Belanja (sedekah, RM)')
       check(await pg.evaluate("budActual().tot")==0, 'Belanja amanah tidak dikira dalam belanja peribadi (Budget)')
       wa=await pg.get_attribute('#modal [data-duittold]','href'); check(wa and 'wa.me/60193334444' in wa and 'Masjidil%20Haram' in wa and 'RM%2050' in wa, 'WhatsApp maklumkan Mak Long: RM 50, Masjidil Haram')
       await pg.evaluate("closeSheet()"); await pg.wait_for_timeout(100)

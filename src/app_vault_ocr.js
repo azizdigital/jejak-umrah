@@ -105,7 +105,7 @@ async function vtOcrKick(){ if(OCR.busy || !VT.key || !VT.idx) return; VT.idx.do
       doc.ocr.nums = ocrNums(Object.values(doc.ocr.pages).join('\n'), doc.ocr.f);
       await vtSaveIdx(); }
   }catch(e){ console.error(e); OCR.fail='err'; }
-  finally{ OCR.busy=false; OCR.cur=null; await ocrStop(); if(route().v==='vault' && VT.key && !$('#modal.on') && !VT.view) render(); else ocrBadge(); } }
+  finally{ OCR.busy=false; OCR.cur=null; await ocrStop(); if(route().v==='vault' && VT.key && !$('#modal.on') && !VT.view && !typingNow()) render(); else ocrBadge(); } }
 
 /* lencana kecil di atas senarai */
 function ocrBadge(){ const el=$('#ocrBadge'); if(!el) return; const n=ocrPending().length;

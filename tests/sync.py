@@ -22,7 +22,7 @@ async def main():
     async with pg.expect_download() as dl: await pg.click('#syGo')
     return await (await dl.value).path()
   async def recv(pg, path, pin=None, newpin=False, pw=True):
-    await pg.evaluate("location.hash='#sync'"); await pg.wait_for_selector('#syFile', state='attached'); await pg.set_input_files('#syFile', path)
+    await pg.evaluate("location.hash='#sync'"); await pg.wait_for_selector('#syRecvBtn'); await pg.click('#syRecvBtn'); await pg.wait_for_selector('#syFile', state='attached'); await pg.set_input_files('#syFile', path)
     await pg.wait_for_selector('#syOpen, #syMerge')
     if await pg.query_selector('#syP1') and pw: await pg.fill('#syP1', PW); await pg.click('#syOpen')
     await pg.wait_for_selector('#syMerge')
@@ -90,7 +90,7 @@ async def main():
       D=await dev(b); await recv(D, fl)
       check(await D.evaluate("S.family.map(f=>f.n).join(',')")=='Aziz,Siti,Umar' and await D.evaluate("S.check.lama")==True, 'peranti baru terima semua data dari telefon versi lama')
       # kata laluan salah
-      await B.evaluate("SY.pass=''; sySave()"); await B.evaluate("location.hash='#sync'"); await B.wait_for_selector('#syFile', state='attached'); await B.set_input_files('#syFile', f4)
+      await B.evaluate("SY.pass=''; sySave()"); await B.evaluate("location.hash='#sync'"); await B.wait_for_selector('#syRecvBtn'); await B.click('#syRecvBtn'); await B.wait_for_selector('#syFile', state='attached'); await B.set_input_files('#syFile', f4)
       await B.wait_for_selector('#syP1'); await B.fill('#syP1','salahsalah'); await B.click('#syOpen'); await B.wait_for_function("document.querySelector('#vtErr').textContent.length>0")
       check('salah' in (await B.inner_text('#vtErr')).lower() or 'wrong' in (await B.inner_text('#vtErr')).lower(), 'kata laluan salah ditolak')
       # fail sync juga boleh diterima dari skrin Simpanan dokumen

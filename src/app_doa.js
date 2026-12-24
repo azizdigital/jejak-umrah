@@ -43,8 +43,8 @@ function doaTplCard(){ const custom=!!(S.doaTpl && S.doaTpl.trim());
 const doaClean = (o, at) => ({n:String(o.n||'').slice(0,80), h:String(o.h||'').slice(0,1500), w:String(o.w||'').replace(/[^\d+]/g,'').slice(0,16), p:!!o.p, s:!!o.s, l:o.l==='en'?'en':'bm', at:String(at||'')});
 const doaOldBoxes = () => [...new Set((S.doaOld||[]).map(o=>o&&o.m).filter(m=>m && m!==S.doa.m && /^[A-Za-z0-9_-]{43}$/.test(m)))].slice(-3);
 let DOA_SAVED = '';
-async function doaSync(force){
-  if(!doaOn() || !S.doa.m || !DOA_API || DOA_BUSY) return; if(!force && Date.now()-DOA_LAST<30000) return;
+async function doaSync(force, gap){
+  if(!doaOn() || !S.doa.m || !DOA_API || DOA_BUSY) return; if(!force && Date.now()-DOA_LAST<(gap||30000)) return;
   if(navigator.onLine===false){ DOA_ERR='off'; return; }
   DOA_BUSY=true; DOA_LAST=Date.now(); const before=JSON.stringify([S.doa.it,S.doa.mk,S.doa.dl].map(o=>Object.keys(o).length))+JSON.stringify(S.doa.mk);
   try{ const K=await doaK();
@@ -52,7 +52,7 @@ async function doaSync(force){
       if(op.o==='mark') await doaPost(DOA_API, {a:'mark', r:K.r, id:op.id, ct:await doaEnc(K.fam, op.v, K.b+'|'+op.id)});
       else if(op.o==='del') await doaPost(DOA_API, {a:'del', r:K.r, id:op.id});
       S.doa.q.shift(); save(); }
-    const j=await doaPost(DOA_API, {a:'list', r:K.r});
+    const j=await doaPost(DOA_API, {a:'list', r:K.r, since: (Object.keys(S.doa.it).length && S.doa.at) ? S.doa.at : ''});   // ambil yang baru sahaja
     for(const [at,kind,id,data] of j.rows){
       if(kind==='m' && !S.doa.it[id]){ try{ const o=await doaDec(K.sub, data, K.b); S.doa.it[id]=doaClean(o, at); }catch(e){} }
       else if(kind==='k'){ try{ const o=await doaDec(K.fam, data, K.b+'|'+id); const cur=S.doa.mk[id]; if(!cur || (o.at||'')>=(cur.at||'')) S.doa.mk[id]={d:!!o.d, pl:String(o.pl||''), at:String(o.at||''), by:String(o.by||'').slice(0,40)}; }catch(e){} }
@@ -161,7 +161,7 @@ function doaQrSheet(){ openSheet(`<div class="sheet-h"><div class="h2" style="ma
 /* kad Hari Ini (sebelum & semasa perjalanan; selepas — hanya jika masih ada yang belum) */
 function doaHomeCard(){ if(!doaOn() || (typeof profIsKid==='function' && profIsKid())) return ''; const st=tripDayNow();
   if(!S.doa.m){ if(st.post) return ''; return `<div class="card row doahome" data-go="doa"><span class="ti">${ic('hands',22)}</span><div style="flex:1"><b>${T(L('Kumpul kiriman doa','Collect prayer requests'))}</b><div class="small muted">${T(L('Cipta pautan untuk saudara-mara menulis hajat doa','Create a link for family & friends to send prayer requests'))}</div></div>${ic('chev',18)}</div>`; }
-  doaSync(); const all=doaList(), b=all.filter(x=>!doaDone(x.id)).length; if(st.post && !b) return '';
+  doaSync(false, 10*60e3); const all=doaList(), b=all.filter(x=>!doaDone(x.id)).length; if(st.post && !b) return '';
   return `<div class="card row doahome" data-go="${b&&!st.pre?'doa/baca':'doa'}"><span class="ti">${ic('hands',22)}</span><div style="flex:1"><b>${T(L('Kiriman doa','Prayer requests'))}</b><div class="small muted">${b?T(L(`${b} belum didoakan · ${all.length} kiriman`,`${b} to pray for · ${all.length} requests`)):all.length?T(L(`Semua ${all.length} sudah didoakan`,`All ${all.length} prayed for`)):T(L('Belum ada kiriman — kongsi pautan','No requests yet — share the link'))}</div></div>${b?`<span class="doanum">${b}</span>`:''}${ic('chev',18)}</div>`; }
 
 document.addEventListener('click', async e=>{ const t=e.target;

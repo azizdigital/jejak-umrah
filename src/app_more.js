@@ -102,9 +102,10 @@ document.addEventListener('change', e=>{ if(e.target.id==='lp'){ S.lostPhones=e.
 
 /* ---------- BELANJA ---------- */
 const MCAT = [['food',L('Makan','Food')],['gift',L('Ole-ole','Souvenirs')],['dates',L('Kurma','Dates')],['trans',L('Pengangkutan','Transport')],['ticket',L('Tiket/muzium','Tickets')],['sedekah',L('Sedekah','Charity')],['other',L('Lain-lain','Other')]];
-VIEWS.money = () => { const r=+S.rate||1.2; const toRM=m=>m.cur==='RM'?m.amt:m.amt*r; const toSAR=m=>m.cur==='SAR'?m.amt:m.amt/r;
-  const tot=S.money.reduce((a,m)=>a+toRM(m),0), totS=S.money.reduce((a,m)=>a+toSAR(m),0);
-  const byCat=MCAT.map(([k,l])=>[l,S.money.filter(m=>m.cat===k).reduce((a,m)=>a+toRM(m),0)]).filter(x=>x[1]>0);
+VIEWS.money = () => { const r=+S.rate||1.2; const isRM=m=>m.cur==='RM'||m.cur==='MYR'; const toRM=m=>isRM(m)?m.amt:m.amt*r; const toSAR=m=>m.cur==='SAR'?m.amt:m.amt/r;
+  const own=S.money.filter(m=>!m.amanah);   // duit amanah orang lain bukan belanja sendiri
+  const tot=own.reduce((a,m)=>a+toRM(m),0), totS=own.reduce((a,m)=>a+toSAR(m),0);
+  const byCat=MCAT.map(([k,l])=>[l,own.filter(m=>m.cat===k).reduce((a,m)=>a+toRM(m),0)]).filter(x=>x[1]>0);
   return `${hdr(T(L('Belanja & riyal','Spending & riyal')))}
    <div class="card"><div class="row"><b>${T(L('Kadar','Rate'))}: 1 SAR =</b><input id="rate" class="num" inputmode="decimal" value="${r}"><b>RM</b></div><div class="small muted">${T(L('Ubah ikut kadar pengurup wang semasa.','Change to the current money-changer rate.'))}</div>
     <div class="conv"><input id="cvS" inputmode="decimal" placeholder="SAR"><span>⇄</span><input id="cvR" inputmode="decimal" placeholder="RM"></div></div>

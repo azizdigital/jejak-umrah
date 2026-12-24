@@ -1117,3 +1117,4 @@ div.scface{display:block;margin-top:4px}
 .amchip{padding:7px 12px;font-size:12.5px;min-height:34px}
 @supports (height:100dvh){ .cropstage img{max-height:calc(100dvh - 140px)} body{min-height:100dvh} }
 .clpend{display:flex;gap:6px;align-items:center;color:var(--gold,#9a6b12);font-weight:600;margin-top:8px}
+[data-theme="malam"] .tkt .btn:not(.ghost){color:var(--green)}

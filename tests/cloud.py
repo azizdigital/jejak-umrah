@@ -32,7 +32,7 @@ async def main():
       _,A=await phone(b, f"S.family={FAM}; profSet(0); S.doa.m='{M}'; S.money=[{{amt:100,cur:'SAR',cat:'makan',who:0,note:'Makan',at:'2026-12-28T10:00:00Z'}}]; save()", 'Aziz')
       await A.evaluate("location.hash='#sync'"); await A.wait_for_selector('#clOn', timeout=8000)
       check(True, 'Ketua: butang "Hidupkan sync online" bila pelayan belum dituntut')
-      await A.click('#clOn'); await A.wait_for_selector('#clNow', timeout=15000)
+      await A.click('#clOn'); await A.click('#clOn'); await A.wait_for_selector('#clNow', timeout=15000)
       st=await A.evaluate("SY.cloud"); check(st['st']=='ok' and st['ver']==1, f'Hidupkan: bersambung, data dimuat naik (ver {st.get("ver")})')
       pr=props(); raw=json.dumps(json.loads(urllib.request.urlopen(base+'/_rows').read()))
       check(pr.get('SYNC_BOX') and pr['SYNC_VER']=='1', 'pelayan: peti sync dituntut')

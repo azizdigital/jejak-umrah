@@ -79,10 +79,9 @@ async def main():
       check(st=={'fam':'Nor Zulaikha,Umar','me':'Nor Zulaikha','money':'Nor Zulaikha,Umar','til':20}, f'gabung "Nor Zulaikha Che Mohamad" ke "Nor Zulaikha": rekod & tilawah dipindah ({st})')
       # buka Sync peranti: ketikan yang sama tidak membuka pemilih fail; ketikan biasa selepas itu masih boleh
       opened=[]; pg.on('filechooser', lambda fc: opened.append(1))
-      await pg.evaluate("location.hash='#more'; 0"); await pg.wait_for_selector('[data-go="sync"]'); await pg.click('[data-go="sync"]'); await pg.wait_for_selector('#syFile', state='attached')
-      await pg.evaluate("document.querySelector('#syFile').closest('label').click(); 0"); await pg.wait_for_timeout(400)
-      check(not opened, 'buka Sync peranti: pemilih fail TIDAK terbuka sendiri')
-      await pg.wait_for_timeout(900); 
+      await pg.evaluate("location.hash='#more'; 0"); await pg.wait_for_selector('[data-go="sync"]'); await pg.click('[data-go="sync"]'); await pg.wait_for_selector('#syRecvBtn'); await pg.wait_for_timeout(1500)
+      check(not opened and not await pg.query_selector('#syFile'), 'buka Sync peranti: tiada pemilih fail di skrin (hanya butang Terima)')
+      await pg.click('#syRecvBtn'); await pg.wait_for_selector('#modal.on label:has(#syFile)'); check(not opened, 'tekan Terima: sheet dibuka, pemilih fail belum dibuka')
       async with pg.expect_file_chooser(timeout=3000) as fc: await pg.click('label:has(#syFile)')
       check(True, 'tekan "Terima dari peranti lain" selepas itu: pemilih fail dibuka seperti biasa')
       check(not errs, 'tiada ralat JS '+'; '.join(errs[:3]))

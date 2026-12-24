@@ -336,7 +336,7 @@ async function build(repoDir, opts = {}) {
 const BUILD='${BUILD}';
 const CORE_CACHE='${CORE_PREFIX}'+BUILD, MEDIA_CACHE='${MEDIA_CACHE}', TRIP_CACHE='${TRIP_CACHE}', OCR_CACHE='${OCR_CACHE}';
 const CORE=${pyDumps(CORE)};
-self.addEventListener('install',e=>{ e.waitUntil(caches.open(CORE_CACHE).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())); });
+self.addEventListener('install',e=>{ e.waitUntil(caches.open(CORE_CACHE).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'}))))); });   // tiada skipWaiting: app hantar SKIP_WAITING bila terbiar
 self.addEventListener('activate',e=>{ e.waitUntil((async()=>{ for(const k of await caches.keys()) if(k.startsWith('${CORE_PREFIX}') && k!==CORE_CACHE) await caches.delete(k); await self.clients.claim(); })()); });
 self.addEventListener('message',e=>{ if(e.data==='SKIP_WAITING') self.skipWaiting(); });
 self.addEventListener('notificationclick',e=>{ e.notification.close(); e.waitUntil(self.clients.matchAll({type:'window'}).then(l=>l.length?l[0].focus():self.clients.openWindow('./'))); });
@@ -364,6 +364,7 @@ self.addEventListener('fetch',e=>{
   e.respondWith(caches.match(req,{ignoreSearch:true}).then(r=>r||fetch(req)));
 });
 `;
+  try { new Function(sw); } catch (e) { throw new Error('sw.js syntax error: ' + e.message); }   // jangan terbitkan service worker yang rosak
   fs.writeFileSync(path.join(D, 'sw.js'), sw, 'utf8');
   for (const [label, text] of [['docs/index.html', html], ['docs/sw.js', sw], ['docs/manifest.webmanifest', manText], ['docs/assets.json', assetsText], ['docs/version.json', versionText], ...encTexts])
     leaks.push(...leakCheck(label, text));

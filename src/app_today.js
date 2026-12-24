@@ -4,7 +4,7 @@ function tzRefs(dt){ const v=viewTZ(); const out=[];
   if(v!==TZNAME.KL) out.push(`${T(L('Malaysia','Malaysia'))} ${fmtT(dt,TZNAME.KL)}`);
   return out.join(' · '); }
 function actPlace(a){ const z=(a.places||[]).map(zById).filter(Boolean)[0]; return z? T(z.t) : ''; }
-function zById(id){ return ZIARAH.find(z=>z.id===id); }
+function zById(id){ return ZIARAH.find(z=>z.id===id) || {id, t:L(String(id),String(id)), missing:true}; }   // id tidak dikenali tidak merosakkan skrin
 /* bandar untuk cuaca & solat: wx → city → pray → hotel pertama → makkah */
 function dayCity(d){ for(const k of [d.wx, d.city, d.pray]) if(k && CITY[k]) return k; const h=TRIP&&TRIP.hotels[0]; return h&&CITY[h.city]?h.city:'makkah'; }
 /* hari Jumaat di Tanah Suci (bukan hari perjalanan pulang/pergi di Malaysia) */

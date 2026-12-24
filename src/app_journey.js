@@ -217,7 +217,7 @@ document.addEventListener('click', e=>{
   const z=e.target.closest('[data-zk]'); if(z){ S.zkSel=z.dataset.zk; save(); tasbihSheet(); return; }
   const j=e.target.closest('[data-jx]'); if(!j) return; e.preventDefault(); const n=+(j.dataset.n||focusDay().n), k=j.dataset.jx;
   if(k==='lesson') lessonSheet(n);
-  else if(k==='lnext'){ const d=DAYS.find(x=>x.n===n), p=lessonPick(d); S.reflIdx=S.reflIdx||{}; S.reflIdx[n]=(p.i+1)%p.n; save(); lessonSheet(n); const c=$('.refl .rf-q'), by=$('.refl .rf-by'), q=lessonPick(d); if(c&&q){ c.textContent=T(q.x); if(by) by.textContent='— '+T(q.z.t).replace(/\s*\(.*\)$/,''); } }
+  else if(k==='lnext'){ const d=DAYS.find(x=>x.n===n), p=lessonPick(d); if(!p) return; S.reflIdx=S.reflIdx||{}; S.reflIdx[n]=(p.i+1)%p.n; save(); lessonSheet(n); const c=$('.refl .rf-q'), by=$('.refl .rf-by'), q=lessonPick(d); if(c&&q){ c.textContent=T(q.x); if(by) by.textContent='— '+T(q.z.t).replace(/\s*\(.*\)$/,''); } }
   else if(k==='journal') journalSheet(n);
   else if(k==='tasbih') tasbihSheet();
   else if(k==='summary') summarySheet();

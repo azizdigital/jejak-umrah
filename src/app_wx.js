@@ -14,7 +14,7 @@ async function wxFetch(city){
     const r=await fetch(url); if(!r.ok) return false; const j=await r.json(); const d={};
     j.daily.time.forEach((t,i)=>d[t]=[Math.round(j.daily.temperature_2m_max[i]), Math.round(j.daily.temperature_2m_min[i]), j.daily.precipitation_probability_max?.[i]??null, j.daily.weather_code?.[i]??null]);
     S.wx[city]={at:Date.now(), d}; save(); return true; }catch(e){ return false; } }
-function wxRefresh(cities){ Promise.all([...new Set(cities)].map(wxFetch)).then(r=>{ if(r.some(Boolean)) render(); }); }
+function wxRefresh(cities){ Promise.all([...new Set(cities)].map(wxFetch)).then(r=>{ if(r.some(Boolean) && !typingNow() && !document.querySelector('#modal.on')) render(); }); }
 function wxText(w){ const cond = w.code!=null && WXC[w.code] ? T(WXC[w.code]) : (w.src==='avg'? T(L('purata musim','seasonal avg')) : ''); return `${w.hi}° / ${w.lo}°${cond?` · ${cond}`:''}`; }
 function wear(w, city){ const a=[];
   if(w.lo<=12) a.push(L('Jaket tebal untuk malam & awal pagi','A warm jacket for night & early morning'));

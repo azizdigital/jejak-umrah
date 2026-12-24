@@ -108,13 +108,18 @@ function clStatTxt(){ const c=SY.cloud;
 function clPaint(){ const cc=document.getElementById('clCard'); if(/^#sync/.test(location.hash) && !document.querySelector('#modal.on') && (!!clCard() !== !!cc || (cc && !CL.busy && !!cc.querySelector('.clpend') !== clPending()))){ render(); return; }
   const s=document.getElementById('clStat'), b=document.getElementById('clNow');
   if(s) s.textContent=clStatTxt().replace(/<[^>]+>/g,''); if(b){ b.disabled=CL.busy; b.innerHTML=`${ic('refresh',16)} ${CL.busy?T(L('Sedang sync…','Syncing…')):T(L('Sync sekarang','Sync now'))}`; } }
-(function(){ const _v=VIEWS.sync; VIEWS.sync = (r) => { if(!SY.cloud.st) setTimeout(clProbe, 50); let h=_v(r); if(clOk()) h=h.replace(T(L('melalui AirDrop / WhatsApp · tanpa pelayan','via AirDrop / WhatsApp · no server')), (clAuto()?T(L('online (auto) · AirDrop / WhatsApp untuk dokumen','online (auto) · AirDrop / WhatsApp for documents')):T(L('online (tekan Sync sekarang) · AirDrop / WhatsApp untuk dokumen','online (tap Sync now) · AirDrop / WhatsApp for documents')))); const i=h.indexOf('<div class="card">'); const c=clCard();
-  return i<0 ? c+h : h.slice(0,i)+c+(c?sec(T(L('Manual (AirDrop / fail)','Manual (AirDrop / file)'))):'')+h.slice(i); }; })();
+(function(){ const _v=VIEWS.sync; VIEWS.sync = (r) => { if(!SY.cloud.st) setTimeout(clProbe, 50);
+  let h=_v(r); if(clOk()) h=h.replace(T(L('melalui AirDrop / WhatsApp · tanpa pelayan','via AirDrop / WhatsApp · no server')), (clAuto()?T(L('online (auto) · AirDrop / WhatsApp untuk dokumen','online (auto) · AirDrop / WhatsApp for documents')):T(L('online (tekan Sync sekarang) · AirDrop / WhatsApp untuk dokumen','online (tap Sync now) · AirDrop / WhatsApp for documents'))));
+  // kad online diletak SELEPAS kad manual: bila ia muncul (selepas semakan rangkaian) butang Hantar / Terima tidak teranjak
+  const c=clCard(), mark=sec(T(L('Cara guna','How to use'))), k=h.indexOf(mark);
+  const blk=`<div id="clSlot">${c?sec(T(L('Sync online keluarga','Family online sync')))+c:''}</div>`;
+  return k<0 ? h+blk : h.slice(0,k)+blk+h.slice(k); }; })();
 document.addEventListener('click', e=>{ if(!e.target.closest) return;
   if(e.target.closest('#clNow')){ clSync('manual'); return; }
   const au=e.target.closest('#clAuto'); if(au){ SY.clAuto=au.checked; sySave(); toast(au.checked?T(L('Sync auto dihidupkan','Auto-sync on')):T(L('Sync hanya bila ditekan','Sync only when tapped'))); if(au.checked) clSync('manual'); render(); return; }
   if(e.target.closest('#clRetry')){ SY.cloud={}; sySave(); CL.probed=false; CL.probe=''; clProbe(); return; }
-  const on=e.target.closest('#clOn'); if(on){ on.disabled=true; on.textContent=T(L('Menyambung…','Connecting…')); clClaim(); return; } });
+  const on=e.target.closest('#clOn'); if(on){ if(on.dataset.arm!=='1'){ on.dataset.arm='1'; on.textContent=T(L('Tekan sekali lagi untuk sahkan','Tap again to confirm')); setTimeout(()=>{ if(on.isConnected && on.dataset.arm==='1'){ on.dataset.arm=''; on.innerHTML=`${ic('wifi',16)} ${T(L('Hidupkan sync online','Turn on online sync'))}`; } }, 4000); return; }
+    on.disabled=true; on.textContent=T(L('Menyambung…','Connecting…')); clClaim(); return; } });
 
 /* ---------- bila sync ---------- */
 (function(){ const _save=save; save = function(){ _save.apply(this, arguments); if(clAuto() && SY_USER && !CL.merging && clOk() && !(document.activeElement && document.activeElement.matches && document.activeElement.matches('[data-fn],[data-psn]'))) clSchedule(); }; })();

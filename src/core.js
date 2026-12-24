@@ -1,10 +1,10 @@
 /* ============ JEJAK UMRAH — TERAS: keadaan, bahasa, laluan, ikon, masa ============ */
-const APP_VER = '3.13';
+const APP_VER = '3.14';
 /* identiti app (satu tempat): kunci simpanan Jejak Umrah dikekalkan supaya data jemaah sedia ada (v1.x) tidak hilang */
 const KEY = 'jejakUmrah.v1', LSP = 'jejakUmrah.', APP_SLUG = 'jejak-umrah', APP_URL = 'https://azizdigital.github.io/jejak-umrah/';
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TU_URL = 'https://azizdigital.github.io/teman-umrah/';
 
 /* ---------- KEADAAN (disimpan dalam telefon sahaja) ---------- */
@@ -32,7 +32,7 @@ let WAS_RESET = false;
   localStorage.setItem(RESET_MARK,'1');
 }catch(e){} })();
 let S = load();
-function load(){ try{ const o=JSON.parse(localStorage.getItem(KEY)||'{}'); const s=Object.assign(structuredClone(DEF), o); s.trip=Object.assign(structuredClone(DEF.trip), o.trip||{}); s.til=Object.assign(structuredClone(DEF.til), o.til||{}); s.doa=Object.assign(structuredClone(DEF.doa), o.doa||{}); return s; }catch(e){ return structuredClone(DEF); } }
+function load(){ try{ const o=JSON.parse(localStorage.getItem(KEY)||'{}'); (o.money||[]).forEach(m=>{ if(m && m.cur==='MYR') m.cur='RM'; }); const s=Object.assign(structuredClone(DEF), o); s.trip=Object.assign(structuredClone(DEF.trip), o.trip||{}); s.til=Object.assign(structuredClone(DEF.til), o.til||{}); s.doa=Object.assign(structuredClone(DEF.doa), o.doa||{}); return s; }catch(e){ return structuredClone(DEF); } }
 let SAVE_MASK = 0, SAVE_PEND = false;   // paparan ahli menapis S.* sementara semasa render — jangan simpan salinan bertapis
 let SAVE_WARN = 0;
 function save(){ if(SAVE_MASK){ SAVE_PEND=true; return; } try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ if(Date.now()-SAVE_WARN>60000){ SAVE_WARN=Date.now(); setTimeout(()=>toast(T(L('⚠️ Storan telefon penuh — data terbaru tidak disimpan. Kosongkan ruang telefon.','⚠️ Phone storage full — latest data not saved. Free up space.'))),0); } } if(typeof syncTrack==='function') syncTrack(); }
@@ -187,6 +187,7 @@ function render(){
   try{ document.documentElement.lang = S.lang==='en'?'en':'ms'; }catch(e){}
   const r=route(); const v=VIEWS[r.v] ? r.v : 'home';
   if(VIEWS[r.v]==null && r.v!=='home'){ // laluan Teman Umrah dari checklist (cth guide/ihram) → buka Teman Umrah
+    if(FORCED && !VIEWS[FORCED.split('/')[0]]){ FORCED=null; history.replaceState(null,'','#home'); return render(); }   // elak gelung
     window.open(TU_URL+'#'+location.hash.slice(1),'_blank','noopener'); history.replaceState(null,'','#check'); return render(); }
   afterHooks=[]; document.documentElement.lang = S.lang==='en'?'en':'ms';
   const html = VIEWS[v](r);
@@ -202,6 +203,7 @@ function render(){
   afterHooks.forEach(f=>{ try{ f(r); }catch(e){ console.error(e); } }); afterHooks=[];
 }
 function applyPrefs(){ document.documentElement.dataset.theme=S.theme; }
+const typingNow = () => { const a=document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type!=='checkbox' && a.type!=='radio' && a.type!=='file'); };
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('on'),1900); }
 function vib(p){ try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} }
 function openSheet(html, o={}){ $('#sheetBody').innerHTML=html; const m=$('#modal'); m.classList.toggle('center', !!o.center); m.classList.add('on'); const sh=m.querySelector('.sheet'); if(sh) sh.scrollTop=0; }
@@ -213,8 +215,8 @@ const sec = (t, extra='') => `<div class="h2">${ORN}<span>${t}</span>${extra?`<s
 /* ---------- klik global ---------- */
 document.addEventListener('click', e=>{
   const g=e.target.closest('[data-go]'); if(g && !e.target.closest('input,select,textarea')){ e.preventDefault(); go(g.dataset.go); return; }
+  const d=e.target.closest('[data-del]'); if(d){ e.stopPropagation(); S.custom=S.custom.filter(x=>x.id!==d.dataset.del); delete S.check[d.dataset.del]; save(); render(); return; }   // ✕ dahulu — butang berada dalam baris tick
   const c=e.target.closest('[data-chk]'); if(c){ const id=c.dataset.chk; S.check[id]=!S.check[id]; if(!S.check[id]) delete S.check[id]; vib(12); save(); render(); return; }
-  const d=e.target.closest('[data-del]'); if(d){ e.stopPropagation(); S.custom=S.custom.filter(x=>x.id!==d.dataset.del); delete S.check[d.dataset.del]; save(); render(); return; }
   const tu=e.target.closest('[data-tu]'); if(tu){ e.preventDefault(); window.open(TU_URL+'#'+tu.dataset.tu,'_blank','noopener'); return; }
   const dz=e.target.closest('[data-doa]'); if(dz){ e.preventDefault(); e.stopPropagation(); window.open(TU_URL+'#doa','_blank','noopener'); return; }
 });

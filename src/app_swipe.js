@@ -195,7 +195,7 @@ function placePage(z, d){ const days=placeDays(z.id), pano=panoUrl(z), kid=S.kid
      <button class="stampbtn ${S.stamp[z.id]?'on':''}" data-stamp="${z.id}">${ic('stamp',16)} ${S.stamp[z.id]?T(L('Pasport dicop','Stamped')):T(L('Dah sampai? Cop','Here? Stamp'))}</button></div></div>
    ${z.kid?`<div class="seg kidseg"><button class="${!S.kidView?'on':''}" data-kv="0">${T(L('Dewasa','Adult'))}</button><button class="${S.kidView?'on':''}" data-kv="1">${ic('star',15)} ${T(L('Versi anak','Kids'))}</button></div>`:''}
    <p class="lead">${esc(T(kid?z.kid:z.lead))}</p>
-   ${z.semak?`<div class="warnbox small">${ic('alert',16)}<div><b>${T(L('Semak dengan ustaz','Check with the ustaz'))}.</b> ${esc(T(z.semak)).slice(0,140)}${T(z.semak).length>140?'…':''}</div></div>`:''}
+   ${z.semak?`<div class="warnbox small">${ic('alert',16)}<div><b>${T(L('Semak dengan ustaz','Check with the ustaz'))}.</b> ${esc(T(z.semak).slice(0,140))}${T(z.semak).length>140?'…':''}</div></div>`:''}
    <div class="pbtns"><a class="btn sm" href="${gmapsUrl(z)}" target="_blank" rel="noopener">${ic('pin',16)} Maps</a>${pano?`<a class="btn sm ghost" href="${pano}" target="_blank" rel="noopener">${ic('globe',16)} 360°</a>`:''}<button class="btn sm ghost" data-go="atlas/${d.n}/${z.id}">${ic('map',16)} Atlas</button></div>
    <button class="readmore" data-more="${z.id}">${ORN}<span class="sf">${u('readMore')}</span><i>${T(L('Fakta · Kisah · Apa nak tengok · Pengajaran','Facts · Story · What to see · Lessons'))}</i>${ic('up',18)}</button>`; }
 document.addEventListener('click', e=>{ const m=e.target.closest('[data-more]'); if(!m) return; e.preventDefault(); const z=zById(m.dataset.more);

@@ -26,7 +26,7 @@ async def main():
       fam = lambda pg: pg.evaluate("S.family.map(f=>f.n).join(', ')")
       A=await phone(f"S.family=[{{n:'Aziz Mohamad',g:'m',kid:false}},{{n:'Nor Zulaikha Che Mohamad',g:'f',kid:false}},{{n:'Umar',g:'m',kid:true}}]; save(); profSet(0); S.doa.m='{M}'; "
                     "S.money=[{amt:50,cur:'SAR',cat:'makan',who:1,note:'untuk isteri',at:'2026-12-20T01:00:00Z'}]; save()", 'Aziz')
-      await A.evaluate("location.hash='#sync'; render(); 0"); await A.wait_for_selector('#clOn', timeout=10000); await A.click('#clOn'); await A.wait_for_selector('#clNow', timeout=15000)
+      await A.evaluate("location.hash='#sync'; render(); 0"); await A.wait_for_selector('#clOn', timeout=10000); await A.click('#clOn'); await A.click('#clOn'); await A.wait_for_selector('#clNow', timeout=15000)
       Z=await phone(f"S.family=[{{n:'Nor Zulaikha Che Mohamad',g:'f',kid:false}},{{n:'Nor Zulaikha',g:'f',kid:false}},{{n:'Umar',g:'m',kid:true}}]; save(); profSet(1); S.doa.m='{M}'; "
                     "S.money=[{amt:7,cur:'SAR',cat:'makan',who:1,note:'isteri beli',at:'2026-12-21T01:00:00Z'}]; save()", 'Isteri')
       await syncNow(Z); await syncNow(A)

@@ -137,7 +137,7 @@ document.addEventListener('click', async e=>{ if(!e.target.closest) return; cons
   if(q('#dDel')){ const b=q('#dDel'); if(b.dataset.arm!=='1'){ b.dataset.arm='1'; b.innerHTML=T(L('Tekan lagi untuk padam','Tap again to delete')); return; } const id=b.dataset.id; S.duit=S.duit.filter(x=>x.id!==id); S.money=(S.money||[]).filter(m=>m.amanah!==id); save(); closeSheet(); render(); return; }
   const dd=q('[data-duitdone]'); if(dd){ const d=S.duit.find(x=>x.id===dd.dataset.duitdone); if(!d) return; d.done=true; d.doneAt=amNowIso(); d.where=AM_PICK||'';
     if($('#dToMoney') && $('#dToMoney').checked && d.tujuan!=='doa'){ const cat={sedekah:'sedekah', wakaf:'sedekah', beli:'gift', dam:'other'}[d.tujuan]||'other';
-      S.money=(S.money||[]).filter(m=>m.amanah!==d.id); S.money.push({amt:d.rm, cur:'MYR', cat, who:S.me, note:`${T(L('Amanah','Trust'))} · ${d.n}${d.note?' · '+d.note:''}`, at:d.doneAt, amanah:d.id}); }
+      S.money=(S.money||[]).filter(m=>m.amanah!==d.id); S.money.push({amt:d.rm, cur:'RM', cat, who:S.me, note:`${T(L('Amanah','Trust'))} · ${d.n}${d.note?' · '+d.note:''}`, at:d.doneAt, amanah:d.id}); }
     save(); vib(15); amDuitSheet(d.id); render(); return; }
   const du=q('[data-duitundo]'); if(du){ const d=S.duit.find(x=>x.id===du.dataset.duitundo); if(d){ d.done=false; delete d.doneAt; delete d.where; S.money=(S.money||[]).filter(m=>m.amanah!==d.id); save(); amDuitSheet(d.id); render(); } return; }
   const dt=q('[data-duittold]'); if(dt){ const d=S.duit.find(x=>x.id===dt.dataset.duittold); if(d){ d.bal=d.bal||{}; d.bal.told=true; save(); setTimeout(render,300); } return; }

@@ -23,10 +23,11 @@ const VT = { key:null, idx:null, urls:{}, sel:new Set(), selMode:false, idleT:0,
 
 /* base64 url-safe berketul (fail besar — elak 'Maximum call stack') */
 function vtB64(bytes){ let s=''; const C=0x8000; for(let i=0;i<bytes.length;i+=C) s+=String.fromCharCode.apply(null, bytes.subarray(i,i+C)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
-const vtUnb64 = s => Uint8Array.from(atob(String(s).replace(/-/g,'+').replace(/_/g,'/') + '==='.slice((String(s).length+3)%4)), c=>c.charCodeAt(0));
+const vtUnb64 = s => { const b=atob(String(s).replace(/-/g,'+').replace(/_/g,'/') + '==='.slice((String(s).length+3)%4)); const u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; };   // gelung biasa: jauh lebih laju untuk gambar besar
 
 /* ---------- IndexedDB kecil ---------- */
-function vtDb(){ return new Promise((res,rej)=>{ const r=indexedDB.open(VT_DB,1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+let VT_DBP=null;   // satu sambungan sahaja (iPhone: banyak sambungan terbuka = memori)
+function vtDb(){ if(VT_DBP) return VT_DBP; VT_DBP=new Promise((res,rej)=>{ const r=indexedDB.open(VT_DB,1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onsuccess=()=>{ const db=r.result; db.onclose=()=>{ VT_DBP=null; }; db.onversionchange=()=>{ db.close(); VT_DBP=null; }; res(db); }; r.onerror=()=>{ VT_DBP=null; rej(r.error); }; }); return VT_DBP; }
 async function vtGet(k){ const db=await vtDb(); return new Promise((res,rej)=>{ const q=db.transaction('kv').objectStore('kv').get(k); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); }); }
 async function vtPut(k,v){ const db=await vtDb(); return new Promise((res,rej)=>{ const t=db.transaction('kv','readwrite'); t.objectStore('kv').put(v,k); t.oncomplete=()=>res(); t.onerror=()=>rej(t.error); }); }
 async function vtDel(k){ const db=await vtDb(); return new Promise((res,rej)=>{ const t=db.transaction('kv','readwrite'); t.objectStore('kv').delete(k); t.oncomplete=()=>res(); t.onerror=()=>rej(t.error); }); }
@@ -62,8 +63,12 @@ async function vtLoadIdx(){ const b=await vtGet('idx'); VT.idx = b ? JSON.parse(
 async function vtPutBlob(bytes){ const id='p'+Array.from(vtRand(9)).map(x=>x.toString(16).padStart(2,'0')).join(''); await vtPut('b:'+id, await vtSeal(VT.key, bytes, 'jejak-vault/b:'+id)); return id; }
 async function vtGetBlob(id){ const b=await vtGet('b:'+id); if(!b) throw new Error('missing'); return vtOpen(VT.key, b, 'jejak-vault/b:'+id); }
 function vtLock(){ if(typeof ocrStop==='function' && typeof OCR!=='undefined' && OCR.worker) ocrStop(); VT.key=null; VT.idx=null; VT.add=null; VT.sel.clear(); VT.selMode=false; Object.values(VT.urls).forEach(u=>URL.revokeObjectURL(u)); VT.urls={}; vtViewClose(); clearTimeout(VT.idleT); }
-function vtTouch(){ clearTimeout(VT.idleT); if(VT.key) VT.idleT=setTimeout(()=>{ vtLock(); if(route().v==='vault') render(); }, VT_LOCK_IDLE); }
-document.addEventListener('visibilitychange', ()=>{ if(document.hidden) VT.hiddenAt=Date.now(); else if(VT.key && VT.hiddenAt && Date.now()-VT.hiddenAt>VT_LOCK_BG){ vtLock(); if(route().v==='vault') render(); } });
+const vtBusy = () => !!(VT.add || (typeof SCAN!=='undefined' && SCAN && SCAN.busy) || Date.now()-(VT.pickAt||0)<10*60e3);
+function vtTouch(){ clearTimeout(VT.idleT); if(VT.key) VT.idleT=setTimeout(()=>{ if(vtBusy()){ vtTouch(); return; } vtLock(); if(route().v==='vault') render(); }, VT_LOCK_IDLE); }
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) VT.hiddenAt=Date.now(); else if(VT.key && VT.hiddenAt && Date.now()-VT.hiddenAt>VT_LOCK_BG && !vtBusy()){ vtLock(); if(route().v==='vault') render(); } });
+/* pemilih fail / kamera membuat app 'tersembunyi' — jangan kunci semasa memilih gambar */
+document.addEventListener('click', e=>{ if(e.target && e.target.closest && (e.target.closest('input[type=file]') || (e.target.closest('label') && e.target.closest('label').querySelector('input[type=file]')))) VT.pickAt=Date.now(); }, true);
+document.addEventListener('change', e=>{ if(e.target && e.target.type==='file') VT.pickAt=0; }, true);
 ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev, ()=>{ if(VT.key) vtTouch(); }, {passive:true}));
 
 /* ringkasan tarikh luput (tanpa nombor dokumen) supaya amaran boleh tunjuk walaupun terkunci */

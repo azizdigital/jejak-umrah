@@ -7,7 +7,7 @@
 
 const profIsKid = () => !!(S.family[S.me] && S.family[S.me].kid);
 function profName(){ return famName(S.me) || ''; }
-function profSet(i){ S.meName=((S.family[i]||{}).n||'').trim(); if(S.doa && S.doa.nm && S.family.some((f,k)=>k!==i && (f.n||'').trim()===S.doa.nm.trim())) S.doa.nm='';
+function profSet(i){ PROF_SKIP=false; S.meName=((S.family[i]||{}).n||'').trim(); if(S.doa && S.doa.nm && S.family.some((f,k)=>k!==i && (f.n||'').trim()===S.doa.nm.trim())) S.doa.nm='';
   S.me=i; S.meSet=true; const f=S.family[i]||{}; S.kidView=!!f.kid; S.ckFor=undefined; if(S.ck2) S.ck2.open='';
   if(typeof ckApplyProfile==='function') ckApplyProfile(); save(); }
 
@@ -38,7 +38,8 @@ function profPrompt(force){ if($('#profView')) return; const ov=document.createE
     ${force?`<button class="mini" data-profclose="1" style="margin-top:6px">${T(L('Batal','Cancel'))}</button>`:''}</div>`;
   document.body.appendChild(ov); document.body.classList.add('vtviewing'); }
 function profClose(){ const ov=$('#profView'); if(ov) ov.remove(); document.body.classList.remove('vtviewing'); }
-function profCheck(){ if(S.meSet || $('#profView') || !TRIP || !S.family.length) return; if(['final'].includes(route().a)) return; profPrompt(false); }
+let PROF_SKIP=false;   // pengguna pilih Buka Sync / Tetapan dari skrin profil — jangan tunjuk semula sehingga profil dipilih
+function profCheck(){ if(S.meSet || $('#profView') || !TRIP || !S.family.length) return; if(PROF_SKIP || ['sync','keluarga','settings'].includes(route().v)) return; if(['final'].includes(route().a)) return; profPrompt(false); }
 
 /* kad di Tetapan */
 function profCard(){ const f=S.family[S.me]||{}, set=!!S.meSet;
@@ -53,11 +54,11 @@ document.addEventListener('click', e=>{ if(!e.target.closest) return; const q=s=
   if(q('[data-psadd]')){ profReadSetup(); S.family.push({n:'',g:'m',kid:true}); $('#profView').innerHTML=profSetupHtml(); return; }
   const pd=q('[data-psdel]'); if(pd){ profReadSetup(); S.family.splice(+pd.dataset.psdel,1); $('#profView').innerHTML=profSetupHtml(); return; }
   if(q('[data-psgo]')){ profReadSetup(); if(!S.family.some(f=>f.n)) return toast(T(L('Isi sekurang-kurangnya satu nama','Enter at least one name'))); S.family=S.family.filter((f,i)=>f.n || i===0); save(); if(typeof syLowStamp==='function') syLowStamp('family'); profClose(); profPrompt(true); const c=$('[data-profclose]'); if(c) c.remove(); return; }
-  if(q('[data-pssync]')){ profClose(); S.meSet=false; go('sync'); return; }
+  if(q('[data-pssync]')){ PROF_SKIP=true; profClose(); S.meSet=false; go('sync'); return; }
   const pk=q('[data-profpick]'); if(pk){ const i=+pk.dataset.profpick;
     if(S.meSet && i!==S.me){ profClose(); return profConfirm(i); }   // tukar profil: sahkan kali ke-2
     profClose(); profSet(i); toast(T(L(`Selamat datang, ${famName(i)}`,`Welcome, ${famName(i)}`))); render(); return; }
-  if(q('[data-proffam]')){ profClose(); S.meSet=S.meSet||false; go('settings'); setTimeout(()=>{ const f=$('.fam'); if(f) f.scrollIntoView({block:'center'}); }, 250); return; }
+  if(q('[data-proffam]')){ PROF_SKIP=true; profClose(); S.meSet=S.meSet||false; go('settings'); setTimeout(()=>{ const f=$('.fam'); if(f) f.scrollIntoView({block:'center'}); }, 250); return; }
   if(q('[data-profclose]')){ profClose(); return; }
   if(q('[data-profchange]')){ profPrompt(true); return; }   // sahkan kali pertama: pilih nama
   const y=q('[data-profyes]'); if(y){ profSet(+y.dataset.profyes); closeSheet(); toast(T(L('Profil ditukar','Profile changed'))); render(); return; }

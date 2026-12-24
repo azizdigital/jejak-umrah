@@ -187,7 +187,8 @@ async function syVaultPack(){ if(!VT.key || !VT.idx) return null; const docs=VT.
 async function syVaultMerge(V){ const n={added:0, updated:0, removed:0}; VT.idx.del=VT.idx.del||{};
   for(const [id,t] of Object.entries(V.del||{})){ if((VT.idx.del[id]||0)<t) VT.idx.del[id]=t; const mine=VT.idx.docs.find(x=>x.id===id);
     if(mine && (mine.at||0)<t){ for(const p of mine.pages) await vtDel('b:'+p.id).catch(()=>{}); VT.idx.docs=VT.idx.docs.filter(x=>x.id!==id); n.removed++; } }
-  for(const d of V.docs||[]){ if((VT.idx.del[d.id]||0)>=(d.at||0)) continue; const mine=VT.idx.docs.find(x=>x.id===d.id);
+  for(const d of V.docs||[]){ await new Promise(r=>setTimeout(r,0));   // beri peluang skrin bergerak antara dokumen
+    if((VT.idx.del[d.id]||0)>=(d.at||0)) continue; const mine=VT.idx.docs.find(x=>x.id===d.id);
     if(mine && (mine.at||0)>=(d.at||0)) continue;
     let who=String(d.who); if(d.whoName){ const i=S.family.findIndex((f,ix)=>(famName(ix)||'').trim().toLowerCase()===d.whoName.trim().toLowerCase()); if(i>=0) who=String(i); }
     if(who!==VT_SHARED && !S.family[+who]) who=VT_SHARED;
@@ -224,7 +225,7 @@ VIEWS.sync = () => { const last=Object.values(SY.last).sort((a,b)=>b.at.localeCo
     <div class="small muted">${T(L('Nama peranti ini','This device'))}</div>
     <div class="row" style="gap:8px;align-items:center"><input id="syName" class="vtin" style="flex:1" value="${esc(syDevName())}" maxlength="30"></div>
     <button class="btn block" id="sySend" style="margin-top:6px">${ic('up',16)} ${T(L('Hantar ke peranti lain','Send to another device'))}</button>
-    <label class="btn ghost block" style="margin-top:8px">${ic('dl',16)} ${T(L('Terima dari peranti lain','Receive from another device'))}<input type="file" id="syFile" accept=".jejak,application/octet-stream" hidden></label>
+    <button class="btn ghost block" id="syRecvBtn" style="margin-top:8px">${ic('dl',16)} ${T(L('Terima dari peranti lain','Receive from another device'))}</button>
     <div class="small muted" style="margin-top:10px">${T(L('Terakhir hantar:','Last sent:'))} <b>${esc(syAgo(SY.sent))}</b></div>
     ${last.map(x=>`<div class="small muted">${T(L('Terima dari','Received from'))} <b>${esc(x.name)}</b>: ${esc(syAgo(x.at))}</div>`).join('')}
   </div>
@@ -297,3 +298,10 @@ document.addEventListener('click', async e=>{ const q=s=>e.target.closest(s);
   const me=q('[data-syme]'); if(me){ profSet(+me.dataset.syme); closeSheet(); toast(T(L('Disimpan','Saved'))); render(); return; }
 });
 document.addEventListener('change', async e=>{ if(e.target.id!=='syFile') return; const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return; SYX.file=f; syRecvSheet(); });
+
+/* "Terima": buka sheet dahulu — pemilih fail hanya dibuka dengan ketikan kedua yang disengajakan (elak terbuka sendiri) */
+document.addEventListener('click', e=>{ if(!e.target.closest || !e.target.closest('#syRecvBtn')) return;
+  openSheet(`<div class="h2" style="margin-top:0">${T(L('Terima dari peranti lain','Receive from another device'))}</div>
+    <p class="small">${T(L('Pilih fail <b>.jejak</b> yang diterima melalui AirDrop / WhatsApp (biasanya dalam Files › Downloads, atau folder WhatsApp).','Choose the <b>.jejak</b> file received via AirDrop / WhatsApp (usually in Files › Downloads, or the WhatsApp folder).'))}</p>
+    <label class="btn block">${ic('dl',16)} ${T(L('Pilih fail .jejak','Choose .jejak file'))}<input type="file" id="syFile" accept=".jejak,application/octet-stream" hidden></label>
+    <button class="btn ghost block" data-profno="1" style="margin-top:8px">${T(L('Batal','Cancel'))}</button>`); });
