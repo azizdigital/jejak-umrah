@@ -85,6 +85,14 @@ async def main():
       check('belum di-sync' in await Z2.inner_text('#clCard'), 'kad Sync tunjuk "ada perubahan belum di-sync"')
       await Z2.click('#clNow'); await Z2.wait_for_function("!CL.busy", timeout=15000); await Z2.wait_for_timeout(300)
       check(int(props()['SYNC_VER'])==int(v0)+1, 'tekan Sync sekarang: perubahan dihantar')
+      # ---- telefon Umar: status lama 'tidak bersambung' disimpan, kemudian terima kunci keluarga dari fail sync ----
+      _,U0=await phone(b, f"S.family={FAM}; profSet(2); SY.cloud={{st:'closed', tried:Date.now(), ks:'lama'}}; SY.last={{x:{{name:'iPhone',at:new Date().toISOString()}}}}; sySave(); save()", 'Umar0', auto=False)
+      await U0.evaluate("location.hash='#sync'; render(); 0"); await U0.wait_for_timeout(1200)
+      check(await U0.query_selector('#clCard') and 'Belum bersambung' in await U0.inner_text('#clCard'), 'telefon Umar tanpa kunci betul: kad "Belum bersambung" + cara membetulkan')
+      k=await A.evaluate("S.cloud.k"); await U0.evaluate(f"S.cloud={{k:'{k}'}}; save(); location.hash='#home'; 0"); await U0.wait_for_timeout(200)
+      await U0.evaluate("location.hash='#sync'; 0"); await U0.wait_for_selector('#clNow', timeout=10000)
+      check(True, 'selepas terima kunci keluarga: status lama dilupakan, butang Sync sekarang muncul')
+      await U0.click('#clNow'); await U0.wait_for_function("!CL.busy && SY.cloud.st==='ok'", timeout=15000); check(await U0.evaluate("S.money.length")>0, 'telefon Umar: Sync sekarang berjaya')
       # ---- keluarga lain ----
       _,O=await phone(b, "S.family=[{n:'Hassan',g:'m',kid:false}]; profSet(0); S.doa.m='Zz9yX8wV7uT6sR5qP4oN3mL2kJ1iH0gF9eD8cB7aA6b'; save()", 'Lain')
       await O.wait_for_function("SY.cloud.st==='closed'", timeout=15000); check(True, 'keluarga lain (ada Kiriman doa sendiri): ditolak pelayan')

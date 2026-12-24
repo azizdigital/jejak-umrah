@@ -53,6 +53,7 @@ async function clSync(why){
       try{ const p=await doaPost(DOA_API, {a:'sput', r:K.r, base:g.ver, d:await clSeal(K, clPack())}, 60000); c.ver=p.ver; break; }
       catch(e){ if(e.message!=='stale' || tries===2) throw e; } }
     if(!(S.cloud && S.cloud.k)){ CL.merging=true; S.cloud=Object.assign({}, S.cloud, {k:K.ck}); save(); CL.merging=false; }
+    c.ks=syHash(clSrc());   // sumber kunci kini S.cloud.k (kunci sama)
     Object.assign(c, {st:'ok', was:true, at:new Date().toISOString(), err:''}); if((SY.dirtyAt||0)<=t0) SY.cleanAt=Date.now(); else SY.cleanAt=t0;
     if(why==='manual') toast(got ? T(L(`Sync siap · ${got} perubahan diterima`,`Synced · ${got} change(s) received`)) : T(L('Sync siap · semua terkini','Synced · all up to date')));
   }catch(e){ const m=String(e && e.message || e);
@@ -65,16 +66,21 @@ function clRender(){ const a=document.activeElement, typing=a && /^(INPUT|TEXTAR
   if(typing || document.querySelector('#modal.on') || document.querySelector('#profView')){ CL.pending=true; return; } CL.pending=false; render(); }
 document.addEventListener('focusout', ()=>{ if(CL.pending) setTimeout(()=>{ if(CL.pending) clRender(); }, 300); });
 /* semak sama ada pelayan masih terbuka (untuk butang Hidupkan pada telefon ketua) */
-async function clProbe(){ if(!DOA_API || CL.busy || SY.cloud.st || CL.probed) return; CL.probed=true; const K=await clKey();
-  if(K){ try{ await doaPost(DOA_API, {a:'sget', r:K.r}, 20000); Object.assign(SY.cloud, {st:'ok', was:true, ks:syHash(CL.keyOf)}); }   // semak sahaja — tiada gabung/hantar
-    catch(e){ const m=String(e.message); if(m==='closed'||m==='free') Object.assign(SY.cloud, {st:m, tried:Date.now(), ks:syHash(CL.keyOf)}); else if(m==='op'){ SY.cloud.st='err'; SY.cloud.err='op'; } }
+/* kunci semasa (tanpa async): berubah bila telefon menerima kunci keluarga dari fail sync / QR */
+const clSrc = () => { const k0=S.cloud && S.cloud.k; return k0 ? 'k:'+k0 : (S.doa && S.doa.m ? 'd:'+S.doa.m : ''); };
+async function clProbe(){ if(!DOA_API || CL.busy || CL.probing || (clOk() && SY.cloud.ks===syHash(clSrc()))) return;
+  const pk=syHash(clSrc()); if(pk===CL.probeKs && Date.now()-(CL.probedAt||0)<10000) return; CL.probing=true; CL.probedAt=Date.now(); CL.probeKs=pk;
+  try{ await clProbe2(); } finally{ CL.probing=false; } }
+async function clProbe2(){ const K=await clKey();
+  if(K){ try{ await doaPost(DOA_API, {a:'sget', r:K.r}, 20000); Object.assign(SY.cloud, {st:'ok', was:true, ks:syHash(clSrc())}); }   // semak sahaja — tiada gabung/hantar
+    catch(e){ const m=String(e.message); if(m==='closed'||m==='free') Object.assign(SY.cloud, {st:m, tried:Date.now(), ks:syHash(clSrc())}); else if(m==='op'){ SY.cloud.st='err'; SY.cloud.err='op'; } }
     sySave(); return clPaint(); }
   /* tiada kunci lagi: tanya pelayan sama ada masih terbuka — keputusan TIDAK disimpan (telefon ini mungkin menerima kunci keluarga kemudian) */
   try{ await doaPost(DOA_API, {a:'sget', r:doaB64(crypto.getRandomValues(new Uint8Array(32)))}, 20000); }
   catch(e){ CL.probe=String(e.message); }
   clPaint(); }
 async function clClaim(){ if(!(S.cloud && S.cloud.k) && !(S.doa && S.doa.m)){ S.cloud={k:doaB64(crypto.getRandomValues(new Uint8Array(32)))}; save(); }
-  const K=await clKey();
+  const K=await clKey(); SY.cloud.ks=syHash(clSrc());
   try{ await doaPost(DOA_API, {a:'sclaim', r:K.r}, 30000); }
   catch(e){ const m=String(e.message); if(m==='closed'){ SY.cloud.st='closed'; sySave(); toast(T(L('Sync online ini milik keluarga lain','This online sync belongs to another family'))); render(); return; }
     toast(T(L('Tidak dapat sambung — semak internet','Could not connect — check internet'))); return; }
@@ -98,6 +104,9 @@ function clCard(){ const c=SY.cloud;
      <div class="small muted">${T(L('Semua telefon keluarga sync sendiri melalui internet — tak perlu AirDrop lagi. Dokumen kekal manual.','All family phones sync on their own over the internet — no more AirDrop. Documents stay manual.'))}</div></div></div>
      <button class="btn block" id="clOn" style="margin-top:10px">${ic('wifi',16)} ${T(L('Hidupkan sync online','Turn on online sync'))}</button>
      ${!(S.doa && S.doa.m) && !(S.cloud && S.cloud.k) ? `<div class="small muted" style="margin-top:6px">${T(L('Selepas hidupkan, hantar sekali fail sync ke telefon isteri & anak (butang di bawah). Lepas itu semuanya auto.','After turning on, send one sync file to your family\'s phones (button below). After that it is automatic.'))}</div>`:''}</div>`;
+  if((c.st==='closed' || (!clSrc() && !isHead() && CL.probe)) && Object.keys(SY.last||{}).length) return `<div class="card clcard" id="clCard"><div class="row" style="gap:10px;align-items:center"><span class="ti cl-ti off">${ic('wifi',20)}</span><div style="flex:1"><b>${T(L('Belum bersambung ke sync keluarga','Not connected to family sync yet'))}</b>
+     <div class="small muted">${T(L('Telefon ini belum ada kunci sync keluarga yang betul. Di telefon ketua (yang tekan Hidupkan sync online): <b>Hantar ke peranti lain</b> → terima fail itu di sini dengan <b>Terima dari peranti lain</b>. Lepas itu butang Sync sekarang akan muncul.','This phone does not have the right family sync key yet. On the head\'s phone (the one that turned on online sync): <b>Send to another device</b> → receive it here with <b>Receive from another device</b>. Then the Sync now button appears.'))}</div></div></div>
+     <button class="btn ghost block sm" id="clRetry" style="margin-top:8px">${ic('refresh',15)} ${T(L('Semak semula','Check again'))}</button></div>`;
   return ''; }
 /* ada perubahan tempatan selepas sync terakhir? */
 function clPending(){ return (SY.dirtyAt||0) > (SY.cleanAt||0); }   // jam telefon ini sahaja — tidak terjejas oleh jam telefon lain
@@ -108,7 +117,9 @@ function clStatTxt(){ const c=SY.cloud;
 function clPaint(){ const cc=document.getElementById('clCard'); if(/^#sync/.test(location.hash) && !document.querySelector('#modal.on') && (!!clCard() !== !!cc || (cc && !CL.busy && !!cc.querySelector('.clpend') !== clPending()))){ render(); return; }
   const s=document.getElementById('clStat'), b=document.getElementById('clNow');
   if(s) s.textContent=clStatTxt().replace(/<[^>]+>/g,''); if(b){ b.disabled=CL.busy; b.innerHTML=`${ic('refresh',16)} ${CL.busy?T(L('Sedang sync…','Syncing…')):T(L('Sync sekarang','Sync now'))}`; } }
-(function(){ const _v=VIEWS.sync; VIEWS.sync = (r) => { if(!SY.cloud.st) setTimeout(clProbe, 50);
+(function(){ const _v=VIEWS.sync; VIEWS.sync = (r) => {
+  const ks=clSrc() ? syHash(clSrc()) : ''; if(SY.cloud.st && SY.cloud.ks!==ks && !CL.busy){ SY.cloud={}; sySave(); }   // kunci baru diterima → lupakan status lama ("tidak bersambung")
+  if(!clOk()) setTimeout(clProbe, 50);
   let h=_v(r); if(clOk()) h=h.replace(T(L('melalui AirDrop / WhatsApp · tanpa pelayan','via AirDrop / WhatsApp · no server')), (clAuto()?T(L('online (auto) · AirDrop / WhatsApp untuk dokumen','online (auto) · AirDrop / WhatsApp for documents')):T(L('online (tekan Sync sekarang) · AirDrop / WhatsApp untuk dokumen','online (tap Sync now) · AirDrop / WhatsApp for documents'))));
   // kad online diletak SELEPAS kad manual: bila ia muncul (selepas semakan rangkaian) butang Hantar / Terima tidak teranjak
   const c=clCard(), mark=sec(T(L('Cara guna','How to use'))), k=h.indexOf(mark);
@@ -117,7 +128,7 @@ function clPaint(){ const cc=document.getElementById('clCard'); if(/^#sync/.test
 document.addEventListener('click', e=>{ if(!e.target.closest) return;
   if(e.target.closest('#clNow')){ clSync('manual'); return; }
   const au=e.target.closest('#clAuto'); if(au){ SY.clAuto=au.checked; sySave(); toast(au.checked?T(L('Sync auto dihidupkan','Auto-sync on')):T(L('Sync hanya bila ditekan','Sync only when tapped'))); if(au.checked) clSync('manual'); render(); return; }
-  if(e.target.closest('#clRetry')){ SY.cloud={}; sySave(); CL.probed=false; CL.probe=''; clProbe(); return; }
+  if(e.target.closest('#clRetry')){ SY.cloud={}; sySave(); CL.probedAt=0; CL.probe=''; clProbe(); return; }
   const on=e.target.closest('#clOn'); if(on){ if(on.dataset.arm!=='1'){ on.dataset.arm='1'; on.textContent=T(L('Tekan sekali lagi untuk sahkan','Tap again to confirm')); setTimeout(()=>{ if(on.isConnected && on.dataset.arm==='1'){ on.dataset.arm=''; on.innerHTML=`${ic('wifi',16)} ${T(L('Hidupkan sync online','Turn on online sync'))}`; } }, 4000); return; }
     on.disabled=true; on.textContent=T(L('Menyambung…','Connecting…')); clClaim(); return; } });
 
