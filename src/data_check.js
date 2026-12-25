@@ -40,7 +40,9 @@ const PREP = [
  ['p-roamortu','w4','o',L("Hidupkan & uji data roaming pada telefon ibu bapa","Switch on & test data roaming on parents' phones")],
  ['p-bajet','w4','a',L("Sediakan bajet: makan, dobi, pengangkutan, sedekah, kecemasan, dam","Prepare a budget: food, laundry, transport, charity, emergency, dam")],
  ['p-salinan','w4','a',L("Buat salinan dokumen (fotokopi + telefon/cloud); beri satu set kepada keluarga","Copy your documents (paper + phone/cloud); leave a set with family")],
+ ['p-digitalkes','w4','a',L("Simpan salinan digital preskripsi & maklumat kesihatan dalam telefon","Keep digital copies of prescriptions & health info on your phone")],
  ['p-kerusi','w4','o',L("Tempah kerusi roda di airport melalui syarikat penerbangan / agensi","Book an airport wheelchair through the airline / agency")],
+ ['p-kerusiharam','w4','o',L("Rancang kerusi roda di Masjidil Haram / Masjid Nabawi (sewa di sana atau bawa sendiri)","Plan a wheelchair at Masjidil Haram / Masjid Nabawi (rent there or bring your own)")],
  ['p-beli','w4','a',L("Beli barang yang belum ada (ikut tab Barang)","Buy what you don't have yet (see the Packing tab)")],
  ['p-kitubat','w4','a',L("Beli kit ubat ikut tab Barang (Kesihatan & ubat)","Buy your medicine kit (Packing tab → Health & medicine)"),L("Tanya ahli farmasi jika ada penyakit kronik atau alahan.","Ask a pharmacist if you have a chronic illness or allergy.")],
  ['p-alatmed','w4','a',L("Maklumkan syarikat penerbangan jika membawa alat perubatan (CPAP, insulin)","Tell the airline if you carry medical devices (CPAP, insulin)")],
@@ -110,8 +112,12 @@ const PACK = [
  ['b-sijillahir','dok','K','1','k',L("Sijil lahir anak / dokumen penjagaan","Child's birth certificate / guardianship papers"),L("Jika nama dalam pasport anak berbeza dengan ibu bapa — semak dengan agensi.","If the child's passport name differs from the parents' — check with your agency.")],
  ['b-hotel','dok','K','1','a',L("Maklumat hotel, itinerari & nombor mutawwif (kertas)","Hotel details, itinerary & mutawwif numbers (paper)")],
  ['b-kadhotel','dok','M','1','a',L("Kad / alamat hotel dalam bahasa Arab","Hotel card / address in Arabic"),L("Tunjuk kepada pemandu jika sesat.","Show a driver if you get lost.")],
- ['b-memo','dok','K','1','o',L("Memo doktor & senarai ubat","Doctor's memo & medication list")],
+ ['b-memo','dok','K','1','a',L("Kad maklumat kesihatan: alahan, penyakit, ubat utama (+ memo doktor jika ada)","Health info card: allergies, conditions, main medicines (+ doctor's memo if any)")],
  ['b-riyal','dok','K','-','a',L("Riyal tunai + duit kecil 1–5 riyal (pouch berasingan)","Riyal cash + small 1–5 riyal notes (separate pouch)")],
+ ['b-kecemasan','dok','M','-','a',L("Wang kecemasan disimpan berasingan dari dompet utama","Emergency cash kept apart from your main wallet"),L("Cth. dalam beg lain / poket dalam.","E.g. in another bag / inner pocket.")],
+ ['b-kalisair','dok','M','1','a',L("Beg kalis air untuk pasport & dokumen","Waterproof pouch for passport & documents")],
+ ['b-tagjemaah','dok','P','1','a',L("Kad / tag jemaah agensi (lanyard), jika dibekalkan","Agency pilgrim card / lanyard, if provided")],
+ ['b-kadwaris','dok','M','1','a',L("Kad kecemasan: nombor waris di Malaysia (dalam dompet / poket)","Emergency card: next-of-kin numbers in Malaysia (in wallet / pocket)")],
  ['b-kad','dok','K',L("1–2","1–2"),'a',L("Kad debit / kredit","Debit / credit card")],
  // Pakaian lelaki
  ['b-ihram','lelaki','KB',['2',U_PASANG],'m',L("Kain ihram","Ihram cloth"),L("1 pasang dalam kabin, 1 dalam bagasi.","1 set in cabin, 1 in checked bag.")],
@@ -142,6 +148,7 @@ const PACK = [
  ['b-thermal','baju','B','2','a',L("Baju thermal (Nov–Feb)","Thermal wear (Nov–Feb)"),L("Lelaki: di luar ihram sahaja.","Men: outside ihram only.")],
  ['b-beanie','baju','B','1','a',L("Sarung tangan & beanie (Nov–Feb)","Gloves & beanie (Nov–Feb)"),L("Di luar ihram sahaja.","Outside ihram only.")],
  ['b-tuala','baju','B','1','a',L("Tuala mandi nipis / quick-dry","Thin / quick-dry towel")],
+ ['b-tualakecil','baju','B','2','a',L("Tuala kecil / tuala muka","Small / face towel")],
  // Kasut
  ['b-kasut','kasut','P','1','a',L("Kasut selesa yang sudah biasa dipakai","Comfortable, broken-in shoes")],
  ['b-kasuttutup','kasut','B','1','a',L("Kasut bertutup untuk ziarah berbatu (Jabal Nur, Uhud)","Closed shoes for rocky sites (Jabal Nur, Uhud)"),L("Boleh sama dengan kasut di atas.","Can be the same pair as above.")],
@@ -157,9 +164,14 @@ const PACK = [
  ['b-tisu','bersih','M',['n3',U_PEK],'a',L("Tisu kering poket","Pocket tissues")],
  ['b-sanitizer','bersih','M','1','a',L("Hand sanitizer tanpa wangian (≤ 100 ml)","Fragrance-free hand sanitiser (≤ 100 ml)")],
  ['b-pad','bersih','B',L("1 kitaran + lebih","1 cycle + extra"),'f',L("Pad & pantyliner","Pads & pantyliners"),L("Jenama di sana berbeza.","Brands there are different.")],
+ ['b-pelupusan','bersih','B',L("1 pek","1 pack"),'f',L("Beg pelupusan kecil bertutup (tuala wanita)","Small sealable disposal bags (sanitary pads)")],
  ['b-sabunbasuh','bersih','B','1','a',L("Sabun basuh","Laundry detergent")],
  ['b-hanger','bersih','B','10','a',L("Hanger lipat","Folding hangers")],
  ['b-ampaian','bersih','B',L("1 set","1 set"),'a',L("Penyangkut S & tali ampaian","S-hooks & clothesline")],
+ ['b-penyepit','bersih','B','10','a',L("Penyepit baju (peg)","Clothes pegs")],
+ ['b-jahit','bersih','B','1','a',L("Kit jahitan kecil + pin baju","Small sewing kit + safety pins"),L("Untuk kain ihram / jubah terkoyak.","For a torn ihram / robe.")],
+ ['b-begkotor','bersih','B','1','a',L("Beg pakaian kotor","Laundry bag")],
+ ['b-kitkabin','bersih','K',L("1 set","1 set"),'a',L("Kit mandian saiz kembara dalam kabin (≤ 100 ml): sabun, ubat gigi, berus gigi","Travel-size toiletries in the cabin (≤ 100 ml): soap, toothpaste, toothbrush")],
  ['b-baldi','bersih','B','1','a',L("Baldi lipat","Folding bucket"),L("Basuh pakaian di bilik.","To wash clothes in the room.")],
  ['b-ziplock','bersih','B','10','a',L("Beg plastik / ziplock","Plastic / ziplock bags"),L("Pakaian kotor & cecair.","Dirty clothes & liquids.")],
  // Kesihatan & ubat — harian
@@ -209,6 +221,7 @@ const PACK = [
  ['b-nosk','ubat','M','1','a',L("Penapis hidung (contoh Nosk)","Nasal filter (e.g. Nosk)"),L("Semak dengan mutawwif untuk guna semasa ihram.","Ask your mutawwif about use in ihram."),'lain'],
  ['b-glukos','ubat','M',['1',U_PEK],'a',L("Gula-gula glukos","Glucose sweets"),L("Terutama pesakit kencing manis.","Especially for diabetics."),'lain'],
  ['b-spek','ubat','K','1','a',L("Cermin mata spare","Spare glasses"),L("Jika berkaca mata.","If you wear glasses."),'lain'],
+ ['b-kanta','ubat','K','1','a',L("Kanta lekap + cecair (≤ 100 ml dalam kabin)","Contact lenses + solution (≤ 100 ml in cabin)"),L("Jika memakai kanta.","If you wear lenses."),'lain'],
  ['b-alatdengar','ubat','K','1','o',L("Bateri / pengecas alat bantu dengar","Hearing-aid batteries / charger"),null,'lain'],
  // Elektronik
  ['b-telefon','elek','K','1','a',L("Telefon & pengecas","Phone & charger")],
@@ -231,13 +244,15 @@ const PACK = [
  ['b-begkasut','guna','M','1','a',L("Beg kasut / uncang jaring","Shoe bag / mesh pouch")],
  ['b-botol','guna','M','1','a',L("Botol air lipat","Collapsible water bottle"),L("Isi zamzam.","For Zamzam.")],
  ['b-payung','guna','M','1','a',L("Payung lipat warna cerah","Light-coloured folding umbrella")],
- ['b-cerminhitam','guna','M','1','a',L("Cermin mata hitam UV, topi, kipas tangan","UV sunglasses, hat, hand fan"),L("Topi: lelaki di luar ihram.","Hat: men outside ihram.")],
+ ['b-cerminhitam','guna','M','1','a',L("Cermin mata hitam UV, topi, kipas tangan / kipas mudah alih (cas USB)","UV sunglasses, hat, hand fan / portable USB fan"),L("Topi: lelaki di luar ihram.","Hat: men outside ihram.")],
  ['b-nota','guna','M','1','a',L("Buku nota + pen","Notebook + pen")],
  ['b-penimbang','guna','B','1','a',L("Penimbang bagasi digital","Digital luggage scale")],
  ['b-mangga','guna','B','2','a',L("Mangga TSA + kunci pendua","TSA locks + spare keys")],
  ['b-tag','guna','B',L("1 setiap beg","1 per bag"),'a',L("Tag nama + reben warna (beg mudah dicam)","Name tag + coloured ribbon (easy to spot)")],
  ['b-bantal','guna','K','1','a',L("Bantal leher + penutup mata","Neck pillow + eye mask")],
  ['b-vakum','guna','B','opt','a',L("Beg vakum","Vacuum bags")],
+ ['b-beglipat','guna','B','1','a',L("Beg lipat tambahan (untuk barang pulang)","Extra foldable bag (for the trip home)")],
+ ['b-cube','guna','B','opt','a',L("Packing cube / beg pengasing pakaian (pilihan)","Packing cubes / clothing organisers (optional)")],
  // Makanan
  ['b-snek','makan','K',['1',U_PEK],'a',L("Makanan ringan: energy bar, kurma","Snacks: energy bars, dates")],
  ['b-sambal','makan','B','n3','a',L("Sambal, serunding, makanan RTE","Sambal, floss, ready-to-eat meals")],
@@ -252,7 +267,9 @@ const PACK = [
  ['b-harness','anak','P','1','k',L("Harness / tracker / kad nama & nombor telefon","Harness / tracker / name & phone card")],
  ['b-bajuanak','anak','B','d2:2','k',L("Baju sejuk & kasut mudah dipakai","Warm clothes & easy-on shoes")],
  // Warga emas
- ['b-kerusilipat','emas','B','1','o',L("Kerusi lipat kecil untuk rehat","Small folding stool to rest")]
+ ['b-kerusilipat','emas','B','1','o',L("Kerusi lipat kecil untuk rehat","Small folding stool to rest")],
+ ['b-tongkat','emas','P','1','o',L("Tongkat / alat bantuan berjalan","Walking stick / walking aid")],
+ ['b-lampindewasa','emas','B',L("ikut keperluan","as needed"),'o',L("Lampin dewasa (jika perlu)","Adult diapers (if needed)")],
 ].map(r=>({id:r[0], cat:r[1], bags:r[2], q:r[3], who:r[4], t:r[5], tip:r[6]||null, sub:r[7]||null}));
 
 /* ---------- 3. HARI BERTOLAK (5 perjalanan) ---------- */
