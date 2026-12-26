@@ -145,7 +145,7 @@ $('#f').onsubmit = async ev => { ev.preventDefault(); err(); const n=$('#n').val
   if(!n||(!h && !s)){ err('eEmpty'); return; }
   if(!(window.crypto&&crypto.subtle)){ err('eCrypto'); return; }
   const btn=$('#go'); btn.disabled=true; btn.querySelector('span').textContent=TX[lang].sending;
-  try{ const key=await doaAesKey(doaUnb64(P.s)); const ct=await doaEnc(key, {v:1, n:n.slice(0,80), h:h.slice(0,1500), w, p, s, t:new Date().toISOString(), l:lang}, P.b);
+  try{ const key=await doaAesKey(doaUnb64(P.s)); const ct=await doaEnc(key, {v:1, n:n.slice(0,80), h:h.slice(0,1500), w, p, s, t:new Date().toISOString(), l:lang, to:String(P.u||'').slice(0,60)}, P.b);   // to: ahli keluarga pemilik pautan
     await doaPost(DOA_API, {a:'add', b:P.b, ct});
     $('#f').hidden=true; $('#ok').hidden=false; window.scrollTo(0,0);
   }catch(e){ err(/full/.test(e.message)?'eFull':'eNet'); }

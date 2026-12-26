@@ -1118,3 +1118,6 @@ div.scface{display:block;margin-top:4px}
 @supports (height:100dvh){ .cropstage img{max-height:calc(100dvh - 140px)} body{min-height:100dvh} }
 .clpend{display:flex;gap:6px;align-items:center;color:var(--gold,#9a6b12);font-weight:600;margin-top:8px}
 [data-theme="malam"] .tkt .btn:not(.ghost){color:var(--green)}
+.doabx summary{cursor:pointer;list-style:none}.doabx summary::-webkit-details-marker{display:none}
+.doabxrow{padding:8px;border-radius:12px}.doabxrow.hi{background:var(--goldSoft,rgba(200,160,60,.15));outline:2px solid var(--gold,#c8a03c)}
+.doabxrow .chips{margin-top:6px}

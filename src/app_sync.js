@@ -6,7 +6,7 @@
 
 const SY_KEY = LSP+'sync', SY_MAGIC = 'JEJAKSYNC1';
 /* data milik peranti sahaja — tidak dihantar */
-const SY_LOCAL = ['meSet','meName','doa.nm','ck2','ckFor','vtUi','relOv','lang','theme','me','kidView','seen','wx','remind','sound','tripId','vaultExp','ckWhoF','doa.tab','doa.q','doa.at','vtShift','vtMap','til.tab','til.remote'];
+const SY_LOCAL = ['meSet','meName','doa.nm','ck2','ckFor','vtUi','relOv','lang','theme','me','kidView','seen','wx','remind','sound','tripId','vaultExp','ckWhoF','doa.tab','doa.f','doa.q','doa.at','vtShift','vtMap','til.tab','til.remote'];
 const SY_POS = [];   // (dahulu: family ikut kedudukan — kini satu unit, lihat SY_ATOM)
 const SY_ATOM = ['family'];   // satu unit: indeks ahli digunakan di merata tempat, jadi gabung/padam ikut kedudukan tidak selamat
 const syDeep = segs => segs[0]==='o:til' && segs[1]==='o:p' ? 4 : segs[0]==='o:famGone' ? 2 : 3;   // famGone: satu rekod setiap nama   // progres tilawah setiap orang: log digabung ikut item
