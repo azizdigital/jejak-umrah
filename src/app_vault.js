@@ -128,7 +128,7 @@ VIEWS.vault = () => {
    <div class="vtbar">${VT.selMode
       ? `<span class="small"><b>${VT.sel.size}</b> ${T(L('dipilih','selected'))}</span><button class="btn sm" id="vtPdf" ${VT.sel.size?'':'disabled'}>${ic('dl',15)} ${T(L('Buat PDF untuk cetak','Make PDF to print'))}</button><button class="btn ghost sm" id="vtSelOff">${T(L('Batal','Cancel'))}</button>`
       : `<button class="btn sm" id="vtSelOn" ${docs.length?'':'disabled'}>${ic('dl',15)} ${T(L('Cetak / PDF','Print / PDF'))}</button><button class="btn ghost sm" id="vtShare" ${docs.length?'':'disabled'}>${ic('refresh',15)} ${T(L('Sync / kongsi','Sync / share'))}</button><button class="btn ghost sm" id="vtLockBtn" aria-label="${T(L('Kunci','Lock'))}">${ic('lock',15)}</button>`}</div>
-   <div class="scrow"><label class="btn">${ic('target',16)} ${T(L('Imbas dokumen','Scan document'))}<input type="file" accept="image/*" capture="environment" data-scfiles="" hidden></label><label class="btn ghost">${ic('up',16)} ${T(L('Pilih banyak gambar','Pick many photos'))}<input type="file" accept="image/*" multiple data-scfiles="" hidden></label></div>
+   <div class="scrow"><label class="btn">${ic('target',16)} ${T(L('Imbas dokumen','Scan document'))}<input type="file" accept="image/*" capture="environment" data-scfiles="" hidden></label><label class="btn ghost">${ic('up',16)} ${T(L('Pilih banyak gambar','Pick many photos'))}<input type="file" accept="image/*" multiple data-scfiles="" hidden></label><label class="btn ghost">${ic('book',16)} PDF<input type="file" accept="application/pdf,.pdf" data-vtpdfin="0" hidden></label></div>
    <div class="small muted" style="margin:-2px 2px 6px">${T(L('App baca sendiri: jenis dokumen, milik siapa, nama, no. IC, alamat, tarikh lahir, tarikh luput & gambar wajah.','The app reads the document type, owner, name, IC no., address, date of birth, expiry & face photo by itself.'))}</div>
    ${docs.length?`<div class="vtsearch">${ic('target',16)}<input id="vtSearch" type="search" placeholder="${T(L('Cari nama, nombor atau teks dalam dokumen','Search names, numbers or text in documents'))}" value="${esc(VT.q||'')}" autocomplete="off"></div>`:''}
    <div id="ocrBadge" class="ocrbadge small" hidden></div>
@@ -181,7 +181,7 @@ function vtAddRender(){ const a=VT.add, ty=vtType(a.type);
    <div class="vtsrc">
      <label class="btn sm">${ic('target',15)} ${T(L('Kamera','Camera'))}<input type="file" accept="image/*" capture="environment" data-vtfile="cam" hidden></label>
      <label class="btn ghost sm">${ic('up',15)} ${T(L('Galeri','Gallery'))}<input type="file" accept="image/*" multiple data-vtfile="img" hidden></label>
-     <label class="btn ghost sm">${ic('book',15)} PDF<input type="file" accept="application/pdf" data-vtfile="pdf" hidden></label></div>
+     <label class="btn ghost sm">${ic('book',15)} PDF<input type="file" accept="application/pdf,.pdf" data-vtfile="pdf" hidden></label></div>
    <div class="small muted" id="vtBusy"></div>
    <div class="row" style="gap:8px;margin-top:12px"><button class="btn" id="vtSave" ${a.pages.length?'':'disabled'}>${ic('check',16)} ${T(L('Simpan','Save'))}</button>${a.isNew?'':`<button class="btn ghost" id="vtDelDoc">${ic('trash',16)} ${T(L('Padam','Delete'))}</button>`}</div>`);
   vtFillThumbs(); }
@@ -302,7 +302,8 @@ document.addEventListener('click', async e=>{
   const add=q('[data-vtadd]'); if(add){ const w=add.dataset.vtadd; openSheet(`<div class="h2" style="margin-top:0">${T(L('Tambah dokumen','Add document'))} · ${esc(vtWhoName(w))}</div>
      <div class="vtsrc" style="flex-direction:column;align-items:stretch"><label class="btn">${ic('target',16)} ${T(L('Kamera — isi auto','Camera — auto-fill'))}<input type="file" accept="image/*" capture="environment" data-scfiles="${w}" hidden></label>
      <label class="btn ghost">${ic('up',16)} ${T(L('Galeri (boleh pilih banyak) — isi auto','Gallery (pick many) — auto-fill'))}<input type="file" accept="image/*" multiple data-scfiles="${w}" hidden></label>
-     <button class="btn ghost" data-vtmanual="${w}">${ic('edit',16)} ${T(L('PDF / isi sendiri','PDF / fill manually'))}</button></div>`); return; }
+     <label class="btn ghost">${ic('book',16)} ${T(L('PDF (dari Files / e-mel)','PDF (from Files / e-mail)'))}<input type="file" accept="application/pdf,.pdf" data-vtpdfin="${w}" hidden></label>
+     <button class="btn ghost" data-vtmanual="${w}">${ic('edit',16)} ${T(L('Isi sendiri','Fill in manually'))}</button></div>`); return; }
   const man=q('[data-vtmanual]'); if(man){ vtAddSheet(man.dataset.vtmanual); return; }
   const card=q('[data-vtdoc]'); if(card && !e.target.closest('#modal')){ const id=card.dataset.vtdoc;
     if(VT.selMode){ VT.sel.has(id)?VT.sel.delete(id):VT.sel.add(id); return vtRefresh(); } VT.vlist=null; return vtView(id, 0); }
@@ -360,6 +361,12 @@ document.addEventListener('input', async e=>{
   if(e.target.classList && e.target.classList.contains('vtpin') && e.target.id!=='vtPinIn') e.target.value=e.target.value.replace(/\D/g,'');
 });
 document.addEventListener('change', async e=>{ const el=e.target;
+  if(el.dataset && el.dataset.vtpdfin!=null){ const f=el.files && el.files[0]; const w=el.dataset.vtpdfin; el.value=''; if(!f) return;
+    if(f.size>15e6){ toast(T(L('PDF terlalu besar (maks 15 MB)','PDF too large (max 15 MB)'))); return; }
+    try{ const bytes=new Uint8Array(await f.arrayBuffer()); const id=await vtPutBlob(bytes); VT.keep=new Set([id]); vtAddSheet(w); VT.add.pages.push({id, mime:'application/pdf', lbl:''}); VT.keep=null;
+      if(!VT.add.label) VT.add.label=f.name.replace(/\.pdf$/i,'').slice(0,60); vtAddRender(); }
+    catch(err){ console.error(err); toast(T(L('Fail tidak dapat dibaca','File could not be read'))); }
+    return; }
   if(el.dataset && el.dataset.vtfile && VT.add){ const files=[...(el.files||[])]; if(!files.length) return; scFormRead(VT.add); const busy=$('#vtBusy'); if(busy) busy.textContent=T(L('Memproses…','Processing…'));
     const lb=$('#vtLbl'), ex=$('#vtExp'); if(lb) VT.add.label=lb.value; if(ex) VT.add.exp=ex.value;
     const ty=vtType(VT.add.type);
@@ -376,7 +383,7 @@ document.addEventListener('change', async e=>{ const el=e.target;
     openSheet(`<div class="h2" style="margin-top:0">${T(L('Terima fail .jejak','Receive a .jejak file'))}</div><p class="small">${esc(f.name)}</p><input id="vtImpPass" class="vtin" type="password" autocomplete="off" placeholder="${T(L('Kata laluan fail','File password'))}"><div class="vterr" id="vtErr"></div><button class="btn block" id="vtImpGo">${ic('up',16)} ${T(L('Buka & simpan','Open & save'))}</button>`); }
 });
 /* buang fail tersulit yang tiada dalam senarai (cth. gambar diambil tetapi borang ditutup tanpa Simpan) */
-async function vtGc(){ if(!VT.idx) return; const keep=new Set(); VT.idx.docs.forEach(d=>{ d.pages.forEach(p=>keep.add('b:'+p.id)); if(d.face) keep.add('b:'+d.face); }); if(VT.add){ VT.add.pages.forEach(p=>keep.add('b:'+p.id)); if(VT.add.face) keep.add('b:'+VT.add.face); }
+async function vtGc(){ if(!VT.idx) return; const keep=new Set(); VT.idx.docs.forEach(d=>{ d.pages.forEach(p=>keep.add('b:'+p.id)); if(d.face) keep.add('b:'+d.face); }); if(VT.add){ VT.add.pages.forEach(p=>keep.add('b:'+p.id)); if(VT.add.face) keep.add('b:'+VT.add.face); } (VT.keep||[]).forEach(id=>keep.add('b:'+id));   // fail yang baru disimpan, belum masuk borang
   if(typeof SCAN!=='undefined' && SCAN.groups) SCAN.groups.forEach(g=>{ g.pages.forEach(p=>keep.add('b:'+p.id)); if(g.face) keep.add('b:'+g.face); });
   const db=await vtDb(); const keys=await new Promise((res,rej)=>{ const q=db.transaction('kv').objectStore('kv').getAllKeys(); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); });
   for(const k of keys) if(typeof k==='string' && k.startsWith('b:') && !keep.has(k)) await vtDel(k).catch(()=>{}); }
