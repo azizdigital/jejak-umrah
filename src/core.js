@@ -1,5 +1,5 @@
 /* ============ JEJAK UMRAH — TERAS: keadaan, bahasa, laluan, ikon, masa ============ */
-const APP_VER='3.21';
+const APP_VER='3.22';
 /* identiti app (satu tempat): kunci simpanan Jejak Umrah dikekalkan supaya data jemaah sedia ada (v1.x) tidak hilang */
 const KEY = 'jejakUmrah.v1', LSP = 'jejakUmrah.', APP_SLUG = 'jejak-umrah', APP_URL = 'https://azizdigital.github.io/jejak-umrah/';
 const $ = (s, r=document) => r.querySelector(s);
@@ -14,7 +14,7 @@ const DEF = {lang:'bm', theme:'manuskrip', tzMode:'auto',
   depart:'', trip:{order:'mk', dates:{}, days:null, dobi:true}, fin:{}, ck:{}, tripId:'',
   times:{}, todo:{}, stamp:{}, mission:{}, quiz:{}, kidView:false,
   contacts:{}, myContacts:[], meet:[], lostPhones:'', money:[], rate:1.10, doaTpl:'', budget:{tier:'mid', ad:null, kd:null, ov:{}}, vaultExp:[], salam:[], duit:[], gifts:[], titip:[], hotelNote:{},
-  wx:{}, remind:true, seen:{}, sound:false, journal:{}, zikir:{}, til:{p:{}, remote:{}, tab:0}, doa:{m:'', nm:'', it:{}, mk:{}, dl:{}, as:{}, bx:{}, bn:{}, rd:{}, q:[], at:'', pl:'', tab:'belum', f:''}, cloud:{}};
+  wx:{}, remind:true, seen:{}, sound:false, journal:{}, zikir:{}, til:{p:{}, remote:{}, tab:0}, doa:{m:'', nm:'', it:{}, mk:{}, dl:{}, as:{}, bx:{}, bn:{}, rd:{}, nt:{}, q:[], at:'', pl:'', tab:'belum', f:''}, cloud:{}};
 /* v3.0 (direct, tanpa kod rombongan): telefon yang pernah guna versi lama direset SEKALI — semua data app dipadam
    kecuali peti Kiriman doa (kunci peti + doa yang sudah masuk), supaya pautan doa yang sudah dikongsi terus berfungsi. */
 const RESET_MARK = LSP+'r3';

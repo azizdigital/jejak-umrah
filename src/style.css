@@ -1123,3 +1123,6 @@ div.scface{display:block;margin-top:4px}
 .doabxrow .chips{margin-top:6px}
 .doait .tag.doard{border-color:var(--gold,#c8a03c)}
 .doatask{border:1.5px solid var(--gold,#c8a03c)}
+.doaselbar{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:20;border:1.5px solid var(--gold,#c8a03c);box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.doait.selmode .row{padding-left:0}.doack{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.doait.sel{outline:2px solid var(--green)}.doait.sel .doack{background:var(--green);border-color:var(--green);color:var(--onGreen)}

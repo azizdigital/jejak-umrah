@@ -12,6 +12,11 @@ const a = process.argv.slice(2);
 const opt = k => { const i = a.indexOf('--' + k); return i >= 0 ? a[i + 1] : undefined; };
 
 (async () => {
+  { // semak sintaks setiap fail JS dalam src/ — elak app gagal dimuat (skrin kosong) kerana satu ralat kecil
+    const fs = require('fs'), bad = [];
+    for (const f of fs.readdirSync(path.join(REPO, 'src')).filter(f => f.endsWith('.js'))) {
+      try { new Function(fs.readFileSync(path.join(REPO, 'src', f), 'utf8')); } catch (e) { bad.push(`${f}: ${e.message}`); } }
+    if (bad.length) { console.error('Ralat sintaks:\n  ' + bad.join('\n  ')); process.exit(1); } }
   if (a.includes('-h') || a.includes('--help')) { console.log(require('fs').readFileSync(__filename, 'utf8').split('\n').slice(2, 6).join('\n')); return; }
   if (a.includes('--check')) {
     let n = 0;

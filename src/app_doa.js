@@ -66,6 +66,33 @@ function doaReadRow(id){ const rd=doaReaders(id);
   return `<div class="small muted" style="margin-top:10px">${T(L('Minta ahli bacakan doa ini (boleh lebih dari seorang)','Ask members to read this (more than one is fine)'))}</div>
    <div class="chips doard">${opts.map(n=>`<button class="chip ${rd.includes(n)?'on':''}" data-doard="${esc(n)}" data-id="${id}">${esc(n)}</button>`).join('')}</div>
    ${rd.length?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${rd.map(n=>`<a class="btn ghost sm" href="${doaWaTo(n, doaTaskMsg(n))}" target="_blank" rel="noopener">${ic('chat',14)} ${esc(T(L(`Beritahu ${n.split(' ')[0]}`,`Tell ${n.split(' ')[0]}`)))}</a>`).join('')}</div>`:''}`; }
+/* rekod pengirim sudah dimaklumkan (S.doa.nt {id:{at,by}}), ikut sync supaya telefon lain tak hantar dua kali */
+let DOA_NTASK='', DOA_EDT='';
+const doaNt = id => (S.doa.nt||{})[id];
+const doaNeedNt = id => doaDone(id) && !(doaNt(id)&&doaNt(id).at);
+function doaNotifyRow(id, x, reply){ const nt=doaNt(id);
+  if(nt && nt.at) return `<div class="doamk nt">${ic('chat',15)} ${T(L('Pengirim sudah dimaklumkan','Sender informed'))}: ${esc(doaWhen(nt.at))}${nt.by?' · '+esc(nt.by):''}</div>
+    ${reply?`<a class="btn ghost sm block" href="${reply}" target="_blank" rel="noopener">${ic('chat',15)} ${T(L('Hantar sekali lagi','Send again'))}</a>`:''}
+    <button class="btn ghost sm block" data-doantx="${id}" style="margin-top:6px">${T(L('Batal rekod maklum','Undo informed'))}</button>`;
+  if(DOA_NTASK===id) return `<div class="card doantask"><b>${esc(T(L(`Dah hantar mesej kepada ${x.n}?`,`Did you send the message to ${x.n}?`)))}</b>
+    <div class="row" style="gap:8px;margin-top:8px"><button class="btn sm" data-doant="${id}">${ic('check',15)} ${T(L('Ya, sudah','Yes, sent'))}</button><button class="btn ghost sm" data-doantno="${id}">${T(L('Belum','Not yet'))}</button></div></div>`;
+  return `${reply?`<a class="btn block" href="${reply}" target="_blank" rel="noopener" data-doawa="${id}">${ic('chat',17)} ${esc(T(L(`Maklumkan ${x.n} di WhatsApp`,`Tell ${x.n} on WhatsApp`)))}</a>`:`<div class="small muted">${T(L('Pengirim tidak memberi nombor WhatsApp.','The sender gave no WhatsApp number.'))}</div>`}
+    <button class="btn ghost sm block" data-doant="${id}" style="margin-top:6px">${T(L('Tandakan sudah dimaklumkan (cara lain)','Mark as informed (another way)'))}</button>`; }
+function doaWhenEdit(id){ const m=S.doa.mk[id]; if(!m || !m.d) return '';
+  if(DOA_EDT!==id) return `<button class="btn ghost sm" data-doaedt="${id}" style="margin:6px 0">${ic('clock',14)} ${T(L('Ubah tarikh/masa didoakan','Change date/time prayed'))}</button>`;
+  const k=parts(new Date(m.at), TZNAME.KSA), v=`${k.iso}T${String(k.h).padStart(2,'0')}:${String(k.mi).padStart(2,'0')}`;
+  return `<div class="card" style="margin:8px 0"><div class="small muted">${T(L('Masa sebenar dibacakan (waktu Saudi)','Actual time prayed (Saudi time)'))}</div>
+    <input type="datetime-local" id="doaEdtIn" value="${v}" style="width:100%;margin:6px 0">
+    <div class="row" style="gap:8px"><button class="btn sm" data-doaedtsave="${id}">${ic('check',15)} ${T(L('Simpan','Save'))}</button><button class="btn ghost sm" data-doaedtx="${id}">${T(L('Batal','Cancel'))}</button></div></div>`; }
+/* pilih banyak doa sekali gus untuk ditugaskan (ketua sahaja) */
+let DOA_SEL=null, DOA_SHOWN=[];
+function doaSelBar(show){ if(typeof isHead==='function' && !isHead()) return ''; DOA_SHOWN=show.map(x=>x.id);
+  if(!DOA_SEL) return show.length>1?`<button class="btn ghost sm" data-doasel="on" style="margin:4px 0 8px">${ic('check',14)} ${T(L('Pilih banyak untuk ditugaskan','Select several to assign'))}</button>`:'';
+  const ids=[...DOA_SEL], n=ids.length, opts=S.family.map(f=>(f.n||'').trim()).filter(Boolean), allHas=nm=>n && ids.every(id=>doaReaders(id).includes(nm));
+  return `<div class="doaselbar card"><div class="row" style="gap:8px;align-items:center"><b style="flex:1">${T(L(`${n} doa dipilih`,`${n} selected`))}</b>
+     <button class="btn ghost sm" data-doasel="all">${T(L('Pilih semua','Select all'))}</button><button class="btn sm" data-doasel="off">${T(L('Siap','Done'))}</button></div>
+   <div class="small muted" style="margin-top:6px">${n?T(L('Minta bacakan (tekan nama sekali lagi untuk buang):','Ask to read (tap a name again to remove):')):T(L('Tekan kad doa untuk pilih','Tap request cards to select'))}</div>
+   ${n?`<div class="chips">${opts.map(nm=>`<button class="chip ${allHas(nm)?'on':''}" data-doaselrd="${esc(nm)}">${esc(nm)}</button>`).join('')}<button class="chip" data-doaselrd="">${T(L('Kosongkan tugasan','Clear assignments'))}</button></div>`:''}</div>`; }
 function doaListAll(){ return Object.entries(S.doa.it).filter(([id,x])=>!S.doa.dl[id] && (x.h || !x.s)).map(([id,x])=>Object.assign({id}, x)).sort((a,b)=>b.at<a.at?-1:1); }
 function doaList(){ const f=S.doa.f||''; return doaListAll().filter(x=>doaCanSee(Object.assign({}, S.doa.it[x.id], {id:x.id}))).filter(x=>!f || (f==='?' ? !doaTo(x) : doaTo(x)===f)); }
 const doaDone = id => !!(S.doa.mk[id] && S.doa.mk[id].d);
@@ -114,7 +141,7 @@ async function doaSync(force, gap){
     for(const [at,kind,id,data] of j.rows){
       if(kind==='m' && !S.doa.it[id]){ try{ const o=await doaDec(K.sub, data, K.b); S.doa.it[id]=doaClean(o, at, K.b); }catch(e){} }
       else if(kind==='m' && !S.doa.it[id].bx) S.doa.it[id]=Object.assign({}, S.doa.it[id], {bx:K.b});
-      else if(kind==='k'){ try{ const o=await doaDec(K.fam, data, K.b+'|'+id); const cur=S.doa.mk[id]; if(!cur || (o.at||'')>=(cur.at||'')) S.doa.mk[id]={d:!!o.d, pl:String(o.pl||''), at:String(o.at||''), by:String(o.by||'').slice(0,40)}; }catch(e){} }
+      else if(kind==='k'){ try{ const o=await doaDec(K.fam, data, K.b+'|'+id); const cur=S.doa.mk[id]; if(!cur || (o.st||o.at||'')>=(cur.st||cur.at||'')) S.doa.mk[id]={d:!!o.d, pl:String(o.pl||''), at:String(o.at||''), st:String(o.st||o.at||''), by:String(o.by||'').slice(0,40)}; /* st: bila ditulis — masa didoakan boleh diubah ke belakang */ }catch(e){} }
       else if(kind==='x') S.doa.dl[id]=1; }
     // peti lama keluarga (bila dua telefon pernah cipta peti berbeza): terus ambil kiriman baru dari situ juga
     for(const o of doaOldBoxes()){ try{ const OK=await doaKeys(o); const jj=await doaPost(DOA_API, {a:'list', r:OK.r});
@@ -126,7 +153,11 @@ async function doaSync(force, gap){
   finally{ DOA_BUSY=false; }
   const after=JSON.stringify([S.doa.it,S.doa.mk,S.doa.dl].map(o=>Object.keys(o).length))+JSON.stringify(S.doa.mk);
   const v=route().v; if(v==='doa' || (v==='home' && after!==before)) render(); }
-function doaMark(id, d){ const v={d, pl:d?(S.doa.pl||'haram'):'', at:new Date(now().getTime()).toISOString(), by:famName(S.me)||''};
+function doaMark(id, d){ const ts=new Date(now().getTime()).toISOString(), v={d, pl:d?(S.doa.pl||'haram'):'', at:ts, st:ts, by:famName(S.me)||''};
+  doaPutMark(id, v); }
+/* ubah masa sebenar doa dibacakan (tanda lewat) */
+function doaMarkAt(id, iso){ const cur=S.doa.mk[id]; if(!cur || !cur.d) return; doaPutMark(id, Object.assign({}, cur, {at:iso, st:new Date(now().getTime()).toISOString()})); }
+function doaPutMark(id, v){
   S.doa.mk[id]=v; S.doa.q=S.doa.q.filter(o=>!(o.o==='mark'&&o.id===id)); S.doa.q.push({o:'mark', id, v}); save(); doaSync(true); }
 function doaDel(id){ S.doa.dl[id]=1; S.doa.q.push({o:'del', id}); save(); doaSync(true); }
 
@@ -137,8 +168,8 @@ function doaStatus(){ if(!DOA_API) return `<div class="doastat warn">${ic('alert
   const pend = S.doa.q.length ? ` · ${S.doa.q.length} ${T(L('tanda menunggu internet','marks waiting for internet'))}` : '';
   return `<div class="doastat">${esc(t)}${pend}<button class="mini" id="doaSync" aria-label="${T(L('Kemas kini','Refresh'))}" ${DOA_BUSY?'disabled':''}>${ic('refresh',15)}</button></div>`; }
 function doaItemHtml(x){ const done=doaDone(x.id), m=S.doa.mk[x.id], hide=x.p && !DOA_OPEN[x.id];
-  const to=doaTo(x);
-  return `<div class="card doait ${done?'done':''}" data-doaid="${x.id}"><div class="row"><b>${esc(x.n||T(L('Tanpa nama','No name')))}</b>${x.p?`<span class="tag">${ic('lock',12)} ${T(L('Rahsia','Private'))}</span>`:''}<span class="tag doato">${to?`${T(L('Untuk','For'))}: ${esc(doaToName(to))}`:T(L('Untuk siapa?','For whom?'))}</span>${doaReaders(x.id).length?`<span class="tag doard">${T(L('Bacakan','Read by'))}: ${esc(doaReaders(x.id).join(', '))}</span>`:''}<span class="small muted" style="margin-left:auto">${esc(doaWhen(x.at))}</span></div>
+  const to=doaTo(x), sel=DOA_SEL && DOA_SEL.has(x.id);
+  return `<div class="card doait ${done?'done':''} ${DOA_SEL?'selmode':''} ${sel?'sel':''}" data-doaid="${x.id}"><div class="row">${DOA_SEL?`<span class="doack">${sel?ic('check',14):''}</span>`:''}<b>${esc(x.n||T(L('Tanpa nama','No name')))}</b>${x.p?`<span class="tag">${ic('lock',12)} ${T(L('Rahsia','Private'))}</span>`:''}<span class="tag doato">${to?`${T(L('Untuk','For'))}: ${esc(doaToName(to))}`:T(L('Untuk siapa?','For whom?'))}</span>${doaReaders(x.id).length?`<span class="tag doard">${T(L('Bacakan','Read by'))}: ${esc(doaReaders(x.id).join(', '))}</span>`:''}<span class="small muted" style="margin-left:auto">${esc(doaWhen(x.at))}</span></div>
    <div class="doah ${hide?'muted':''}">${hide?T(L('Tekan untuk buka','Tap to open')):esc(x.h)}</div>
    ${done?`<div class="doamk">${ic('check',14)} ${esc(doaPlName(m.pl))} · ${esc(doaWhen(m.at))}${m.by?' · '+esc(m.by):''}</div>`:''}</div>`; }
 VIEWS.doa = (r) => {
@@ -152,16 +183,18 @@ VIEWS.doa = (r) => {
   doaK().then(()=>{ const l=$('#doaLinkTxt'); if(l && !l.textContent) render(); }); doaSync();
   const all=doaList(), belum=all.filter(x=>!doaDone(x.id)), sudah=all.filter(x=>doaDone(x.id)), tasks=doaTasks(), tb=tasks.filter(x=>!doaDone(x.id)).length;
   const tab = (S.doa.tab==='tugas' && !tasks.length) ? 'belum' : (S.doa.tab||'belum');
-  const show = tab==='sudah'?sudah : tab==='semua'?all : tab==='tugas'?tasks : belum;
+  const blm=all.filter(x=>doaNeedNt(x.id));
+  const show = tab==='sudah'?sudah : tab==='semua'?all : tab==='tugas'?tasks : tab==='maklum'?blm : belum;
   return `${hdr(T(L('Kiriman doa','Prayer requests')), T(L(`${all.length} kiriman · ${belum.length} belum didoakan`,`${all.length} requests · ${belum.length} not yet prayed for`)))}
    ${doaStatus()}
    ${tb && tab!=='tugas'?doaTaskCard():''}
    ${belum.length?`<button class="btn block doaread" data-go="doa/baca">${ic('book',18)} ${T(L(`Mod baca — ${belum.length} doa`,`Reading mode — ${belum.length} requests`))}</button>`:''}
-   <div class="chips doatabs">${[['belum',L('Belum','To pray'),belum.length],['sudah',L('Sudah','Prayed'),sudah.length],['semua',L('Semua','All'),all.length], ...(tasks.length?[['tugas',L('Tugasan saya','My assignments'),tb]]:[])].map(([k,t,n])=>`<button class="chip ${tab===k?'on':''}" data-doatab="${k}">${T(t)} · ${n}</button>`).join('')}</div>
+   <div class="chips doatabs">${[['belum',L('Belum','To pray'),belum.length],['sudah',L('Sudah','Prayed'),sudah.length],['semua',L('Semua','All'),all.length], ...(blm.length||tab==='maklum'?[['maklum',L('Belum dimaklumkan','Not yet informed'),blm.length]]:[]), ...(tasks.length?[['tugas',L('Tugasan saya','My assignments'),tb]]:[])].map(([k,t,n])=>`<button class="chip ${tab===k?'on':''}" data-doatab="${k}">${T(t)} · ${n}</button>`).join('')}</div>
    ${doaFilterChips()}
    ${doaTaskHead()}
+   ${doaSelBar(show)}
    ${doaBoxCard()}
-   ${show.length?show.map(doaItemHtml).join(''):`<div class="card muted small">${tab==='belum'&&all.length?T(L('Alhamdulillah — semua doa sudah dibacakan.','Alhamdulillah — every request has been prayed for.')):T(L('Belum ada kiriman. Kongsi pautan di bawah kepada saudara-mara.','No requests yet. Share the link below with family and friends.'))}</div>`}
+   ${show.length?show.map(doaItemHtml).join(''):`<div class="card muted small">${tab==='maklum'?T(L('Semua pengirim yang sudah didoakan telah dimaklumkan.','Every sender whose request was prayed for has been informed.')):tab==='belum'&&all.length?T(L('Alhamdulillah — semua doa sudah dibacakan.','Alhamdulillah — every request has been prayed for.')):T(L('Belum ada kiriman. Kongsi pautan di bawah kepada saudara-mara.','No requests yet. Share the link below with family and friends.'))}</div>`}
    ${sec(T(L('Kongsi pautan','Share the link')))}
    <div class="card doashare"><div class="small muted">${T(L('Nama pada borang','Name on the form'))}</div><input id="doaNm" value="${esc(S.doa.nm||'')}" placeholder="${esc(famName(S.me)||T(L('contoh: Aziz & keluarga','e.g. Aziz & family')))}" maxlength="60">
     <div class="doalink" id="doaLinkTxt">${esc(doaLink())}</div>
@@ -191,7 +224,7 @@ const doaParse = t => { const m=/jejakdoa1\.([A-Za-z0-9_-]{43})/.exec(String(t||
 function doaJoin(m){ if(!m){ toast(T(L('Kod tidak sah','Invalid code'))); return; } setTimeout(()=>{ if(typeof clSync==='function' && typeof clAuto==='function' && clAuto()) clSync('boot'); }, 1500);
   if(S.doa.m && S.doa.m!==m && doaList().length && !S.doa._ok){ S.doa._ok=1; toast(T(L('Telefon ini sudah ada peti lain. Tekan Sambung sekali lagi — kiriman sedia ada dikekalkan.','This phone already has another box. Tap Join again — existing requests are kept.'))); return; }
   doaStopCam(); const o=S.doa; if(o.m && o.m!==m){ S.doaOld=S.doaOld||[]; if(!S.doaOld.some(x=>x&&x.m===o.m)) S.doaOld.push({m:o.m}); }
-  S.doa=Object.assign(structuredClone(DEF.doa), {m, nm:o.nm, pl:o.pl, it:o.it||{}, mk:o.mk||{}, dl:o.dl||{}, as:o.as||{}, bx:o.bx||{}, bn:o.bn||{}, rd:o.rd||{}}); save(); /* peti lama: kiriman dikekalkan & terus diambil */ vib(20); toast(T(L('Peti doa keluarga disambung','Family prayer box connected'))); go('doa'); doaSync(true); }
+  S.doa=Object.assign(structuredClone(DEF.doa), {m, nm:o.nm, pl:o.pl, it:o.it||{}, mk:o.mk||{}, dl:o.dl||{}, as:o.as||{}, bx:o.bx||{}, bn:o.bn||{}, rd:o.rd||{}, nt:o.nt||{}}); save(); /* peti lama: kiriman dikekalkan & terus diambil */ vib(20); toast(T(L('Peti doa keluarga disambung','Family prayer box connected'))); go('doa'); doaSync(true); }
 function doaStopCam(){ try{ DOA_CAM&&DOA_CAM.getTracks().forEach(t=>t.stop()); }catch(e){} DOA_CAM=null; const c=$('#doaCam'); if(c) c.classList.add('hide'); }
 async function doaScan(){ const box=$('#doaCam'), v=$('#doaVid'); if(!box||!v) return;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ toast(T(L('Kamera tidak tersedia — guna tampal kod','Camera unavailable — paste the code'))); return; }
@@ -214,7 +247,8 @@ function doaSheet(id){ const x=S.doa.it[id]; if(!x || !doaCanSee(Object.assign({
    ${doaToRow(id)}
    ${doaReadRow(id)}
    ${done?`<div class="doamk big">${ic('check',16)} ${T(L('Sudah didoakan','Prayed for'))}: ${esc(doaPlName(m.pl))} · ${esc(doaWhen(m.at))}${m.by?' · '+esc(m.by):''}</div>
-     ${reply?`<a class="btn block" href="${reply}" target="_blank" rel="noopener">${ic('chat',17)} ${esc(T(L(`Maklumkan ${x.n} di WhatsApp`,`Tell ${x.n} on WhatsApp`)))}</a>`:`<div class="small muted">${T(L('Pengirim tidak memberi nombor WhatsApp.','The sender gave no WhatsApp number.'))}</div>`}
+     ${doaWhenEdit(id)}
+     ${doaNotifyRow(id, x, reply)}
      <button class="btn ghost sm block" data-doaundo="${id}" style="margin-top:8px">${T(L('Batal tanda','Undo mark'))}</button>`
    :`<div class="small muted" style="margin-top:10px">${T(L('Di mana anda mendoakannya?','Where are you praying for it?'))}</div><div class="chips doapl">${DOA_PL.map(([k,t])=>`<button class="chip ${S.doa.pl===k?'on':''}" data-doapl="${k}">${T(t)}</button>`).join('')}</div>
      <button class="btn block" data-doadone="${id}">${ic('check',17)} ${T(L('Sudah didoakan','Prayed for'))}</button>`}
@@ -237,10 +271,25 @@ document.addEventListener('click', async e=>{ const t=e.target;
   if(t.closest('#doaNew')){ S.doa.m=doaB64(crypto.getRandomValues(new Uint8Array(32))); S.doa.c=new Date().toISOString(); if(!S.doa.nm && S.family[S.me] && S.family[S.me].n) S.doa.nm=S.family[S.me].n; save(); await doaK(); render(); doaSync(true); return; }
   if(t.closest('#doaSync')){ doaSync(true); render(); return; }
   const tb=t.closest('[data-doatab]'); if(tb){ S.doa.tab=tb.dataset.doatab; save(); render(); return; }
-  const it=t.closest('[data-doaid]'); if(it){ doaSheet(it.dataset.doaid); return; }
+  const sb=t.closest('[data-doasel]'); if(sb){ const v=sb.dataset.doasel; DOA_SEL = v==='off' ? null : v==='all' ? new Set(DOA_SHOWN) : new Set(); render(); return; }
+  const sr=t.closest('[data-doaselrd]'); if(sr && DOA_SEL && DOA_SEL.size){ const nm=sr.dataset.doaselrd, ids=[...DOA_SEL]; S.doa.rd=S.doa.rd||{};
+    const allHas = nm && ids.every(id=>doaReaders(id).includes(nm));
+    for(const id of ids){ const cur=doaReaders(id); S.doa.rd[id] = !nm ? [] : allHas ? cur.filter(v=>v!==nm) : (cur.includes(nm)?cur:[...cur, nm]); }
+    save(); render(); toast(!nm ? T(L(`Tugasan dikosongkan · ${ids.length} doa`,`Cleared · ${ids.length}`)) : allHas ? T(L(`${nm} dibuang dari ${ids.length} doa`,`${nm} removed from ${ids.length}`)) : T(L(`${ids.length} doa ditugaskan kepada ${nm}`,`${ids.length} assigned to ${nm}`))); return; }
+  const it=t.closest('[data-doaid]'); if(it){ if(DOA_SEL){ const id=it.dataset.doaid; DOA_SEL.has(id)?DOA_SEL.delete(id):DOA_SEL.add(id); render(); return; } doaSheet(it.dataset.doaid); return; }
   const pl=t.closest('[data-doapl]'); if(pl){ S.doa.pl=pl.dataset.doapl; save(); if(route().a==='baca') render(); else pl.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', c===pl)); return; }
   const dn=t.closest('[data-doadone]'); if(dn){ if(!S.doa.pl){ toast(T(L('Pilih tempat dahulu','Choose the place first'))); return; } doaMark(dn.dataset.doadone, true); vib(20); doaSheet(dn.dataset.doadone); render(); return; }
   const un=t.closest('[data-doaundo]'); if(un){ doaMark(un.dataset.doaundo, false); doaSheet(un.dataset.doaundo); render(); return; }
+  const wa=t.closest('[data-doawa]'); if(wa){ DOA_NTASK=wa.dataset.doawa; setTimeout(()=>doaSheet(DOA_NTASK), 400); return; }   // biar pautan WhatsApp dibuka, kemudian tanya
+  const ntb=t.closest('[data-doant]'); if(ntb){ const id=ntb.dataset.doant; S.doa.nt=S.doa.nt||{}; S.doa.nt[id]={at:new Date(now().getTime()).toISOString(), by:famName(S.me)||''}; DOA_NTASK=''; save(); doaSheet(id); render(); return; }
+  const ntn=t.closest('[data-doantno]'); if(ntn){ DOA_NTASK=''; doaSheet(ntn.dataset.doantno); return; }
+  const ntx=t.closest('[data-doantx]'); if(ntx){ const id=ntx.dataset.doantx; S.doa.nt=S.doa.nt||{}; S.doa.nt[id]={at:'', by:''}; save(); doaSheet(id); render(); return; }
+  const ed=t.closest('[data-doaedt]'); if(ed){ DOA_EDT=ed.dataset.doaedt; doaSheet(DOA_EDT); return; }
+  const edx=t.closest('[data-doaedtx]'); if(edx){ DOA_EDT=''; doaSheet(edx.dataset.doaedtx); return; }
+  const eds=t.closest('[data-doaedtsave]'); if(eds){ const id=eds.dataset.doaedtsave, v=($('#doaEdtIn')||{}).value||'';
+    const d=new Date(v+':00+03:00'); if(!v || isNaN(d)){ toast(T(L('Tarikh tidak sah','Invalid date'))); return; }
+    if(d.getTime()>now().getTime()+5*60e3){ toast(T(L('Masa itu belum berlaku','That time is in the future'))); return; }
+    doaMarkAt(id, d.toISOString()); DOA_EDT=''; doaSheet(id); render(); toast(T(L('Masa didoakan dikemas kini','Time prayed updated'))); return; }
   const rdc=t.closest('[data-doard]'); if(rdc){ const id=rdc.dataset.id, n=rdc.dataset.doard; S.doa.rd=S.doa.rd||{}; const cur=doaReaders(id);
     const nx=cur.includes(n)?cur.filter(v=>v!==n):[...cur, n]; S.doa.rd[id]=nx; save(); doaSheet(id); render(); return; }
   if(t.closest('[data-doatask]')){ S.doa.tab='tugas'; save(); if((location.hash||'').startsWith('#doa')) render(); else go('doa'); return; }
