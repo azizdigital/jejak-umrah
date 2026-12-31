@@ -1121,3 +1121,5 @@ div.scface{display:block;margin-top:4px}
 .doabx summary{cursor:pointer;list-style:none}.doabx summary::-webkit-details-marker{display:none}
 .doabxrow{padding:8px;border-radius:12px}.doabxrow.hi{background:var(--goldSoft,rgba(200,160,60,.15));outline:2px solid var(--gold,#c8a03c)}
 .doabxrow .chips{margin-top:6px}
+.doait .tag.doard{border-color:var(--gold,#c8a03c)}
+.doatask{border:1.5px solid var(--gold,#c8a03c)}
